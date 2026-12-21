@@ -66,4 +66,5 @@ The checks were developed and tested on synthetic data only. Treat every finding
 
 ## License
 
-Copyright (c) 2026 Simran Tanwar. All rights reserved. Provided for portfolio review and non-commercial evaluation only. See [LICENSE](LICENSE).
+Copyright (c) 2026 Simran Tanwar. All rights reserved. Provided for portfolio review and non-commercial evaluation only. 
+See [LICENSE](LICENSE).
