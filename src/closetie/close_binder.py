@@ -20,7 +20,7 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
-from .cleanup_audit import (CSS, STATUS, Raw, _h, code_cell, code_title, fmt, issue_cell, memo_strip, sev_label, signoff_block, status_line, table, takeaway_box)
+from .cleanup_audit import (CSS, STATUS, Raw, _h, brief_box, code_cell, code_title, filterable_findings_table, fmt, issue_cell, memo_strip, render_journal_entries, sev_label, signoff_block, status_line, table)
 from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
 from .money import q, to_decimal, to_money
 from .tabular import InputError, guard_formula, parse_date, read_csv, write_csv
@@ -244,13 +244,12 @@ def run_binder(src: Path, period_end: date, pct: Decimal, amt: Decimal) -> dict:
 # ------------------------------------------------------------------ binder
 EXTRA_CSS = """
 @page{size:letter landscape;margin:11mm}
-nav{background:#F8FAFC;border:1px solid #CBD5E1;padding:12px 16px;margin-top:12px}
-nav b{display:block;font-size:8.5pt;text-transform:uppercase;letter-spacing:.05em;color:#1B365D;margin-bottom:6px}
-nav ol{columns:2;column-gap:32px;margin:0;padding-left:20px;font-size:9.5pt;line-height:1.7}
-nav a{color:#1E293B;text-decoration:none}nav a:hover{text-decoration:underline;color:#1B365D}
+nav.binder-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:5px;padding:10px 14px;margin:0 0 22px}
+nav.binder-nav b{font-size:8pt;text-transform:uppercase;letter-spacing:.06em;color:#64748B;margin-right:4px}
+nav.binder-nav a{font-size:8.6pt;font-weight:600;color:#0F2942;background:#fff;border:1px solid #CBD5E1;border-radius:4px;padding:4px 10px;text-decoration:none}
+nav.binder-nav a:hover{background:#0F2942;color:#fff;border-color:#0F2942}
 section{break-before:page}section:first-of-type{break-before:auto}
-.cover{padding:0 0 8px;border-bottom:1px solid #CBD5E1;margin-bottom:18px}
-@media print{body{font-size:9pt}table{font-size:8.4pt}thead th{padding:7px 8px}td{padding:6px 8px}}
+@media print{body{font-size:8.8pt}table{font-size:8.2pt}thead th{padding:7px 8px}td{padding:6px 8px}nav.binder-nav{margin-bottom:10px}}
 """
 sev_badge = sev_label
 
@@ -259,12 +258,12 @@ def _flux_flag_cell(flag: str) -> Raw:
     if not flag:
         return Raw("")
     cls = "bad" if flag == "MISSED_ACCRUAL_SUSPECT" else "warn-txt"
-    return Raw(f'<span class="{cls}">{_h(code_title(flag))}</span><span class="issue-code">{_h(flag)}</span>')
+    return Raw(f'<span class="{cls}">{_h(code_title(flag))}</span><span class="issue-meta"><code>{_h(flag)}</code></span>')
 
 
 def _sched_cell(sched_type: str, ev_ref: str) -> Raw:
     if not sched_type and not ev_ref:
-        return Raw('<span class="issue-code">None provided</span>')
+        return Raw('<span class="issue-meta">None provided</span>')
     parts = []
     if sched_type:
         parts.append(f"<strong>{_h(sched_type)}</strong>")
@@ -276,41 +275,58 @@ def _sched_cell(sched_type: str, ev_ref: str) -> Raw:
 
 
 def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict, counts: dict) -> str:
-    sections = [("s1", "Summary"), ("s2", "Balance sheet substantiation"), ("s3", "Flux analysis"), ("s4", "Intercompany eliminations"),
-                ("s5", "Consolidated trial balance"), ("s6", "Findings register"), ("s7", "Sign-off")]
+    sections = [("s1", "1. Summary"), ("s2", "2. Balance Sheet"), ("s3", "3. Flux Analysis"), ("s4", "4. Intercompany"),
+                ("s5", "5. Consolidated TB"), ("s6", "6. Findings"), ("s7", "7. Sign-Off")]
     ready = counts["block"] == 0
     tbs = r["cons_totals"]
     tied = sum(x["status"] == "TIES" for x in r["bs"])
     total_bs = len(r["bs"])
     flagged = [x for x in r["flux"] if x["flag"]]
 
-    bullets = [
-        ("Close binder is ready for reviewer sign-off with zero blocking items." if ready
-         else f"Not ready for close: {counts['block']} blocking issue(s) must be cleared before books can be locked."),
-        f"Balance sheet substantiation: {tied} of {total_bs} accounts tie cleanly to supporting schedules.",
-        f"Flux & intercompany: {len(flagged)} material variance(s) flagged above {pct}% / {fmt(amt)}; {r['elim_count']} balanced elimination JE(s) drafted; consolidated TB nets to {fmt(tbs['consolidated'])}.",
+    brief_items = [
+        (
+            "Close Status",
+            "Ready for reviewer sign-off with zero blocking items."
+            if ready
+            else f"Not ready to lock books: {counts['block']} blocking issue(s) must be cleared first.",
+        ),
+        (
+            "Substantiation",
+            f"{tied} of {total_bs} balance sheet accounts tie cleanly to supporting schedules.",
+        ),
+        (
+            "Flux & Consolidation",
+            f"{len(flagged)} material variance(s) flagged above {pct}% / {fmt(amt)}; {r['elim_count']} balanced elimination JE(s) drafted; consolidated TB nets to {fmt(tbs['consolidated'])}.",
+        ),
     ]
 
     out = [
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Close binder - {_h(group)} - {period_end}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>',
-        f'<div class="cover"><h1>Month-End Close Binder</h1>'
-        f'<p class="sub"><strong>{_h(group)}</strong> &middot; Period End: {period_end} &middot; Entities: {_h(", ".join(r["entities"]))} '
-        "&middot; Prepared offline by CloseTie (draft until signed)</p>"
+        '<header class="doc-head"><div>'
+        '<div class="eyebrow">CloseTie Workpaper &middot; Multi-Entity Close Pack</div>'
+        "<h1>Month-End Close Binder</h1>"
+        '<div class="meta-pills">'
+        f'<span class="pill">Group: <strong>{_h(group)}</strong></span>'
+        f'<span class="pill">Period End: <strong>{period_end}</strong></span>'
+        f'<span class="pill">Entities: <strong>{_h(", ".join(r["entities"]))}</strong></span>'
+        '<span class="pill">Mode: <strong>Offline &middot; Deterministic</strong></span>'
+        "</div></div>"
         + status_line()
-        + '<nav><b>Index</b><ol>' + "".join(f'<li><a href="#{i}">{t}</a></li>' for i, t in sections) + "</ol></nav></div>",
+        + "</header>"
+        + '<nav class="binder-nav"><b>Index</b>' + "".join(f'<a href="#{i}">{t}</a>' for i, t in sections) + "</nav>",
     ]
 
     out.append(
         '<section id="s1"><h2>1. Summary</h2>'
         + memo_strip([
-            ("Blocking Issues", counts["block"]),
-            ("Warnings", counts["warn"]),
+            ("Blocking Issues", counts["block"], "kpi-block" if counts["block"] else ""),
+            ("Warnings", counts["warn"], "kpi-warn" if counts["warn"] else ""),
             ("Info", counts["info"]),
             ("Entities", len(r["entities"])),
             ("Elimination JEs", r["elim_count"]),
             ("Consolidated Total", fmt(tbs["consolidated"])),
         ])
-        + takeaway_box("Close Readiness Summary", bullets, alert=not ready)
+        + brief_box("Close Readiness Summary", brief_items)
         + f'<p class="note">Flux materiality threshold: movement greater than {pct}% and greater than {fmt(amt)}. '
           f'Schedule variances above {fmt(amt)} block close; smaller variances warn. '
           "P&amp;L accounts represent period activity. Schedule balances use natural account signs (assets debit, liabilities and equity credit). Intercompany balances are signed Dr+ / Cr-.</p></section>"
@@ -328,7 +344,7 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
                     _sched_cell(x["schedule_type"], x["evidence_ref"]),
                     fmt(x["schedule_balance"]) if x["schedule_balance"] != "" else "",
                     fmt(x["variance"]),
-                    x["preparer"] or Raw('<span class="issue-code">Unassigned</span>'),
+                    x["preparer"] or Raw('<span class="issue-meta">Unassigned</span>'),
                     Raw(f'<span class="{"ok" if x["status"] == "TIES" else "bad"}">{"Ties" if x["status"] == "TIES" else "Missing Schedule" if x["status"] == "MISSING SCHEDULE" else "Variance"}</span>'),
                 ]
                 for x in r["bs"]
@@ -350,6 +366,20 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
         + "</section>"
     )
 
+    # Group elimination JE lines by je_id into CPA journal cards
+    elim_groups: dict[str, dict] = {}
+    for x in r["elim"]:
+        g = elim_groups.setdefault(
+            x["je_id"],
+            {"id": x["je_id"], "date": x["date"].isoformat(), "code": x["finding_code"], "memo": x["memo"], "lines": []},
+        )
+        g["lines"].append({
+            "entity": x["entity"],
+            "account": x["account"],
+            "debit": x["debit"] if x["debit"] != "" else ZERO,
+            "credit": x["credit"] if x["credit"] != "" else ZERO,
+        })
+
     out.append(
         '<section id="s4"><h2>4. Intercompany eliminations</h2>'
         + table(
@@ -364,10 +394,7 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
         )
         + "<h3>Draft elimination journal entries</h3>"
         + status_line()
-        + table(
-            [("JE", "i"), ("Entity", 0), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0)],
-            [[x["je_id"], x["entity"], x["account"], fmt(x["debit"]) if x["debit"] != "" else "", fmt(x["credit"]) if x["credit"] != "" else "", x["memo"]] for x in r["elim"]],
-        )
+        + (render_journal_entries(list(elim_groups.values()), show_entity=True) if elim_groups else "<p>No elimination entries drafted.</p>")
         + "</section>"
     )
 
@@ -381,7 +408,13 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
         f_cls = [f"row-{f.severity}" for f, _ in r["found"]]
         out.append(
             '<section id="s6"><h2>6. Findings register</h2>'
-            + table([("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("Explanation & Next Step", 0), ("$ Impact", 1)], f_rows, row_classes=f_cls)
+            + filterable_findings_table(
+                "cb",
+                [("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("What Happened & Action Required", 0), ("$ Impact", 1)],
+                f_rows,
+                f_cls,
+                counts,
+            )
             + "</section>"
         )
     else:

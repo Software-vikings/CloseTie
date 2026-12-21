@@ -337,55 +337,93 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
 # ------------------------------------------------------------------ report
 CSS = """
 *{box-sizing:border-box}
-body{font:10pt/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;color:#1E293B;margin:0;background:#F1F5F9;padding:20px 16px}
-main{max-width:1120px;margin:0 auto;padding:32px 38px 36px;background:#fff;border-top:5px solid #1B365D;box-shadow:0 1px 4px rgba(15,23,42,.08)}
-header.doc-head{padding-bottom:16px;border-bottom:1px solid #CBD5E1;margin-bottom:20px}
-h1{font:700 22pt/1.2 Georgia,"Times New Roman",serif;margin:0 0 6px;color:#1B365D;letter-spacing:-.01em}
-h2{font:700 13pt/1.3 Georgia,"Times New Roman",serif;margin:28px 0 10px;color:#1B365D;padding-bottom:5px;border-bottom:1.5px solid #E2E8F0}
-h3{font:700 10.5pt/1.3 Georgia,"Times New Roman",serif;margin:18px 0 8px;color:#1B365D}
-.sub{color:#475569;margin:0 0 8px;font-size:9.5pt;line-height:1.5}
-.status{display:inline-block;font-size:8.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1B365D;background:#EEF2F6;padding:4px 10px;border-left:3px solid #1B365D;margin:4px 0 10px}
-.memo{display:table;width:100%;table-layout:fixed;background:#F8FAFC;border:1px solid #CBD5E1;border-top:2px solid #1B365D;margin:12px 0 14px;break-inside:avoid}
-.memo>div{display:table-cell;vertical-align:top;padding:11px 12px;border-left:1px solid #E2E8F0}
-.memo>div:first-child{border-left:0}
-.memo b{display:block;font:700 15.5pt/1.25 Georgia,"Times New Roman",serif;color:#0F172A;font-variant-numeric:tabular-nums;margin-bottom:3px}
-.memo span{display:block;font-size:7.8pt;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
-.memo .gr b{color:#991B1B}.memo .gr.good b{color:#166534}
-.takeaway{background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #1B365D;padding:12px 16px;margin:14px 0 16px}
-.takeaway.alert{border-left-color:#991B1B;background:#FEF2F2;border-color:#FECACA}
-.takeaway .tk-title{font:700 9.5pt/1.3 Georgia,"Times New Roman",serif;color:#0F172A;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
-.takeaway ul{margin:0;padding-left:18px;font-size:9.5pt;line-height:1.55;color:#1E293B}
-.takeaway li{margin:2px 0}
-table{width:100%;border-collapse:collapse;font-size:9.2pt;line-height:1.45;margin:10px 0 16px}
-thead th{background:#EEF2F6;color:#1B365D;text-align:left;padding:9px 10px;border-top:1px solid #CBD5E1;border-bottom:2px solid #1B365D;font-weight:700;font-size:8.5pt;letter-spacing:.02em;vertical-align:bottom}
-td{padding:8px 10px;border-bottom:1px solid #E2E8F0;vertical-align:top;color:#1E293B;overflow-wrap:break-word}
+body{font:10pt/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:#1E293B;margin:0;background:#E2E8F0;padding:28px 20px}
+main{max-width:1160px;margin:0 auto;padding:42px 48px 48px;background:#fff;border:1px solid #CBD5E1;border-top:6px solid #0F2942;border-radius:6px;box-shadow:0 4px 20px rgba(15,23,42,.07)}
+header.doc-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:18px;padding-bottom:22px;border-bottom:2px solid #E2E8F0;margin-bottom:28px}
+.eyebrow{font-size:8pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#64748B;margin:0 0 6px}
+h1{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:25pt;font-weight:800;line-height:1.15;margin:0 0 12px;color:#0F172A;letter-spacing:-.025em}
+h2{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:13.5pt;font-weight:700;line-height:1.3;margin:38px 0 16px;color:#0F2942;padding:9px 14px;background:#F8FAFC;border-left:4px solid #0F2942;border-bottom:1.5px solid #CBD5E1;letter-spacing:-.01em}
+h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:11pt;font-weight:700;line-height:1.3;margin:24px 0 12px;color:#0F2942}
+.meta-pills{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.pill{display:inline-block;font-size:8.6pt;color:#334155;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:4px;padding:4px 10px}
+.pill strong{color:#0F172A;font-weight:600}
+.status{display:inline-block;font-size:8pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#0F2942;background:#F1F5F9;border:1px solid #CBD5E1;border-left:3.5px solid #0F2942;border-radius:4px;padding:6px 12px;margin:2px 0;white-space:nowrap}
+.memo{display:table;width:calc(100% + 16px);margin:14px -8px 20px;border-collapse:separate;border-spacing:8px 0;table-layout:fixed;break-inside:avoid}
+.memo>div{display:table-cell;vertical-align:top;padding:14px 14px 13px;background:#F8FAFC;border:1px solid #CBD5E1;border-top:3.5px solid #0F2942;border-radius:5px}
+.memo b{display:block;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16.5pt;font-weight:700;line-height:1.2;letter-spacing:-.02em;color:#0F172A;font-variant-numeric:tabular-nums lining-nums;margin-bottom:5px;white-space:nowrap}
+.memo span{display:block;font-size:7.4pt;font-weight:700;color:#64748B;text-transform:uppercase;letter-spacing:.06em;line-height:1.35}
+.memo .gr{border-top-color:#DC2626}.memo .gr b{color:#B91C1C}
+.memo .gr.good{border-top-color:#16A34A}.memo .gr.good b{color:#15803D}
+.memo .kpi-block{border-top-color:#DC2626}.memo .kpi-block b{color:#B91C1C}
+.memo .kpi-warn{border-top-color:#EAB308}.memo .kpi-warn b{color:#A16207}
+.brief{background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #0F2942;border-radius:5px;padding:15px 18px;margin:16px 0 18px;break-inside:avoid}
+.brief.callout-warn{background:#FEFCE8;border-color:#FDE047;border-left-color:#EAB308}
+.brief-title{font-size:8.2pt;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#0F2942;margin:0 0 8px}
+.brief.callout-warn .brief-title{color:#854D0E}
+.brief ul{margin:0;padding-left:20px;font-size:9.5pt;line-height:1.65;color:#1E293B}
+.brief li{margin:4px 0}
+.brief p{margin:0;font-size:9.4pt;line-height:1.6;color:#1E293B}
+.brief strong{color:#0F172A}
+.filter-wrap input.flt-radio{position:absolute;opacity:0;pointer-events:none}
+.filter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 14px}
+.filter-bar .flt-lbl{font-size:8pt;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#64748B;margin-right:4px}
+.filter-bar label{cursor:pointer;font-size:8.6pt;font-weight:600;color:#334155;background:#F8FAFC;border:1px solid #CBD5E1;border-radius:4px;padding:5px 12px;user-select:none}
+.filter-bar label:hover{background:#EEF2F6;color:#0F2942}
+.filter-wrap input.flt-all:checked ~ .filter-bar label.lbl-all,
+.filter-wrap input.flt-block:checked ~ .filter-bar label.lbl-block,
+.filter-wrap input.flt-warn:checked ~ .filter-bar label.lbl-warn{background:#0F2942;color:#fff;border-color:#0F2942}
+.filter-wrap input.flt-block:checked ~ table tbody tr.row-warn,
+.filter-wrap input.flt-block:checked ~ table tbody tr.row-info{display:none}
+.filter-wrap input.flt-warn:checked ~ table tbody tr.row-block,
+.filter-wrap input.flt-warn:checked ~ table tbody tr.row-info{display:none}
+table{width:100%;border-collapse:collapse;font-size:9.3pt;line-height:1.55;margin:12px 0 22px}
+thead th{background:#F1F5F9;color:#0F2942;text-align:left;padding:11px 12px;border-top:1px solid #CBD5E1;border-bottom:2px solid #0F2942;font-weight:700;font-size:8.2pt;text-transform:uppercase;letter-spacing:.04em;vertical-align:bottom}
+td{padding:11px 12px;border-bottom:1px solid #E2E8F0;vertical-align:top;color:#1E293B;overflow-wrap:break-word}
 tbody tr:nth-child(even){background:#FAFCFF}
-td.n,th.n,td.d,th.d,td.i,th.i{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n,th.n,td.d,th.d,td.i,th.i{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
 td.n,th.n{text-align:right}
 td.i,th.i{white-space:nowrap}
-tr.tot td{font-weight:700;border-top:1.5px solid #94A3B8;border-bottom:3px double #1B365D;background:#F8FAFC;color:#0F172A}
-tr.row-block td:first-child{border-left:3px solid #991B1B}
-tr.row-warn td:first-child{border-left:3px solid #B45309}
-tr.row-info td:first-child{border-left:3px solid #64748B}
-.sev{display:inline-block;font-size:8.2pt;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
-.sev.block{color:#991B1B}.sev.warn{color:#B45309}.sev.info{color:#475569}
-.issue-title{font-weight:700;color:#0F172A;display:block;margin-bottom:2px}
-.issue-ref{font-size:8.6pt;color:#334155;display:block;margin-bottom:2px}
-.issue-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:7.6pt;color:#64748B;display:block}
-.ev-ref{font-size:8pt;color:#64748B;display:block;margin-top:2px;overflow-wrap:anywhere}
-td.c,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:8pt;color:#475569}
-.ok{color:#166534;font-weight:700;white-space:nowrap}.bad{color:#991B1B;font-weight:700;white-space:nowrap}.warn-txt{color:#B45309;font-weight:600}
-.note{color:#475569;font-size:8.8pt;line-height:1.5;margin:8px 0 12px}
-.signoff-table{width:100%;border-collapse:collapse;margin:12px 0 14px;border:1px solid #CBD5E1}
-.signoff-table thead th{background:#EEF2F6;color:#1B365D;font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border-bottom:2px solid #1B365D}
-.signoff-table td{padding:14px 12px 12px;border-bottom:1px solid #E2E8F0;background:#fff;vertical-align:bottom}
+tr.subtot td{font-weight:600;border-top:1px solid #CBD5E1;background:#F8FAFC;color:#334155}
+tr.tot td{font-weight:700;border-top:1.5px solid #94A3B8;border-bottom:3px double #0F2942;background:#F1F5F9;color:#0F172A}
+tr.tot.tot-bad td{color:#B91C1C;background:#FEF2F2}
+tr.row-block td:first-child{border-left:4px solid #DC2626}
+tr.row-warn td:first-child{border-left:4px solid #EAB308}
+tr.row-info td:first-child{border-left:4px solid #64748B}
+.badge{display:inline-block;font-size:7.6pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:3px;white-space:nowrap}
+.badge.block{color:#991B1B;background:#FEE2E2;border:1px solid #FCA5A5}
+.badge.warn{color:#713F12;background:#FEF9C3;border:1px solid #FACC15}
+.badge.info{color:#334155;background:#F1F5F9;border:1px solid #CBD5E1}
+.issue-title{font-weight:700;color:#0F172A;font-size:9.4pt;display:block;margin-bottom:4px}
+.issue-meta{font-size:8.1pt;color:#475569;display:block;line-height:1.45}
+.issue-meta code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:7.6pt;color:#475569;background:#F1F5F9;padding:1px 5px;border-radius:3px}
+.ev-ref{font-size:8.1pt;color:#64748B;display:block;margin-top:3px;overflow-wrap:anywhere}
+td.c,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:7.8pt;color:#475569}
+.ok{color:#15803D;font-weight:700;white-space:nowrap}.bad{color:#B91C1C;font-weight:700;white-space:nowrap}.warn-txt{color:#A16207;font-weight:600}
+.note{color:#475569;font-size:8.9pt;line-height:1.55;margin:10px 0 18px}
+.je-card{border:1px solid #CBD5E1;border-radius:6px;margin:14px 0 18px;overflow:hidden;break-inside:avoid;background:#fff}
+.je-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;background:#F1F5F9;border-bottom:1.5px solid #CBD5E1;padding:10px 14px}
+.je-id{font-weight:800;color:#0F2942;font-size:9.8pt;margin-right:8px}
+.je-date{font-size:8.6pt;color:#475569;font-variant-numeric:tabular-nums lining-nums;margin-right:10px}
+.je-reason{font-size:9pt;font-weight:600;color:#1E293B}
+.je-bal{font-size:8.2pt;font-weight:700;color:#15803D;background:#DCFCE7;border:1px solid #86EFAC;border-radius:4px;padding:2px 8px;font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+.je-table{width:100%;border-collapse:collapse;margin:0;font-size:9.3pt}
+.je-table thead th{background:#F8FAFC;color:#475569;font-size:7.8pt;padding:7px 14px;border-top:0;border-bottom:1px solid #E2E8F0}
+.je-table td{padding:8px 14px;border-bottom:1px solid #F1F5F9;background:#fff}
+.je-table tbody tr:nth-child(even) td{background:#fff}
+.je-table td.cr-acct{padding-left:38px;color:#334155}
+.je-table td.dr-acct{font-weight:600;color:#0F172A}
+.je-memo{padding:9px 14px;background:#FAFCFF;border-top:1px solid #E2E8F0;font-size:8.8pt;color:#475569;line-height:1.5}
+.je-memo strong{color:#334155;font-weight:600}
+.signoff-table{width:100%;border-collapse:collapse;margin:14px 0 16px;border:1px solid #CBD5E1}
+.signoff-table thead th{background:#F1F5F9;color:#0F2942;font-size:8.2pt;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:2px solid #0F2942}
+.signoff-table td{padding:16px 14px;border-bottom:1px solid #E2E8F0;background:#fff;vertical-align:bottom}
 .signoff-table tr:nth-child(even) td{background:#fff}
-.signoff-table td.sig-role{width:14%;font:700 10pt/1.2 Georgia,"Times New Roman",serif;color:#1B365D;vertical-align:bottom;padding-bottom:14px}
+.signoff-table td.sig-role{width:14%;font-weight:700;font-size:10pt;color:#0F2942;padding-bottom:17px}
 .signoff-table td.sig-field{width:32%}
 .signoff-table td.sig-date{width:22%}
-.sig-write{border-bottom:1.5px solid #334155;height:30px;width:100%}
+.sig-write{border-bottom:1.5px solid #475569;height:32px;width:100%}
 @page{size:letter portrait;margin:13mm}
-@media print{body{background:#fff;padding:0;font-size:9.3pt}main{max-width:none;padding:0;box-shadow:none}h2{break-after:avoid;margin-top:20px}tr{break-inside:avoid}thead{display:table-header-group}.takeaway,.signoff-table{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media print{body{background:#fff;padding:0;font-size:9pt}main{max-width:none;padding:0;border:0;border-top:4px solid #0F2942;border-radius:0;box-shadow:none}h1{font-size:20pt}h2{break-after:avoid;margin-top:24px;font-size:12pt}tr{break-inside:avoid}thead{display:table-header-group}.filter-bar,.flt-radio{display:none!important}.filter-wrap tbody tr{display:table-row!important}.brief,.je-card,.signoff-table{break-inside:avoid}.memo b{font-size:13.5pt}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
 GRADE_COLOURS = {"A": "#1e7a3c", "B": "#4c8c2b", "C": "#b28900", "D": "#c46a00", "E": "#b3261e", "F": "#7a1010"}
 
@@ -456,14 +494,14 @@ def code_title(code: str) -> str:
 
 
 def issue_cell(code: str, ref: str = "") -> Raw:
-    parts = [f'<span class="issue-title">{_h(code_title(code))}</span>']
+    meta = []
     if ref:
-        parts.append(f'<span class="issue-ref">{_h(ref)}</span>')
-    parts.append(f'<span class="issue-code">Code: {_h(code)}</span>')
-    return Raw("".join(parts))
+        meta.append(f"Ref: <strong>{_h(ref)}</strong>")
+    meta.append(f"<code>{_h(code)}</code>")
+    return Raw(f'<span class="issue-title">{_h(code_title(code))}</span><span class="issue-meta">{" &middot; ".join(meta)}</span>')
 
 
-def table(headers: list, rows: list, total_row: list | None = None, row_classes: list[str] | None = None) -> str:
+def table(headers: list, rows: list, total_row: list | None = None, row_classes: list[str] | None = None, extra_footer_rows: list[tuple[list, str]] | None = None) -> str:
     """headers: (label, kind); kind 0 text, 1 number, "d" date, "c" code, "i" id. Cells are escaped unless Raw."""
     def cls(kind):
         c = {1: "n", "d": "d", "c": "c", "i": "i"}.get(kind, "")
@@ -477,6 +515,9 @@ def table(headers: list, rows: list, total_row: list | None = None, row_classes:
     for idx, r in enumerate(rows):
         rc = row_classes[idx] if row_classes and idx < len(row_classes) else ""
         out.append(line(r, "td", rc))
+    if extra_footer_rows:
+        for frow, fcls in extra_footer_rows:
+            out.append(line(frow, "td", fcls))
     if total_row:
         out.append(line(total_row, "td", "tot"))
     return "".join(out) + "</tbody></table>"
@@ -484,20 +525,23 @@ def table(headers: list, rows: list, total_row: list | None = None, row_classes:
 
 def sev_label(s: str) -> Raw:
     label = {"block": "Blocking", "warn": "Warning", "info": "Info"}.get(s, s.capitalize())
-    return Raw(f'<span class="sev {s}">{label}</span>')
+    return Raw(f'<span class="badge {s}">{label}</span>')
 
 
 def code_cell(c) -> Raw:
-    return Raw(f'<span class="issue-title">{_h(code_title(str(c)))}</span><span class="issue-code">{_h(c)}</span>')
+    return Raw(f'<span class="issue-title">{_h(code_title(str(c)))}</span><span class="issue-meta"><code>{_h(c)}</code></span>')
 
 
 def memo_strip(items: list, grade: str | None = None) -> str:
-    """Summary scorecard strip. items: (label, value). grade: optional letter shown first as 'Grade X'."""
+    """Summary scorecard strip. items: (label, value) or (label, value, css_cls)."""
     parts = []
     if grade:
         good = " good" if grade in "ABC" else ""
         parts.append(f'<div class="gr{good}"><b>Grade {_h(grade)}</b><span>Cleanup Risk Grade</span></div>')
-    parts += [f"<div><b>{_h(v)}</b><span>{_h(l)}</span></div>" for l, v in items]
+    for it in items:
+        l, v = it[0], it[1]
+        cls = f' class="{it[2]}"' if len(it) > 2 and it[2] else ""
+        parts.append(f"<div{cls}><b>{_h(v)}</b><span>{_h(l)}</span></div>")
     return '<div class="memo">' + "".join(parts) + "</div>"
 
 
@@ -505,10 +549,56 @@ def status_line() -> str:
     return '<p class="status">Status: Draft &mdash; Requires Reviewer Approval</p>'
 
 
-def takeaway_box(title: str, bullets: list[str], *, alert: bool = False) -> str:
-    cls = "takeaway alert" if alert else "takeaway"
-    lis = "".join(f"<li>{_h(b)}</li>" for b in bullets)
-    return f'<div class="{cls}"><div class="tk-title">{_h(title)}</div><ul>{lis}</ul></div>'
+def brief_box(title: str, items: list[tuple[str, str]]) -> str:
+    lis = "".join(f"<li><strong>{_h(lead)}:</strong> {_h(body)}</li>" for lead, body in items)
+    return f'<div class="brief"><div class="brief-title">{_h(title)}</div><ul>{lis}</ul></div>'
+
+
+def render_journal_entries(entries: list[dict], *, show_entity: bool = False) -> str:
+    """Render grouped CPA-style journal entries (one card per entry, debits flush left, credits indented, single memo)."""
+    cards = []
+    for e in entries:
+        tot_dr = sum((ln["debit"] for ln in e["lines"]), ZERO)
+        header_cols = '<th>Entity</th><th>Account</th><th class="n">Debit</th><th class="n">Credit</th>' if show_entity else '<th>Account</th><th class="n">Debit</th><th class="n">Credit</th>'
+        body_rows = []
+        for ln in e["lines"]:
+            is_cr = ln["credit"] > 0 and ln["debit"] == 0
+            acct_cls = "cr-acct" if is_cr else "dr-acct"
+            prefix = "To " if is_cr else ""
+            d_str = fmt(ln["debit"]) if ln["debit"] > 0 else ""
+            c_str = fmt(ln["credit"]) if ln["credit"] > 0 else ""
+            ent_td = f"<td>{_h(ln.get('entity', ''))}</td>" if show_entity else ""
+            body_rows.append(f'<tr>{ent_td}<td class="{acct_cls}">{prefix}{_h(ln["account"])}</td><td class="n">{d_str}</td><td class="n">{c_str}</td></tr>')
+        reason_html = f'<span class="je-reason">{_h(code_title(e["code"]))} <code>{_h(e["code"])}</code></span>' if e.get("code") else ""
+        cards.append(
+            '<div class="je-card">'
+            '<div class="je-head">'
+            f'<div><span class="je-id">{_h(e["id"])}</span><span class="je-date">Date: {_h(e["date"])}</span>{reason_html}</div>'
+            f'<span class="je-bal">Balanced &middot; {fmt(tot_dr)}</span>'
+            "</div>"
+            f'<table class="je-table"><thead><tr>{header_cols}</tr></thead><tbody>{"".join(body_rows)}</tbody></table>'
+            f'<div class="je-memo"><strong>Narration:</strong> {_h(e["memo"])}</div>'
+            "</div>"
+        )
+    return "".join(cards)
+
+
+def filterable_findings_table(uid: str, headers: list, rows: list, row_classes: list[str], counts: dict) -> str:
+    total = len(rows)
+    b_cnt = counts.get("block", 0)
+    w_cnt = counts.get("warn", 0)
+    tbl = table(headers, rows, row_classes=row_classes)
+    return (
+        f'<div class="filter-wrap">'
+        f'<input type="radio" name="flt-{uid}" id="flt-{uid}-all" class="flt-radio flt-all" checked>'
+        f'<input type="radio" name="flt-{uid}" id="flt-{uid}-block" class="flt-radio flt-block">'
+        f'<input type="radio" name="flt-{uid}" id="flt-{uid}-warn" class="flt-radio flt-warn">'
+        f'<div class="filter-bar"><span class="flt-lbl">Filter view:</span>'
+        f'<label for="flt-{uid}-all" class="lbl-all">All ({total})</label>'
+        f'<label for="flt-{uid}-block" class="lbl-block">Blocking ({b_cnt})</label>'
+        f'<label for="flt-{uid}-warn" class="lbl-warn">Warnings ({w_cnt})</label>'
+        f'</div>{tbl}</div>'
+    )
 
 
 def signoff_block() -> str:
@@ -531,40 +621,53 @@ def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
     tbt = r["tb_totals"]
     tb_diff = r["tb_debits"] - r["tb_credits"]
 
-    bullets = []
-    if c["block"]:
-        bullets.append(
-            f"Cleanup Risk Grade {r['grade']} ({r['points']} risk points): {c['block']} blocking issue(s) and {c['warn']} warning(s) "
-            f"identified across {fmt(r['exposure'])} in total cleanup exposure."
-        )
-    else:
-        bullets.append(f"Cleanup Risk Grade {r['grade']}: no blocking items detected ({c['warn']} warning(s) for review).")
-    if tb_diff != 0:
-        bullets.append(f"Trial balance is out of balance by {fmt(tb_diff)} and must be resolved before posting adjusting entries.")
-    if r["ajes"]:
-        bullets.append(f"{len(r['ajes'])} balanced draft adjusting journal entry(ies) prepared below; all require reviewer approval before posting.")
+    brief_items = [
+        (
+            "Overall Verdict",
+            f"Cleanup Risk Grade {r['grade']} ({r['points']} risk points) with {c['block']} blocking issue(s) and {c['warn']} warning(s) totaling {fmt(r['exposure'])} in cleanup scope."
+            if c["block"]
+            else f"Cleanup Risk Grade {r['grade']} with zero blocking issues and {c['warn']} warning(s) for review.",
+        ),
+        (
+            "Ledger Integrity",
+            f"Trial balance is out of balance by {fmt(tb_diff)} (Debits {fmt(r['tb_debits'])} vs. Credits {fmt(r['tb_credits'])}); resolve this one-sided source error before posting adjustments."
+            if tb_diff != 0
+            else "Trial balance debits and credits are in equilibrium.",
+        ),
+        (
+            "Prepared Workpapers",
+            f"{len(r['ajes'])} balanced draft adjusting journal entry(ies) generated below for exact reclassifications and duplicates; all require reviewer approval prior to posting.",
+        ),
+    ]
 
     out = [
         f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cleanup audit - {_h(company)}</title><style>{CSS}</style></head><body><main>',
-        f'<header class="doc-head"><h1>Forensic Cleanup &amp; Migration Audit</h1>'
-        f'<p class="sub"><strong>{_h(company)}</strong> &middot; Period End: {period_end} &middot; Books Locked Through: {lock_date} '
-        "&middot; Prepared offline by CloseTie (no live data, no AI)</p>"
-        + status_line() + "</header>",
+        '<header class="doc-head"><div>'
+        '<div class="eyebrow">CloseTie Workpaper &middot; Offline Forensic Review</div>'
+        "<h1>Forensic Cleanup &amp; Migration Audit</h1>"
+        '<div class="meta-pills">'
+        f'<span class="pill">Client: <strong>{_h(company)}</strong></span>'
+        f'<span class="pill">Period End: <strong>{period_end}</strong></span>'
+        f'<span class="pill">Locked Through: <strong>{lock_date}</strong></span>'
+        '<span class="pill">Mode: <strong>Offline &middot; Deterministic</strong></span>'
+        "</div></div>"
+        + status_line()
+        + "</header>",
         "<h2>1. Executive scorecard</h2>",
         memo_strip(
             [
-                ("Blocking Issues", c["block"]),
-                ("Warnings", c["warn"]),
+                ("Blocking Issues", c["block"], "kpi-block" if c["block"] else ""),
+                ("Warnings", c["warn"], "kpi-warn" if c["warn"] else ""),
                 ("Info", c["info"]),
                 ("Cleanup Exposure", fmt(r["exposure"])),
                 ("Draft AJEs", len(r["ajes"])),
-                ("TB Difference", fmt(tb_diff)),
+                ("TB Difference", fmt(tb_diff), "kpi-block" if tb_diff != 0 else ""),
             ],
             grade=r["grade"],
         ),
-        takeaway_box("Key Audit Takeaways", bullets, alert=bool(c["block"])),
+        brief_box("Executive Brief", brief_items),
         '<p class="note">Scoring: 10 points per blocking finding, 2 per warning (A: 0 to 2, B: 3 to 8, C: 9 to 20, D: 21 to 40, E: 41 to 70, F: above 70 or whenever the trial balance is out of balance). '
-        "Cleanup exposure sums the absolute value of each primary exception once to show cleanup scope, not financial loss.</p>",
+        "Cleanup exposure sums the absolute value of each primary exception once to measure cleanup scope, not financial loss.</p>",
     ]
 
     tie_rows = []
@@ -584,10 +687,12 @@ def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
         ]
         exc_cls = [f"row-{e.finding.severity}" for e in r["exceptions"]]
         out.append(
-            table(
-                [("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("Explanation & Next Step", 0), ("$ Impact", 1)],
+            filterable_findings_table(
+                "ca",
+                [("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("What Happened & Action Required", 0), ("$ Impact", 1)],
                 exc_rows,
-                row_classes=exc_cls,
+                exc_cls,
+                c,
             )
         )
     else:
@@ -595,22 +700,64 @@ def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
 
     out.append("<h2>4. Proposed adjusting journal entries</h2>" + status_line())
     if r["ajes"]:
+        je_cards = [
+            {
+                "id": a.aje_id,
+                "date": a.when.isoformat(),
+                "code": a.code,
+                "memo": a.lines[0][3] if a.lines else "",
+                "lines": [{"account": acct, "debit": d, "credit": cr} for acct, d, cr, _ in a.lines],
+            }
+            for a in r["ajes"]
+        ]
         out.append(
-            '<p class="note">Only exact reclassifications and exact duplicate reversals are drafted automatically. Every other exception requires human investigation first.</p>'
-            + table(
-                [("AJE", "i"), ("Date", "d"), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0), ("Reason / Finding", 0)],
-                [[a.aje_id, a.when, acct, fmt(d) if d else "", fmt(cr) if cr else "", memo, code_cell(a.code)] for a in r["ajes"] for acct, d, cr, memo in a.lines],
-            )
+            '<p class="note">Each block below represents one balanced adjusting journal entry (debits first, credits indented). Only exact reclassifications and exact duplicate reversals are drafted automatically.</p>'
+            + render_journal_entries(je_cards)
         )
     else:
         out.append("<p>No entries drafted.</p>")
 
+    # Section 5: Before vs. After Trial Balance + clear explanation if pre-existing TB imbalance remains
+    unadj_dr = sum((t["unadjusted_net"] for t in r["tb_rows"] if t["unadjusted_net"] > 0), ZERO)
+    unadj_cr = sum((-t["unadjusted_net"] for t in r["tb_rows"] if t["unadjusted_net"] < 0), ZERO)
+    adj_dr = sum((t["adjusted_net"] for t in r["tb_rows"] if t["adjusted_net"] > 0), ZERO)
+    adj_cr = sum((-t["adjusted_net"] for t in r["tb_rows"] if t["adjusted_net"] < 0), ZERO)
+    tot_aje_dr = sum((d for a in r["ajes"] for _, d, _, _ in a.lines), ZERO)
+
+    tb_callout = ""
+    if tbt["adjusted_net"] != 0:
+        tb_callout = (
+            '<div class="brief callout-warn">'
+            '<div class="brief-title">Why Adjusted Total Still Shows an Out-of-Balance Difference</div>'
+            f'<p>The unadjusted trial balance is out of balance by <strong>{fmt(tbt["unadjusted_net"])}</strong> '
+            f'(Total Debits {fmt(r["tb_debits"])} vs. Total Credits {fmt(r["tb_credits"])}; see Finding <code>TB_OUT_OF_BALANCE</code> above). '
+            f'Because all {len(r["ajes"])} drafted AJEs are balanced double-entry journals (Debits {fmt(tot_aje_dr)} = Credits {fmt(tot_aje_dr)}, net effect <strong>0.00</strong>), '
+            f'they cannot clear a one-sided source ledger error. CloseTie intentionally preserves the <strong>{fmt(tbt["adjusted_net"])}</strong> difference rather than forcing an unsupported plug; locate and correct the one-sided entry in the source ledger before posting these AJEs.</p>'
+            "</div>"
+        )
+
+    tb_extra_footer = [
+        (["Total Debit Balances", "", fmt(unadj_dr), fmt(tot_aje_dr), fmt(adj_dr)], "subtot"),
+        (["Total Credit Balances", "", fmt(-unadj_cr), fmt(-tot_aje_dr), fmt(-adj_cr)], "subtot"),
+        (
+            [
+                "NET DIFFERENCE (Dr+ / Cr-, must equal 0.00)",
+                "",
+                fmt(tbt["unadjusted_net"]),
+                fmt(tbt["aje_adjustment"]),
+                fmt(tbt["adjusted_net"]),
+            ],
+            "tot tot-bad" if tbt["adjusted_net"] != 0 else "tot",
+        ),
+    ]
+
     out.append(
         "<h2>5. Before vs after trial balance</h2>"
+        + tb_callout
         + table(
-            [("Account", 0), ("Type", 0), ("Unadjusted (Dr+/Cr-)", 1), ("AJE", 1), ("Adjusted", 1)],
+            [("Account", 0), ("Type", 0), ("Unadjusted (Dr+/Cr-)", 1), ("AJE Impact", 1), ("Adjusted", 1)],
             [[t["account"], t["account_type"], fmt(t["unadjusted_net"]), fmt(t["aje_adjustment"]), fmt(t["adjusted_net"])] for t in r["tb_rows"]],
-            ["TOTAL (should be 0.00)", "", fmt(tbt["unadjusted_net"]), fmt(tbt["aje_adjustment"]), fmt(tbt["adjusted_net"])],
+            extra_footer_rows=tb_extra_footer,
         )
     )
 

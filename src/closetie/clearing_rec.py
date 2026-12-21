@@ -24,8 +24,8 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from .cleanup_audit import CSS, STATUS, Raw, _h, code_cell, code_title, fmt, issue_cell, memo_strip, side, sev_label, signoff_block, status_line, table, takeaway_box
-from .close_binder import EXTRA_CSS
+from .cleanup_audit import CSS, STATUS, Raw, _h, brief_box, code_cell, code_title, filterable_findings_table, fmt, issue_cell, memo_strip, render_journal_entries, side, sev_label, signoff_block, status_line, table
+REC_CSS = "@page{size:letter landscape;margin:11mm}@media print{body{font-size:8.9pt}table{font-size:8.2pt}thead th{padding:7px 7px}td{padding:6px 7px}}"
 from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
 from .money import q, to_money
 from .tabular import InputError, parse_date, read_csv, write_csv
@@ -302,40 +302,56 @@ def _rec_status_cell(status: str) -> Raw:
         codes = [c.strip() for c in status[len("EXCEPTION: "):].split(",") if c.strip()]
         titles = "; ".join(code_title(c) for c in codes)
         code_str = ", ".join(codes)
-        return Raw(f'<span class="bad">{_h(titles)}</span><span class="issue-code">{_h(code_str)}</span>')
+        return Raw(f'<span class="bad">{_h(titles)}</span><span class="issue-meta"><code>{_h(code_str)}</code></span>')
     if status == "BANK DEPOSIT WITH NO PAYOUT":
-        return Raw('<span class="warn-txt">Bank Deposit (No Payout)</span><span class="issue-code">UNMATCHED_BANK_DEPOSIT</span>')
+        return Raw('<span class="warn-txt">Bank Deposit (No Payout)</span><span class="issue-meta"><code>UNMATCHED_BANK_DEPOSIT</code></span>')
     if status == "LEDGER ENTRY WITH NO PAYOUT":
-        return Raw('<span class="warn-txt">Ledger Entry (No Payout)</span><span class="issue-code">GL_UNTAGGED_ENTRY</span>')
+        return Raw('<span class="warn-txt">Ledger Entry (No Payout)</span><span class="issue-meta"><code>GL_UNTAGGED_ENTRY</code></span>')
     return Raw(_h(status))
 
 
 def build_html(period_end: date, r: dict, counts: dict) -> str:
     P, w = r["processor"], r["walk"]
     matched = sum(x["status"] == "MATCHED" for x in r["rec"])
-    bullets = [
-        f"{matched} of {len(r['payouts'])} {P} payout(s) matched cleanly across processor report, bank deposits, and clearing GL.",
-        f"{counts['block']} blocking issue(s) and {counts['warn']} warning(s) flagged; {len(r['ajes'])} balanced draft AJE(s) prepared (net clearing effect: {fmt(w['aje_effect'])}).",
-        f"Ending clearing balance is {fmt(w['balance'])}; after drafted entries ({fmt(w['aje_effect'])}) and payouts awaiting ledger credit ({fmt(-w['awaiting'])}), {fmt(w['unexplained'])} remains unexplained.",
+    brief_items = [
+        (
+            "3-Way Tie-Out",
+            f"{matched} of {len(r['payouts'])} {P} payout(s) matched cleanly across processor report, bank deposits, and clearing GL.",
+        ),
+        (
+            "Exceptions & AJEs",
+            f"{counts['block']} blocking issue(s) and {counts['warn']} warning(s) flagged; {len(r['ajes'])} balanced draft AJE(s) prepared (net clearing effect: {fmt(w['aje_effect'])}).",
+        ),
+        (
+            "Clearing Walk",
+            f"Ending GL clearing balance is {fmt(w['balance'])}; after drafted entries ({fmt(w['aje_effect'])}) and payouts awaiting ledger credit ({fmt(-w['awaiting'])}), {fmt(w['unexplained'])} remains unexplained.",
+        ),
     ]
 
     out = [
-        f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{P} clearing reconciliation - {period_end}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>',
-        f'<header class="doc-head"><h1>{P} Clearing Reconciliation</h1>'
-        f'<p class="sub">Period End: {period_end} &middot; 3-Way Tie-Out: Processor Payouts vs. Bank Deposits vs. Clearing GL '
-        "&middot; Prepared offline by CloseTie (draft until signed)</p>"
-        + status_line() + "</header>",
+        f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{P} clearing reconciliation - {period_end}</title><style>{CSS}{REC_CSS}</style></head><body><main>',
+        '<header class="doc-head"><div>'
+        f'<div class="eyebrow">CloseTie Workpaper &middot; {P} Clearing Tie-Out</div>'
+        f"<h1>{P} Clearing Reconciliation</h1>"
+        '<div class="meta-pills">'
+        f'<span class="pill">Processor: <strong>{P}</strong></span>'
+        f'<span class="pill">Period End: <strong>{period_end}</strong></span>'
+        '<span class="pill">Scope: <strong>Payouts &harr; Bank &harr; Clearing GL</strong></span>'
+        '<span class="pill">Mode: <strong>Offline &middot; Deterministic</strong></span>'
+        "</div></div>"
+        + status_line()
+        + "</header>",
         memo_strip([
             ("Payouts", len(r["payouts"])),
             ("Fully Matched", matched),
-            ("Blocking Issues", counts["block"]),
-            ("Warnings", counts["warn"]),
+            ("Blocking Issues", counts["block"], "kpi-block" if counts["block"] else ""),
+            ("Warnings", counts["warn"], "kpi-warn" if counts["warn"] else ""),
             ("Info", counts["info"]),
             ("Clearing Balance", fmt(w["balance"])),
-            ("Unexplained", fmt(w["unexplained"])),
+            ("Unexplained", fmt(w["unexplained"]), "kpi-block" if w["unexplained"] != 0 else ""),
             ("Draft AJEs", len(r["ajes"])),
         ]),
-        takeaway_box("Reconciliation Takeaways", bullets, alert=bool(counts["block"])),
+        brief_box("Reconciliation Brief", brief_items),
     ]
 
     out.append("<h2>1. Processor payout math</h2>")
@@ -378,20 +394,35 @@ def build_html(period_end: date, r: dict, counts: dict) -> str:
         f_cls = [f"row-{f.severity}" for f, _ in r["found"]]
         out.append(
             "<h2>3. Findings register</h2>"
-            + table([("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("Explanation & Next Step", 0), ("$ Impact", 1)], f_rows, row_classes=f_cls)
+            + filterable_findings_table(
+                "cr",
+                [("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("What Happened & Action Required", 0), ("$ Impact", 1)],
+                f_rows,
+                f_cls,
+                counts,
+            )
         )
     else:
         out.append("<h2>3. Findings register</h2><p>No findings.</p>")
 
     out.append("<h2>4. Proposed adjusting journal entries</h2>" + status_line())
-    out.append(
-        table(
-            [("AJE", "i"), ("Date", "d"), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0), ("Reason / Finding", 0)],
-            [[a.aje_id, period_end, acct, fmt(d) if d else "", fmt(c) if c else "", memo, code_cell(a.code)] for a in r["ajes"] for acct, d, c, memo in a.lines],
+    if r["ajes"]:
+        je_cards = [
+            {
+                "id": a.aje_id,
+                "date": period_end.isoformat(),
+                "code": a.code,
+                "memo": a.lines[0][3] if a.lines else "",
+                "lines": [{"account": acct, "debit": d, "credit": c} for acct, d, c, _ in a.lines],
+            }
+            for a in r["ajes"]
+        ]
+        out.append(
+            '<p class="note">Each block below represents one balanced adjusting journal entry (debits first, credits indented). Reviewer approval is required before posting.</p>'
+            + render_journal_entries(je_cards)
         )
-        if r["ajes"]
-        else "<p>No entries drafted.</p>"
-    )
+    else:
+        out.append("<p>No entries drafted.</p>")
 
     out.append(
         "<h2>5. Clearing balance walk</h2>"
@@ -402,7 +433,7 @@ def build_html(period_end: date, r: dict, counts: dict) -> str:
                 ["Effect of the drafted entries", fmt(w["aje_effect"])],
                 ["Less: payouts with no ledger credit yet (each listed above)", fmt(-w["awaiting"])],
             ],
-            ["Unexplained (should be 0.00)", fmt(w["unexplained"])],
+            extra_footer_rows=[(["Unexplained (should be 0.00)", fmt(w["unexplained"])], "tot tot-bad" if w["unexplained"] != 0 else "tot")],
         )
     )
     out.append(
