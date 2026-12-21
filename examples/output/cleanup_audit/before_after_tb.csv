@@ -1,0 +1,32 @@
+account,account_type,unadjusted_net,aje_adjustment,adjusted_net
+Business Checking,Bank,84250.00,850.00,85100.00
+Corporate Credit Card,Credit Card,-6120.40,0.00,-6120.40
+Undeposited Funds,Other Current Asset,14830.00,0.00,14830.00
+Accounts Receivable,Accounts Receivable,61430.00,0.00,61430.00
+Prepaid Expenses,Other Current Asset,4800.00,0.00,4800.00
+Suspense,Other Current Asset,2300.00,0.00,2300.00
+Equipment,Fixed Asset,38000.00,0.00,38000.00
+Accumulated Depreciation,Fixed Asset,-9500.00,0.00,-9500.00
+Accounts Payable,Accounts Payable,-28940.00,1249.00,-27691.00
+Payroll Liabilities,Other Current Liability,-7215.00,0.00,-7215.00
+Sales Tax Payable,Other Current Liability,-2310.00,0.00,-2310.00
+Payroll Clearing,Other Current Liability,1845.00,0.00,1845.00
+Stripe Clearing,Other Current Liability,-960.00,0.00,-960.00
+Ask My Accountant,Other Current Liability,-540.00,0.00,-540.00
+Opening Balance Equity,Equity,-18750.00,18750.00,0.00
+Retained Earnings,Equity,-35000.00,-18750.00,-53750.00
+Service Revenue,Income,-412600.00,0.00,-412600.00
+Consulting Revenue,Income,-58300.00,0.00,-58300.00
+Payroll Expense,Expense,228400.00,0.00,228400.00
+Rent Expense,Expense,46200.00,0.00,46200.00
+Software Subscriptions,Expense,18640.25,-1249.00,17391.25
+Professional Fees,Expense,12500.00,0.00,12500.00
+Utilities,Expense,7880.00,0.00,7880.00
+Insurance Expense,Expense,9400.00,-850.00,8550.00
+Advertising,Expense,15320.00,0.00,15320.00
+Office Supplies,Expense,4120.50,0.00,4120.50
+Travel,Expense,6215.65,0.00,6215.65
+Bank Charges,Expense,1015.00,0.00,1015.00
+Uncategorized Expense,Expense,3415.75,0.00,3415.75
+Owner Draws,Equity,19798.25,0.00,19798.25
+TOTAL,,125.00,0.00,125.00

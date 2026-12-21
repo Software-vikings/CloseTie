@@ -1,0 +1,41 @@
+entity,account,account_type,debit,credit
+Northstar Services,Operating Cash,Bank,170960.00,
+Northstar Services,Accounts Receivable,Accounts Receivable,60000.00,
+Northstar Services,Prepaid Insurance,Other Current Asset,15600.00,
+Northstar Services,Equipment,Fixed Asset,60000.00,
+Northstar Services,Accumulated Depreciation,Fixed Asset,,21500.00
+Northstar Services,Due from Northstar Staffing,Other Current Asset,12000.00,
+Northstar Services,Due from Northstar Properties,Other Current Asset,5000.00,
+Northstar Services,Accounts Payable,Accounts Payable,,39500.00
+Northstar Services,Accrued Expenses,Other Current Liability,,17000.00
+Northstar Services,Bank Loan,Long Term Liability,,81000.00
+Northstar Services,Retained Earnings,Equity,,105560.00
+Northstar Services,Service Revenue,Income,,205000.00
+Northstar Services,Payroll Expense,Expense,118000.00,
+Northstar Services,Rent Expense,Expense,18000.00,
+Northstar Services,Marketing,Expense,4000.00,
+Northstar Services,Software Subscriptions,Expense,6000.00,
+Northstar Services,Interest Expense,Other Expense,,0.00
+Northstar Staffing,Operating Cash,Bank,58200.00,
+Northstar Staffing,Accounts Receivable,Accounts Receivable,36000.00,
+Northstar Staffing,Prepaid Insurance,Other Current Asset,6500.00,
+Northstar Staffing,Due to Northstar Services,Other Current Liability,,12000.00
+Northstar Staffing,Accounts Payable,Accounts Payable,,21000.00
+Northstar Staffing,Accrued Expenses,Other Current Liability,,8800.00
+Northstar Staffing,Retained Earnings,Equity,,43900.00
+Northstar Staffing,Staffing Revenue,Income,,93000.00
+Northstar Staffing,Payroll Expense,Expense,69000.00,
+Northstar Staffing,Rent Expense,Expense,6000.00,
+Northstar Staffing,Software Subscriptions,Expense,3000.00,
+Northstar Properties,Operating Cash,Bank,38800.00,
+Northstar Properties,Rental Receivable,Accounts Receivable,6200.00,
+Northstar Properties,Building,Fixed Asset,400000.00,
+Northstar Properties,Accumulated Depreciation,Fixed Asset,,44000.00
+Northstar Properties,Due to Northstar Services,Other Current Liability,,5000.00
+Northstar Properties,Mortgage,Long Term Liability,,300500.00
+Northstar Properties,Accounts Payable,Accounts Payable,,7000.00
+Northstar Properties,Retained Earnings,Equity,,63600.00
+Northstar Properties,Rental Income,Income,,32000.00
+Northstar Properties,Depreciation Expense,Expense,4000.00,
+Northstar Properties,Property Tax,Expense,2500.00,
+Northstar Properties,Repairs and Maintenance,Expense,600.00,

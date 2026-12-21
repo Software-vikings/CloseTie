@@ -1,0 +1,11 @@
+severity,code,ref,row,message,dollar_impact
+block,SCHEDULE_MISSING,Northstar Properties | Building,,"No supporting schedule for Building (400,000.00).",400000.00
+block,SCHEDULE_VARIANCE,Northstar Services | Accrued Expenses,10,"Accrued Expenses: schedule 21,000.00 vs trial balance 18,600.00, variance 2,400.00.",2400.00
+block,IC_MISMATCH,Northstar Services / Northstar Staffing,,"Northstar Services and Northstar Staffing do not agree: Northstar Services shows 12,000.00, Northstar Staffing shows (11,200.00), net 800.00 instead of 0.00. Agree the balance with both entities. The draft elimination parks the difference in Unreconciled Intercompany Difference.",800.00
+warn,EXPLANATION_REQUIRED,Northstar Services | Accounts Receivable,,"Accounts Receivable moved 22,000.00 (36.7%), above both 15% and 500.00: get an explanation.",22000.00
+warn,MISSED_ACCRUAL_SUSPECT,Northstar Staffing | Rent Expense,,"Rent Expense was 6,000.00 last month and is zero now (100% drop): a recurring expense may be missing an accrual.",6000.00
+warn,EXPLANATION_REQUIRED,Northstar Services | Marketing,,"Marketing moved 5,500.00 (137.5%), above both 15% and 500.00: get an explanation.",5500.00
+warn,EXPLANATION_REQUIRED,Northstar Properties | Repairs and Maintenance,,"Repairs and Maintenance moved 1,200.00 (200.0%), above both 15% and 500.00: get an explanation.",1200.00
+warn,EXPLANATION_REQUIRED,Northstar Services | Interest Expense,,"Interest Expense moved 560.00 (new this month), above both 15% and 500.00: get an explanation.",560.00
+warn,SCHEDULE_VARIANCE,Northstar Services | Prepaid Insurance,4,"Prepaid Insurance: schedule 14,250.00 vs trial balance 14,400.00, variance (150.00).",150.00
+warn,SCHEDULE_NO_EVIDENCE,Northstar Staffing | Prepaid Insurance,15,Prepaid Insurance: the schedule has neither a preparer nor an evidence reference; a reviewer cannot trace it.,0.00

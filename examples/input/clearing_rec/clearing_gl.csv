@@ -1,0 +1,28 @@
+gl_date,txn_id,memo,debit,credit
+2026-11-02,S-1,Stripe sales po_1001,5000.00,
+2026-11-02,F-1,Stripe fees po_1001,,175.30
+2026-11-04,D-1,Stripe payout po_1001,,4824.70
+2026-11-05,S-2,Stripe sales po_1002,8200.00,
+2026-11-05,F-2,Stripe fees po_1002,,287.00
+2026-11-06,D-2,Stripe payout po_1002,,7463.00
+2026-11-09,S-3,Stripe sales po_1003 (net of fees),5886.50,
+2026-11-12,D-3,Stripe payout po_1003,,5886.50
+2026-11-12,S-4,Stripe sales po_1004,4000.00,
+2026-11-12,F-4,Stripe fees po_1004,,140.00
+2026-11-14,D-4,Stripe payout po_1004,,3510.00
+2026-11-16,S-5,Stripe sales po_1005,9000.00,
+2026-11-16,F-5,Stripe fees po_1005,,315.00
+2026-11-18,D-5,Stripe payout po_1005,,7785.00
+2026-11-19,S-6,Stripe sales po_1006,3000.00,
+2026-11-19,F-6,Stripe fees po_1006,,105.00
+2026-11-19,D-6,Stripe payout po_1006,,2895.00
+2026-11-23,S-7,Stripe sales po_1007,2500.00,
+2026-11-23,F-7,Stripe fees po_1007,,87.50
+2026-10-20,S-8,Stripe sales po_1008,1800.00,
+2026-10-20,F-8,Stripe fees po_1008,,63.00
+2026-11-27,S-9,Stripe sales po_1009,1200.00,
+2026-11-27,F-9,Stripe fees po_1009,,42.00
+2026-11-06,S-10,Stripe sales po_1010,2000.00,
+2026-11-06,F-10,Stripe fees po_1010,,70.00
+2026-11-17,D-10,Stripe payout po_1010,,1930.00
+2026-11-24,J-1,Stripe misc adjustment,,75.00

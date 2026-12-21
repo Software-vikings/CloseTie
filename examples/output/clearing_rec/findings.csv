@@ -1,0 +1,14 @@
+severity,code,ref,row,message,dollar_impact
+block,BANK_NOT_IN_GL,po_1008,8,"po_1008: the bank received 1,737.00 on 2026-10-22 (39 days ago) but the clearing account was never credited. Not drafted: the bank-side entry may exist elsewhere.",1737.00
+block,CLEARING_UNEXPLAINED,Stripe Clearing,,"Stripe Clearing is 6,932.50 at period end. Drafted entries explain 1,700.00, payouts not yet credited in the ledger explain 5,299.50; (67.00) is unexplained.",67.00
+block,PAYOUT_MATH,po_1009,10,"po_1009: gross 1,200.00 less fees, refunds, disputes and reserve is 1,158.00, but the report says net 1,150.00 (difference (8.00)). Get a corrected payout report; no entries are drafted from this payout until it is fixed.",8.00
+warn,PAYOUT_NOT_DEPOSITED,po_1006,7,"po_1006: net 2,895.00 paid out 11 days ago and not in the bank deposits (the ledger already records it).",2895.00
+warn,SETTLEMENT_LAG,po_1010,9,po_1010: the deposit arrived 7 business days after the payout date; normal is 0 to 5.,1930.00
+warn,RESERVE_NOT_BOOKED,po_1005,6,"po_1005: Stripe deducted 900.00 for reserve hold, but it was never booked. Draft AJE records it against clearing.",900.00
+warn,UNMATCHED_BANK_DEPOSIT,ACH-77190,10,Bank deposit 640.00 on 2026-11-21 (STRIPE TRANSFER) matches no payout.,640.00
+warn,REFUND_NOT_BOOKED,po_1002,3,"po_1002: Stripe deducted 450.00 for refunds, but it was never booked. Draft AJE records it against clearing.",450.00
+warn,DISPUTE_NOT_BOOKED,po_1004,5,"po_1004: Stripe deducted 350.00 for disputes/chargebacks, but it was never booked. Draft AJE records it against clearing.",350.00
+warn,GROSS_BOOKED_NET,po_1003,4,"po_1003: sales were booked net of fees (5,886.50 instead of 6,100.00), so processing fees of 213.50 never reached the P&L. Draft AJE grosses up revenue and expenses the fees.",213.50
+warn,GL_UNTAGGED_ENTRY,J-1,28,"Clearing entry J-1 for 75.00 Cr (Stripe misc adjustment) names no payout, so it cannot be tied.",75.00
+info,BANK_NOT_IN_GL,po_1007,7,"po_1007: the bank received 2,412.50 on 2026-11-25 (5 days ago) but the clearing account was never credited. Not drafted: the bank-side entry may exist elsewhere.",2412.50
+info,PAYOUT_NOT_DEPOSITED,po_1009,10,"po_1009: net 1,150.00 paid out 3 days ago and not in the bank deposits.",1150.00

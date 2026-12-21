@@ -1,0 +1,3 @@
+pair,entity_a,entity_b,a_balance,b_balance,net,status
+IC-01,Northstar Properties,Northstar Services,-5000.00,5000.00,0.00,ELIMINATES
+IC-02,Northstar Services,Northstar Staffing,12000.00,-11200.00,800.00,MISMATCH

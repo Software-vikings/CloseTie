@@ -1,0 +1,39 @@
+date,txn_id,account,name,memo,debit,credit,cleared,created_date
+2026-10-02,INV-1001,Accounts Receivable,Redwood Dental,Invoice Oct retainer,8200.00,,Y,2026-10-02
+2026-10-02,INV-1001,Service Revenue,Redwood Dental,Invoice Oct retainer,,8200.00,Y,2026-10-02
+2026-10-15,PMT-2001,Business Checking,Redwood Dental,Payment received,8200.00,,Y,2026-10-15
+2026-10-15,PMT-2001,Accounts Receivable,Redwood Dental,Payment received,,8200.00,Y,2026-10-15
+2026-11-03,INV-1002,Accounts Receivable,Oakline Logistics,Invoice Nov services,12400.00,,Y,2026-11-03
+2026-11-03,INV-1002,Service Revenue,Oakline Logistics,Invoice Nov services,,12400.00,Y,2026-11-03
+2026-11-01,EXP-3001,Rent Expense,Eastgate Properties,November rent,3850.00,,Y,2026-11-01
+2026-11-01,EXP-3001,Business Checking,Eastgate Properties,November rent,,3850.00,Y,2026-11-01
+2026-11-05,EXP-3002,Utilities,Utility Co,Electric,640.00,,Y,2026-11-05
+2026-11-05,EXP-3002,Business Checking,Utility Co,Electric,,640.00,Y,2026-11-05
+2026-11-07,BILL-4001,Professional Fees,Westfield Legal,Contract review,2500.00,,Y,2026-11-07
+2026-11-07,BILL-4001,Accounts Payable,Westfield Legal,Contract review,,2500.00,Y,2026-11-07
+2026-08-14,PMT-2101,Undeposited Funds,Harbor Dental,Payment received - check 4471,4250.00,,,2026-08-14
+2026-08-14,PMT-2101,Accounts Receivable,Harbor Dental,Payment received - check 4471,,4250.00,,2026-08-14
+2026-09-22,PMT-2102,Undeposited Funds,Lakeview Realty,Payment received - check 8820,3980.00,,,2026-09-22
+2026-09-22,PMT-2102,Accounts Receivable,Lakeview Realty,Payment received - check 8820,,3980.00,,2026-09-22
+2026-10-20,PMT-2103,Undeposited Funds,Pinecrest Clinic,Payment received - card batch,2600.00,,,2026-10-20
+2026-10-20,PMT-2103,Accounts Receivable,Pinecrest Clinic,Payment received - card batch,,2600.00,,2026-10-20
+2026-11-25,PMT-2104,Undeposited Funds,Summit Law,Payment received - check 1190,4000.00,,,2026-11-25
+2026-11-25,PMT-2104,Accounts Receivable,Summit Law,Payment received - check 1190,,4000.00,,2026-11-25
+2026-08-30,CHK-1043,Office Supplies,Metro Office Supply,Check 1043 office supplies,1875.00,,Y,2026-08-30
+2026-08-30,CHK-1043,Business Checking,Metro Office Supply,Check 1043 office supplies,,1875.00,,2026-08-30
+2026-09-12,CC-7712,Travel,AirFlight Co,Flight to client site,642.18,,Y,2026-09-12
+2026-09-12,CC-7712,Corporate Credit Card,AirFlight Co,Flight to client site,,642.18,,2026-09-12
+2026-10-05,DEP-5009,Business Checking,Oakline Logistics,Deposit,5000.00,,,2026-10-05
+2026-10-05,DEP-5009,Accounts Receivable,Oakline Logistics,Deposit,,5000.00,,2026-10-05
+2026-09-15,BILL-4010,Professional Fees,Bayline Consulting,Sept consulting - entered late,3500.00,,Y,2026-11-12
+2026-09-15,BILL-4010,Accounts Payable,Bayline Consulting,Sept consulting - entered late,,3500.00,Y,2026-11-12
+2026-08-31,JE-0912,Advertising,Journal,Advertising accrual true-up,2200.00,,Y,2026-10-18
+2026-08-31,JE-0912,Accounts Payable,Journal,Advertising accrual true-up,,2200.00,Y,2026-10-18
+2026-11-03,BILL-2031,Software Subscriptions,CloudStack Inc,Annual plan,1249.00,,Y,2026-11-03
+2026-11-03,BILL-2031,Accounts Payable,CloudStack Inc,Annual plan,,1249.00,Y,2026-11-03
+2026-11-03,BILL-2038,Software Subscriptions,CLOUDSTACK  INC.,Annual plan,1249.00,,Y,2026-11-04
+2026-11-03,BILL-2038,Accounts Payable,CLOUDSTACK  INC.,Annual plan,,1249.00,Y,2026-11-04
+2026-10-28,EXP-501,Insurance Expense,Allstate Insurance,Policy premium,850.00,,Y,2026-10-28
+2026-10-28,EXP-501,Business Checking,Allstate Insurance,Policy premium,,850.00,Y,2026-10-28
+2026-10-28,EXP-509,Insurance Expense,allstate insurance,Policy premium,850.00,,Y,2026-10-28
+2026-10-28,EXP-509,Business Checking,allstate insurance,Policy premium,,850.00,Y,2026-10-28

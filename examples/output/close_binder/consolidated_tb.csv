@@ -1,0 +1,29 @@
+account,account_type,Northstar Properties,Northstar Services,Northstar Staffing,combined,eliminations,consolidated
+Accounts Payable,Accounts Payable,-7200.00,-41000.00,-22000.00,-70200.00,0.00,-70200.00
+Accounts Receivable,Accounts Receivable,0.00,82000.00,38000.00,120000.00,0.00,120000.00
+Accrued Expenses,Other Current Liability,0.00,-18600.00,-9000.00,-27600.00,0.00,-27600.00
+Accumulated Depreciation,Fixed Asset,-48000.00,-22500.00,0.00,-70500.00,0.00,-70500.00
+Bank Loan,Long Term Liability,0.00,-80000.00,0.00,-80000.00,0.00,-80000.00
+Building,Fixed Asset,400000.00,0.00,0.00,400000.00,0.00,400000.00
+Depreciation Expense,Expense,4000.00,0.00,0.00,4000.00,0.00,4000.00
+Due from Northstar Properties,Other Current Asset,0.00,5000.00,0.00,5000.00,-5000.00,0.00
+Due from Northstar Staffing,Other Current Asset,0.00,12000.00,0.00,12000.00,-12000.00,0.00
+Due to Northstar Services,Other Current Liability,-5000.00,0.00,-11200.00,-16200.00,16200.00,0.00
+Equipment,Fixed Asset,0.00,60000.00,0.00,60000.00,0.00,60000.00
+Interest Expense,Other Expense,0.00,560.00,0.00,560.00,0.00,560.00
+Marketing,Expense,0.00,9500.00,0.00,9500.00,0.00,9500.00
+Mortgage,Long Term Liability,-300000.00,0.00,0.00,-300000.00,0.00,-300000.00
+Operating Cash,Bank,41000.00,150000.00,64000.00,255000.00,0.00,255000.00
+Payroll Expense,Expense,0.00,120000.00,70000.00,190000.00,0.00,190000.00
+Prepaid Insurance,Other Current Asset,0.00,14400.00,6000.00,20400.00,0.00,20400.00
+Property Tax,Expense,2500.00,0.00,0.00,2500.00,0.00,2500.00
+Rent Expense,Expense,0.00,18000.00,0.00,18000.00,0.00,18000.00
+Rental Income,Income,-32000.00,0.00,0.00,-32000.00,0.00,-32000.00
+Rental Receivable,Accounts Receivable,6500.00,0.00,0.00,6500.00,0.00,6500.00
+Repairs and Maintenance,Expense,1800.00,0.00,0.00,1800.00,0.00,1800.00
+Retained Earnings,Equity,-63600.00,-105560.00,-43900.00,-213060.00,0.00,-213060.00
+Service Revenue,Income,0.00,-210000.00,0.00,-210000.00,0.00,-210000.00
+Software Subscriptions,Expense,0.00,6200.00,3100.00,9300.00,0.00,9300.00
+Staffing Revenue,Income,0.00,0.00,-95000.00,-95000.00,0.00,-95000.00
+Unreconciled Intercompany Difference,(elimination difference),0.00,0.00,0.00,0.00,800.00,800.00
+TOTAL,,0.00,0.00,0.00,0.00,0.00,0.00

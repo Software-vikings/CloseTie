@@ -1,0 +1,27 @@
+entity,account,account_type,tb_balance,schedule_type,schedule_balance,variance,preparer,evidence_ref,status
+Northstar Properties,Accounts Payable,Accounts Payable,7200.00,AP Aging,7200.00,0.00,J. Rivera,APAging-PRO-2026-11,TIES
+Northstar Properties,Accumulated Depreciation,Fixed Asset,-48000.00,Fixed Asset Register,-48000.00,0.00,J. Rivera,FixedAssetRegister-PRO-2026-11,TIES
+Northstar Properties,Building,Fixed Asset,400000.00,,,400000.00,,,MISSING SCHEDULE
+Northstar Properties,Due to Northstar Services,Other Current Liability,5000.00,Intercompany Confirmation,5000.00,0.00,J. Rivera,IntercompanyConfirmation-PRO-2026-11,TIES
+Northstar Properties,Mortgage,Long Term Liability,300000.00,Loan Amortization,300000.00,0.00,J. Rivera,LoanAmortization-PRO-2026-11,TIES
+Northstar Properties,Operating Cash,Bank,41000.00,Bank Reconciliation,41000.00,0.00,J. Rivera,BankReconciliation-PRO-2026-11,TIES
+Northstar Properties,Rental Receivable,Accounts Receivable,6500.00,AR Aging,6500.00,0.00,J. Rivera,ARAging-PRO-2026-11,TIES
+Northstar Properties,Retained Earnings,Equity,63600.00,Equity Rollforward,63600.00,0.00,J. Rivera,EquityRollforward-PRO-2026-11,TIES
+Northstar Services,Accounts Payable,Accounts Payable,41000.00,AP Aging,41000.00,0.00,J. Rivera,APAging-SER-2026-11,TIES
+Northstar Services,Accounts Receivable,Accounts Receivable,82000.00,AR Aging,82000.00,0.00,J. Rivera,ARAging-SER-2026-11,TIES
+Northstar Services,Accrued Expenses,Other Current Liability,18600.00,Accrual Schedule,21000.00,2400.00,M. Chen,AccrualSchedule-SER-2026-11,VARIANCE
+Northstar Services,Accumulated Depreciation,Fixed Asset,-22500.00,Fixed Asset Register,-22500.00,0.00,J. Rivera,FixedAssetRegister-SER-2026-11,TIES
+Northstar Services,Bank Loan,Long Term Liability,80000.00,Loan Amortization,80000.00,0.00,J. Rivera,LoanAmortization-SER-2026-11,TIES
+Northstar Services,Due from Northstar Properties,Other Current Asset,5000.00,Intercompany Confirmation,5000.00,0.00,J. Rivera,IntercompanyConfirmation-SER-2026-11,TIES
+Northstar Services,Due from Northstar Staffing,Other Current Asset,12000.00,Intercompany Confirmation,12000.00,0.00,J. Rivera,IntercompanyConfirmation-SER-2026-11,TIES
+Northstar Services,Equipment,Fixed Asset,60000.00,Fixed Asset Register,60000.00,0.00,J. Rivera,FixedAssetRegister-SER-2026-11,TIES
+Northstar Services,Operating Cash,Bank,150000.00,Bank Reconciliation,150000.00,0.00,J. Rivera,BankReconciliation-SER-2026-11,TIES
+Northstar Services,Prepaid Insurance,Other Current Asset,14400.00,Prepaid Schedule,14250.00,-150.00,J. Rivera,PrepaidSchedule-SER-2026-11,VARIANCE
+Northstar Services,Retained Earnings,Equity,105560.00,Equity Rollforward,105560.00,0.00,J. Rivera,EquityRollforward-SER-2026-11,TIES
+Northstar Staffing,Accounts Payable,Accounts Payable,22000.00,AP Aging,22000.00,0.00,J. Rivera,APAging-STA-2026-11,TIES
+Northstar Staffing,Accounts Receivable,Accounts Receivable,38000.00,AR Aging,38000.00,0.00,J. Rivera,ARAging-STA-2026-11,TIES
+Northstar Staffing,Accrued Expenses,Other Current Liability,9000.00,Accrual Schedule,9000.00,0.00,M. Chen,AccrualSchedule-STA-2026-11,TIES
+Northstar Staffing,Due to Northstar Services,Other Current Liability,11200.00,Intercompany Confirmation,11200.00,0.00,J. Rivera,IntercompanyConfirmation-STA-2026-11,TIES
+Northstar Staffing,Operating Cash,Bank,64000.00,Bank Reconciliation,64000.00,0.00,J. Rivera,BankReconciliation-STA-2026-11,TIES
+Northstar Staffing,Prepaid Insurance,Other Current Asset,6000.00,Prepaid Schedule,6000.00,0.00,,,TIES
+Northstar Staffing,Retained Earnings,Equity,43900.00,Equity Rollforward,43900.00,0.00,J. Rivera,EquityRollforward-STA-2026-11,TIES

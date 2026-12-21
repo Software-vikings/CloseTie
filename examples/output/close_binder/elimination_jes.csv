@@ -1,0 +1,6 @@
+je_id,date,entity,account,debit,credit,memo,finding_code,status
+ELIM-01,2026-11-30,Northstar Properties,Due to Northstar Services,5000.00,,Eliminate intercompany Northstar Properties / Northstar Services,IC_ELIMINATION,DRAFT - REQUIRES REVIEWER APPROVAL
+ELIM-01,2026-11-30,Northstar Services,Due from Northstar Properties,,5000.00,Eliminate intercompany Northstar Properties / Northstar Services,IC_ELIMINATION,DRAFT - REQUIRES REVIEWER APPROVAL
+ELIM-02,2026-11-30,Northstar Staffing,Due to Northstar Services,11200.00,,Eliminate intercompany Northstar Services / Northstar Staffing - MISMATCH 800.00: investigate before posting,IC_MISMATCH,DRAFT - REQUIRES REVIEWER APPROVAL
+ELIM-02,2026-11-30,(group),Unreconciled Intercompany Difference,800.00,,Eliminate intercompany Northstar Services / Northstar Staffing - MISMATCH 800.00: investigate before posting,IC_MISMATCH,DRAFT - REQUIRES REVIEWER APPROVAL
+ELIM-02,2026-11-30,Northstar Services,Due from Northstar Staffing,,12000.00,Eliminate intercompany Northstar Services / Northstar Staffing - MISMATCH 800.00: investigate before posting,IC_MISMATCH,DRAFT - REQUIRES REVIEWER APPROVAL

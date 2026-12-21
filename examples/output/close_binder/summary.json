@@ -1,0 +1,36 @@
+{
+  "binder_status": "NOT READY: 3 blocking item(s)",
+  "bs_accounts_tested": 26,
+  "bs_ties": 23,
+  "combined_total": "0.00",
+  "consolidated_total": "0.00",
+  "counts": {
+    "block": 3,
+    "by_code": {
+      "EXPLANATION_REQUIRED": 4,
+      "IC_MISMATCH": 1,
+      "MISSED_ACCRUAL_SUSPECT": 1,
+      "SCHEDULE_MISSING": 1,
+      "SCHEDULE_NO_EVIDENCE": 1,
+      "SCHEDULE_VARIANCE": 2
+    },
+    "info": 0,
+    "warn": 7
+  },
+  "elimination_je_count": 2,
+  "eliminations_total": "0.00",
+  "entities": [
+    "Northstar Properties",
+    "Northstar Services",
+    "Northstar Staffing"
+  ],
+  "flux_flags": 5,
+  "group": "Northstar Holdings",
+  "ic_mismatches": 1,
+  "ic_pairs": 2,
+  "materiality_amt": "500.00",
+  "materiality_pct": "15",
+  "period_end": "2026-11-30",
+  "schedules_missing": 1,
+  "total_dollar_exposure": "438610.00"
+}

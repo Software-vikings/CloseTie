@@ -1,0 +1,31 @@
+{
+  "aje_count": 4,
+  "aje_effect_on_clearing": "-1700.00",
+  "clearing_balance": "6932.50",
+  "counts": {
+    "block": 3,
+    "by_code": {
+      "BANK_NOT_IN_GL": 2,
+      "CLEARING_UNEXPLAINED": 1,
+      "DISPUTE_NOT_BOOKED": 1,
+      "GL_UNTAGGED_ENTRY": 1,
+      "GROSS_BOOKED_NET": 1,
+      "PAYOUT_MATH": 1,
+      "PAYOUT_NOT_DEPOSITED": 2,
+      "REFUND_NOT_BOOKED": 1,
+      "RESERVE_NOT_BOOKED": 1,
+      "SETTLEMENT_LAG": 1,
+      "UNMATCHED_BANK_DEPOSIT": 1
+    },
+    "info": 2,
+    "warn": 8
+  },
+  "matched_three_way": 1,
+  "payouts": 10,
+  "payouts_awaiting_ledger_credit": "5299.50",
+  "period_end": "2026-11-30",
+  "processor": "Stripe",
+  "rows_after_period_end_ignored": 0,
+  "total_dollar_exposure": "9265.50",
+  "unexplained_clearing": "-67.00"
+}

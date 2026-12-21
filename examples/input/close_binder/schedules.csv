@@ -1,0 +1,26 @@
+entity,account,schedule_type,schedule_ending_balance,preparer,evidence_ref
+Northstar Services,Operating Cash,Bank Reconciliation,150000.00,J. Rivera,BankReconciliation-SER-2026-11
+Northstar Services,Accounts Receivable,AR Aging,82000.00,J. Rivera,ARAging-SER-2026-11
+Northstar Services,Prepaid Insurance,Prepaid Schedule,14250.00,J. Rivera,PrepaidSchedule-SER-2026-11
+Northstar Services,Equipment,Fixed Asset Register,60000.00,J. Rivera,FixedAssetRegister-SER-2026-11
+Northstar Services,Accumulated Depreciation,Fixed Asset Register,-22500.00,J. Rivera,FixedAssetRegister-SER-2026-11
+Northstar Services,Due from Northstar Staffing,Intercompany Confirmation,12000.00,J. Rivera,IntercompanyConfirmation-SER-2026-11
+Northstar Services,Due from Northstar Properties,Intercompany Confirmation,5000.00,J. Rivera,IntercompanyConfirmation-SER-2026-11
+Northstar Services,Accounts Payable,AP Aging,41000.00,J. Rivera,APAging-SER-2026-11
+Northstar Services,Accrued Expenses,Accrual Schedule,21000.00,M. Chen,AccrualSchedule-SER-2026-11
+Northstar Services,Bank Loan,Loan Amortization,80000.00,J. Rivera,LoanAmortization-SER-2026-11
+Northstar Services,Retained Earnings,Equity Rollforward,105560.00,J. Rivera,EquityRollforward-SER-2026-11
+Northstar Staffing,Operating Cash,Bank Reconciliation,64000.00,J. Rivera,BankReconciliation-STA-2026-11
+Northstar Staffing,Accounts Receivable,AR Aging,38000.00,J. Rivera,ARAging-STA-2026-11
+Northstar Staffing,Prepaid Insurance,Prepaid Schedule,6000.00,,
+Northstar Staffing,Due to Northstar Services,Intercompany Confirmation,11200.00,J. Rivera,IntercompanyConfirmation-STA-2026-11
+Northstar Staffing,Accounts Payable,AP Aging,22000.00,J. Rivera,APAging-STA-2026-11
+Northstar Staffing,Accrued Expenses,Accrual Schedule,9000.00,M. Chen,AccrualSchedule-STA-2026-11
+Northstar Staffing,Retained Earnings,Equity Rollforward,43900.00,J. Rivera,EquityRollforward-STA-2026-11
+Northstar Properties,Operating Cash,Bank Reconciliation,41000.00,J. Rivera,BankReconciliation-PRO-2026-11
+Northstar Properties,Rental Receivable,AR Aging,6500.00,J. Rivera,ARAging-PRO-2026-11
+Northstar Properties,Accumulated Depreciation,Fixed Asset Register,-48000.00,J. Rivera,FixedAssetRegister-PRO-2026-11
+Northstar Properties,Due to Northstar Services,Intercompany Confirmation,5000.00,J. Rivera,IntercompanyConfirmation-PRO-2026-11
+Northstar Properties,Mortgage,Loan Amortization,300000.00,J. Rivera,LoanAmortization-PRO-2026-11
+Northstar Properties,Accounts Payable,AP Aging,7200.00,J. Rivera,APAging-PRO-2026-11
+Northstar Properties,Retained Earnings,Equity Rollforward,63600.00,J. Rivera,EquityRollforward-PRO-2026-11

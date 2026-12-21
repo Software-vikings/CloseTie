@@ -1,0 +1,5 @@
+entity,counterparty,account,balance
+Northstar Services,Northstar Staffing,Due from Northstar Staffing,12000.00
+Northstar Staffing,Northstar Services,Due to Northstar Services,-11200.00
+Northstar Services,Northstar Properties,Due from Northstar Properties,5000.00
+Northstar Properties,Northstar Services,Due to Northstar Services,-5000.00

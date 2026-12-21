@@ -1,0 +1,22 @@
+severity,code,ref,row,message,dollar_impact
+block,OBE_NONZERO,Opening Balance Equity,16,"Opening Balance Equity holds 18,750.00 Cr: a migration or opening-balance entry was never reclassified. Draft AJE reclasses it to Retained Earnings, pending partner sign-off.",18750.00
+block,UNDEPOSITED_FUNDS,Undeposited Funds,4,"Undeposited Funds balance is 14,830.00 Dr at period end with 3 uncleared item(s) older than 30 days (oldest 108 days). It should be zero after deposits are matched.",14830.00
+block,UNDEPOSITED_ITEM,PMT-2101,14,"Uncleared 4,250.00 Dr in Undeposited Funds for 108 days (Harbor Dental): match it to a bank deposit or find out why it was never deposited.",4250.00
+block,UNDEPOSITED_ITEM,PMT-2102,16,"Uncleared 3,980.00 Dr in Undeposited Funds for 69 days (Lakeview Realty): match it to a bank deposit or find out why it was never deposited.",3980.00
+block,BACKDATED_POST_LOCK,BILL-4010,28,Entry dated 2026-09-15 (books locked through 2026-09-30) was created on 2026-11-12: a change inside a closed period. Confirm who approved it. Not reversed automatically.,3500.00
+block,AP_TIEOUT,Accounts Payable,,"Accounts Payable aging total 26,615.00 does not equal the trial balance 28,940.00: variance (2,325.00). Look for journal entries posted straight to Accounts Payable or backdated payments.",2325.00
+block,BACKDATED_POST_LOCK,JE-0912,30,Entry dated 2026-08-31 (books locked through 2026-09-30) was created on 2026-10-18: a change inside a closed period. Confirm who approved it. Not reversed automatically.,2200.00
+block,AR_TIEOUT,Accounts Receivable,,"Accounts Receivable aging total 61,605.50 does not equal the trial balance 61,430.00: variance 175.50. Look for journal entries posted straight to Accounts Receivable or backdated payments.",175.50
+block,TB_OUT_OF_BALANCE,trial_balance,,"Trial balance debits 580,360.40 and credits 580,235.40 differ by 125.00; find the one-sided or half-imported entry before anything else.",125.00
+warn,SUSPENSE_BALANCE,Uncategorized Expense,30,"Uncategorized Expense holds 3,415.75 Dr: each item needs a real account. Not reclassified automatically.",3415.75
+warn,UNDEPOSITED_ITEM,PMT-2103,18,"Uncleared 2,600.00 Dr in Undeposited Funds for 41 days (Pinecrest Clinic): match it to a bank deposit or find out why it was never deposited.",2600.00
+warn,SUSPENSE_BALANCE,Suspense,7,"Suspense holds 2,300.00 Dr: each item needs a real account. Not reclassified automatically.",2300.00
+warn,STALE_UNCLEARED,CHK-1043,23,"Business Checking: 1,875.00 Cr (Metro Office Supply) still uncleared after 92 days. Void, re-issue or find the bank record.",1875.00
+warn,CLEARING_BALANCE,Payroll Clearing,13,"Payroll Clearing should be zero but holds 1,845.00 Dr: clearing accounts only hold items in transit.",1845.00
+warn,DUPLICATE_TXN,BILL-2038,34,"BILL-2038 repeats BILL-2031 (same date, account, name and amount on every line). Draft AJE reverses BILL-2038; confirm it is not a real second purchase.",1249.00
+warn,NEGATIVE_AR_BALANCE,Redwood Dental,8,"Negative customer balance (1,200.00): an unapplied credit or a payment applied to the wrong customer.",1200.00
+warn,CLEARING_BALANCE,Stripe Clearing,14,Stripe Clearing should be zero but holds 960.00 Cr: clearing accounts only hold items in transit.,960.00
+warn,DUPLICATE_TXN,EXP-509,38,"EXP-509 repeats EXP-501 (same date, account, name and amount on every line). Draft AJE reverses EXP-509; confirm it is not a real second purchase.",850.00
+warn,STALE_UNCLEARED,CC-7712,25,"Corporate Credit Card: 642.18 Cr (AirFlight Co) still uncleared after 79 days. Void, re-issue or find the bank record.",642.18
+warn,SUSPENSE_BALANCE,Ask My Accountant,15,Ask My Accountant holds 540.00 Cr: each item needs a real account. Not reclassified automatically.,540.00
+warn,NEGATIVE_AP_BALANCE,Delta Telecom,8,Negative vendor balance (450.00): an unapplied credit or a payment applied to the wrong vendor.,450.00

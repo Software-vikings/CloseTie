@@ -1,0 +1,9 @@
+aje_id,date,account,debit,credit,memo,finding_code,status
+CLR-001,2026-11-30,Sales Refunds and Returns,450.00,,Record refunds for po_1002,REFUND_NOT_BOOKED,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-001,2026-11-30,Stripe Clearing,,450.00,Record refunds for po_1002,REFUND_NOT_BOOKED,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-002,2026-11-30,Payment Processing Fees,213.50,,Gross up po_1003: sales booked net of processing fees,GROSS_BOOKED_NET,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-002,2026-11-30,Sales Revenue,,213.50,Gross up po_1003: sales booked net of processing fees,GROSS_BOOKED_NET,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-003,2026-11-30,Chargeback Losses,350.00,,Record disputes/chargebacks for po_1004,DISPUTE_NOT_BOOKED,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-003,2026-11-30,Stripe Clearing,,350.00,Record disputes/chargebacks for po_1004,DISPUTE_NOT_BOOKED,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-004,2026-11-30,Stripe Reserve Receivable,900.00,,Record reserve hold for po_1005,RESERVE_NOT_BOOKED,DRAFT - REQUIRES REVIEWER APPROVAL
+CLR-004,2026-11-30,Stripe Clearing,,900.00,Record reserve hold for po_1005,RESERVE_NOT_BOOKED,DRAFT - REQUIRES REVIEWER APPROVAL

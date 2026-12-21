@@ -1,0 +1,7 @@
+aje_id,date,account,debit,credit,memo,finding_code,status
+AJE-001,2026-11-30,Opening Balance Equity,18750.00,,Reclass Opening Balance Equity to Retained Earnings - PENDING PARTNER SIGN-OFF,OBE_NONZERO,DRAFT - REQUIRES REVIEWER APPROVAL
+AJE-001,2026-11-30,Retained Earnings,,18750.00,Reclass Opening Balance Equity to Retained Earnings - PENDING PARTNER SIGN-OFF,OBE_NONZERO,DRAFT - REQUIRES REVIEWER APPROVAL
+AJE-002,2026-11-30,Accounts Payable,1249.00,,Reverse duplicate BILL-2038 (duplicate of BILL-2031) (preferred in QBO/Xero: void duplicate bill so AP sub-ledger stays tied; JE shown for TB impact),DUPLICATE_TXN,DRAFT - REQUIRES REVIEWER APPROVAL
+AJE-002,2026-11-30,Software Subscriptions,,1249.00,Reverse duplicate BILL-2038 (duplicate of BILL-2031) (preferred in QBO/Xero: void duplicate bill so AP sub-ledger stays tied; JE shown for TB impact),DUPLICATE_TXN,DRAFT - REQUIRES REVIEWER APPROVAL
+AJE-003,2026-11-30,Business Checking,850.00,,Reverse duplicate EXP-509 (duplicate of EXP-501),DUPLICATE_TXN,DRAFT - REQUIRES REVIEWER APPROVAL
+AJE-003,2026-11-30,Insurance Expense,,850.00,Reverse duplicate EXP-509 (duplicate of EXP-501),DUPLICATE_TXN,DRAFT - REQUIRES REVIEWER APPROVAL

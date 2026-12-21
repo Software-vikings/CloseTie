@@ -1,0 +1,333 @@
+"""Multi-entity month-end close binder (offline).
+
+`closetie close-binder --in DIR --period-end D --group NAME --out DIR [--materiality-pct 15] [--materiality-amt 500]`
+
+Reads current and prior trial balances for every entity, a schedule file that supports the balance sheet, and the
+intercompany balances. Runs balance sheet substantiation, month-over-month flux, intercompany tie-out with draft
+elimination entries, and a consolidated trial balance, then writes one printable binder. Standard library only.
+
+Conventions (written in the binder too):
+  * trial balance P&L accounts hold the month's activity, not year to date;
+  * a schedule balance is stated in the account's natural sign: assets as debits, liabilities and equity as credits
+    (accumulated depreciation is therefore negative);
+  * an intercompany balance is signed debit +, credit -.
+"""
+from __future__ import annotations
+
+import html
+from collections import defaultdict
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+
+from .cleanup_audit import (CSS, STATUS, Raw, _h, code_cell, fmt, memo_strip, sev_label, signoff_block, status_line, table)
+from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
+from .money import q, to_decimal, to_money
+from .tabular import InputError, guard_formula, parse_date, read_csv, write_csv
+
+ZERO = Decimal("0.00")
+FINDING_OUT_FIELDS = tuple(FINDING_FIELDS) + ("dollar_impact",)
+BS_FIELDS = ("entity", "account", "account_type", "tb_balance", "schedule_type", "schedule_balance", "variance",
+             "preparer", "evidence_ref", "status")
+FLUX_FIELDS = ("entity", "account", "account_type", "statement", "prior", "current", "change", "pct_change", "flag")
+IC_FIELDS = ("pair", "entity_a", "entity_b", "a_balance", "b_balance", "net", "status")
+ELIM_FIELDS = ("je_id", "date", "entity", "account", "debit", "credit", "memo", "finding_code", "status")
+PL_WORDS = ("income", "revenue", "expense", "cost of goods", "cogs")
+CREDIT_WORDS = ("liabilit", "payable", "credit card", "equity", "income", "revenue")
+DIFF_ACCOUNT = "Unreconciled Intercompany Difference"
+SEV_RANK = {BLOCK: 0, WARN: 1, INFO: 2}
+
+
+def is_pl(account_type: str) -> bool:
+    t = account_type.lower()
+    return any(w in t for w in PL_WORDS)
+
+
+def is_expense(account_type: str) -> bool:
+    t = account_type.lower()
+    return "expense" in t or "cost of goods" in t or "cogs" in t
+
+
+def natural(net: Decimal, account_type: str) -> Decimal:
+    t = account_type.lower()
+    return -net if any(w in t for w in CREDIT_WORDS) else net
+
+
+def _money(raw, fname: str, row: int, col: str) -> Decimal:
+    s = (raw or "").strip()
+    if not s:
+        return ZERO
+    try:
+        return to_money(s)
+    except ValueError as exc:
+        raise InputError(f"{fname} row {row}: {col}: {exc}") from None
+
+
+def _load_tb(path: Path):
+    fname = path.name
+    rows = read_csv(path, required=("entity", "account", "account_type", "debit", "credit"))
+    bal: dict[tuple, dict] = {}
+    tot: dict[str, list] = defaultdict(lambda: [ZERO, ZERO])
+    for r in rows:
+        if not r["entity"] or not r["account"]:
+            raise InputError(f"{fname} row {r['_row']}: entity and account are required")
+        d, c = _money(r["debit"], fname, r["_row"], "debit"), _money(r["credit"], fname, r["_row"], "credit")
+        b = bal.setdefault((r["entity"], r["account"]), {"type": r["account_type"], "net": ZERO})
+        b["net"] += d - c
+        tot[r["entity"]][0] += d
+        tot[r["entity"]][1] += c
+    return bal, dict(tot)
+
+
+def _load_schedules(path: Path):
+    rows = read_csv(path, required=("entity", "account", "schedule_type", "schedule_ending_balance"), optional=("preparer", "evidence_ref"))
+    out: dict[tuple, dict] = {}
+    for r in rows:
+        key = (r["entity"], r["account"])
+        s = out.setdefault(key, {"type": [], "bal": ZERO, "preparer": [], "evidence": [], "row": r["_row"]})
+        s["bal"] += _money(r["schedule_ending_balance"], path.name, r["_row"], "schedule_ending_balance")
+        for k, v in (("type", r["schedule_type"]), ("preparer", r["preparer"]), ("evidence", r["evidence_ref"])):
+            if v and v not in s[k]:
+                s[k].append(v)
+    return out
+
+
+def _load_ic(path: Path):
+    rows = read_csv(path, required=("entity", "counterparty", "account", "balance"))
+    out = []
+    for r in rows:
+        if r["entity"] == r["counterparty"]:
+            raise InputError(f"{path.name} row {r['_row']}: an entity cannot be its own counterparty")
+        out.append({"entity": r["entity"], "cp": r["counterparty"], "account": r["account"],
+                    "bal": _money(r["balance"], path.name, r["_row"], "balance"), "row": r["_row"]})
+    return out
+
+
+def run_binder(src: Path, period_end: date, pct: Decimal, amt: Decimal) -> dict:
+    cur, cur_tot = _load_tb(src / "tb_current.csv")
+    pri, pri_tot = _load_tb(src / "tb_prior.csv")
+    sched = _load_schedules(src / "schedules.csv")
+    ic = _load_ic(src / "intercompany.csv")
+    entities = sorted({e for e, _ in cur} | set(cur_tot))
+
+    found: list[tuple[Finding, Decimal]] = []
+
+    def add(code, sev, msg, ref="", row=None, impact=ZERO):
+        found.append((Finding(code, sev, msg, ref, row), q(abs(impact))))
+
+    # each entity's own trial balance must balance
+    for label, tot in (("current", cur_tot), ("prior", pri_tot)):
+        for e, (d, c) in sorted(tot.items()):
+            if d != c:
+                add("ENTITY_TB_OUT_OF_BALANCE", BLOCK, f"{e}: {label} trial balance debits {fmt(d)} and credits {fmt(c)} differ by {fmt(d - c)}.", e, None, d - c)
+
+    # 1. balance sheet substantiation
+    bs_rows = []
+    for key in sorted(set(k for k, v in cur.items() if not is_pl(v["type"])) | set(sched)):
+        ent, acct = key
+        t, s = cur.get(key), sched.get(key)
+        if t and is_pl(t["type"]):
+            continue
+        acct_type = t["type"] if t else (s["type"][0] if s else "")
+        tb_bal = natural(t["net"], acct_type) if t else ZERO
+        ref = f"{ent} | {acct}"
+        if s is None:
+            if tb_bal == 0:
+                continue
+            sev = BLOCK if abs(tb_bal) > amt else WARN
+            add("SCHEDULE_MISSING", sev, f"No supporting schedule for {acct} ({fmt(tb_bal)}).", ref, None, tb_bal)
+            bs_rows.append({"entity": ent, "account": acct, "account_type": acct_type, "tb_balance": tb_bal, "schedule_type": "",
+                            "schedule_balance": "", "variance": tb_bal, "preparer": "", "evidence_ref": "", "status": "MISSING SCHEDULE"})
+            continue
+        var = s["bal"] - tb_bal
+        status = "TIES" if var == 0 else "VARIANCE"
+        if var != 0:
+            add("SCHEDULE_VARIANCE", BLOCK if abs(var) > amt else WARN,
+                f"{acct}: schedule {fmt(s['bal'])} vs trial balance {fmt(tb_bal)}, variance {fmt(var)}.", ref, s["row"], var)
+        if not s["evidence"] or not s["preparer"]:
+            missing_what = ("neither a preparer nor an evidence reference" if not s["preparer"] and not s["evidence"]
+                            else "no preparer" if not s["preparer"] else "no evidence reference")
+            add("SCHEDULE_NO_EVIDENCE", WARN, f"{acct}: the schedule has {missing_what}; a reviewer cannot trace it.", ref, s["row"])
+        bs_rows.append({"entity": ent, "account": acct, "account_type": acct_type, "tb_balance": tb_bal, "schedule_type": "; ".join(s["type"]),
+                        "schedule_balance": s["bal"], "variance": var, "preparer": "; ".join(s["preparer"]),
+                        "evidence_ref": "; ".join(s["evidence"]), "status": status})
+
+    # 2. flux
+    flux_rows = []
+    for key in sorted(set(cur) | set(pri)):
+        ent, acct = key
+        typ = (cur.get(key) or pri.get(key))["type"]
+        c = natural(cur[key]["net"], typ) if key in cur else ZERO
+        p = natural(pri[key]["net"], typ) if key in pri else ZERO
+        if c == 0 and p == 0:
+            continue
+        change = c - p
+        pct_change = (change / abs(p) * 100).quantize(Decimal("0.1")) if p != 0 else None
+        flag, ref = "", f"{ent} | {acct}"
+        if is_pl(typ) and is_expense(typ) and p > amt and c == 0:
+            flag = "MISSED_ACCRUAL_SUSPECT"
+            add(flag, WARN, f"{acct} was {fmt(p)} last month and is zero now (100% drop): a recurring expense may be missing an accrual.", ref, None, p)
+        elif abs(change) > amt and (p == 0 or abs(change) * 100 > pct * abs(p)):
+            flag = "EXPLANATION_REQUIRED"
+            how = "new this month" if p == 0 else f"{pct_change}%"
+            add(flag, WARN, f"{acct} moved {fmt(change)} ({how}), above both {pct}% and {fmt(amt)}: get an explanation.", ref, None, change)
+        flux_rows.append({"entity": ent, "account": acct, "account_type": typ, "statement": "P&L" if is_pl(typ) else "BS", "prior": p,
+                          "current": c, "change": change, "pct_change": "" if pct_change is None else pct_change, "flag": flag})
+
+    # 3. intercompany
+    names = set(entities)
+    for n in sorted({x for r in ic for x in (r["entity"], r["cp"])} - names):
+        add("IC_UNKNOWN_ENTITY", WARN, f"{n} appears in intercompany.csv but has no trial balance.", n)
+    by_acct: dict[tuple, Decimal] = defaultdict(lambda: ZERO)
+    for r in ic:
+        by_acct[(r["entity"], r["account"])] += r["bal"]
+    for (ent, acct), tot in sorted(by_acct.items()):
+        t = cur.get((ent, acct))
+        if t is None:
+            add("IC_ACCOUNT_NOT_IN_TB", WARN, f"{ent}: intercompany account {acct} ({fmt(tot)}) is not in the trial balance.", f"{ent} | {acct}", None, tot)
+        elif t["net"] != tot:
+            add("IC_TB_VARIANCE", BLOCK, f"{ent}: intercompany listing for {acct} is {fmt(tot)} but the trial balance shows {fmt(t['net'])}.",
+                f"{ent} | {acct}", None, tot - t["net"])
+    pairs: dict[tuple, list] = defaultdict(list)
+    for r in ic:
+        pairs[tuple(sorted((r["entity"], r["cp"])))].append(r)
+    ic_rows, elim, elim_by_account = [], [], defaultdict(lambda: ZERO)
+    for n, (pair, rs) in enumerate(sorted(pairs.items()), 1):
+        a_bal = sum((r["bal"] for r in rs if r["entity"] == pair[0]), ZERO)
+        b_bal = sum((r["bal"] for r in rs if r["entity"] == pair[1]), ZERO)
+        net = a_bal + b_bal
+        pid = f"IC-{n:02d}"
+        ic_rows.append({"pair": pid, "entity_a": pair[0], "entity_b": pair[1], "a_balance": a_bal, "b_balance": b_bal, "net": net,
+                        "status": "ELIMINATES" if net == 0 else "MISMATCH"})
+        if net != 0:
+            add("IC_MISMATCH", BLOCK, f"{pair[0]} and {pair[1]} do not agree: {pair[0]} shows {fmt(a_bal)}, {pair[1]} shows {fmt(b_bal)}, "
+                f"net {fmt(net)} instead of 0.00. Agree the balance with both entities. The draft elimination parks the difference in {DIFF_ACCOUNT}.",
+                f"{pair[0]} / {pair[1]}", None, net)
+        lines = [(r["entity"], r["account"], max(-r["bal"], ZERO), max(r["bal"], ZERO)) for r in rs if r["bal"] != 0]
+        if not lines:
+            continue
+        memo = f"Eliminate intercompany {pair[0]} / {pair[1]}" + ("" if net == 0 else f" - MISMATCH {fmt(net)}: investigate before posting")
+        if net != 0:
+            lines.append(("(group)", DIFF_ACCOUNT, max(net, ZERO), max(-net, ZERO)))
+        lines.sort(key=lambda ln: ln[3] > 0)           # debits first
+        if sum((ln[2] for ln in lines), ZERO) != sum((ln[3] for ln in lines), ZERO):
+            raise ValueError(f"elimination {pid} does not balance")
+        for ent, acct, d, c in lines:
+            elim.append({"je_id": f"ELIM-{n:02d}", "date": period_end, "entity": ent, "account": acct, "debit": d if d else "", "credit": c if c else "",
+                         "memo": memo, "finding_code": "IC_ELIMINATION" if net == 0 else "IC_MISMATCH", "status": STATUS})
+            elim_by_account[acct] += d - c
+
+    # 4. consolidated trial balance
+    accts: dict[str, str] = {}
+    for (e, a), v in cur.items():
+        accts.setdefault(a, v["type"])
+    for a in elim_by_account:
+        accts.setdefault(a, "(elimination difference)" if a == DIFF_ACCOUNT else "(not in trial balance)")
+    cols = {e: guard_formula(e) for e in entities}
+    cons_fields = ["account", "account_type"] + list(cols.values()) + ["combined", "eliminations", "consolidated"]
+    cons_rows = []
+    for a in sorted(accts):
+        row = {"account": a, "account_type": accts[a]}
+        for e in entities:
+            row[cols[e]] = cur[(e, a)]["net"] if (e, a) in cur else ZERO
+        row["combined"] = sum((row[cols[e]] for e in entities), ZERO)
+        row["eliminations"] = elim_by_account.get(a, ZERO)
+        row["consolidated"] = row["combined"] + row["eliminations"]
+        cons_rows.append(row)
+    totals = {k: sum((r[k] for r in cons_rows), ZERO) for k in cons_fields[2:]}
+
+    found.sort(key=lambda x: (SEV_RANK[x[0].severity], -x[1], x[0].code, x[0].ref))
+    return {"found": found, "bs": bs_rows, "flux": flux_rows, "ic": ic_rows, "elim": elim, "cons": cons_rows, "cons_fields": cons_fields,
+            "cons_totals": totals, "entities": entities, "elim_count": len({e["je_id"] for e in elim})}
+
+
+# ------------------------------------------------------------------ binder
+EXTRA_CSS = """
+nav ol{columns:2;margin:6px 0 0;padding-left:20px}nav a{color:#111;text-decoration:none}nav a:hover{text-decoration:underline}
+section{break-before:page}section:first-of-type{break-before:auto}.cover{padding:10px 0}
+"""
+sev_badge = sev_label          # kept under the old name for the other report modules
+
+
+def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict, counts: dict) -> str:
+    sections = [("s1", "Summary"), ("s2", "Balance sheet substantiation"), ("s3", "Flux analysis"), ("s4", "Intercompany eliminations"),
+                ("s5", "Consolidated trial balance"), ("s6", "Findings register"), ("s7", "Sign-off")]
+    ready = counts["block"] == 0
+    out = [f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Close binder - {_h(group)} - {period_end}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>",
+           f"<div class=\"cover\"><h1>Month-End Close Binder</h1><p class=\"sub\">{_h(group)} &middot; period end {period_end} &middot; entities: {_h(', '.join(r['entities']))}"
+           " &middot; prepared offline by CloseTie (draft until signed)</p>",
+           "<nav><b>Index</b><ol>" + "".join(f"<li><a href=\"#{i}\">{t}</a></li>" for i, t in sections) + "</ol></nav></div>"]
+    tbs = r["cons_totals"]
+    out.append("<section id=\"s1\"><h2>1. Summary</h2>" + status_line() + memo_strip(
+        [("Blocking", counts["block"]), ("Warnings", counts["warn"]), ("Info", counts["info"]), ("Entities", len(r["entities"])),
+         ("Elimination JEs", r["elim_count"]), ("Consolidated total", fmt(tbs["consolidated"]))]))
+    verdict = "Ready for review." if ready else "Not ready: " + str(counts["block"]) + " blocking item(s) must be cleared first."
+    out.append(f"<p><b>{verdict}</b></p>"
+               f"<p class=\"note\">Materiality for flux: more than {pct}% and more than {fmt(amt)}. Schedule variances above {fmt(amt)} block, smaller ones warn. "
+               "P&amp;L accounts are the month's activity. Schedule balances are in the account's natural sign (assets debit, liabilities and equity credit). "
+               "Intercompany balances are debit +, credit -.</p></section>")
+    out.append("<section id=\"s2\"><h2>2. Balance sheet substantiation</h2>" + table(
+        [("Entity", 0), ("Account", 0), ("TB balance", 1), ("Schedule", 0), ("Schedule balance", 1), ("Variance", 1), ("Preparer", 0), ("Evidence", 0), ("Result", 0)],
+        [[x["entity"], x["account"], fmt(x["tb_balance"]), x["schedule_type"], fmt(x["schedule_balance"]) if x["schedule_balance"] != "" else "", fmt(x["variance"]),
+          x["preparer"], x["evidence_ref"], Raw(f"<span class=\"{'ok' if x['status'] == 'TIES' else 'bad'}\">{_h(x['status'])}</span>")] for x in r["bs"]]) + "</section>")
+    flagged = [x for x in r["flux"] if x["flag"]]
+    out.append("<section id=\"s3\"><h2>3. Flux analysis (flagged lines; the full list is flux_analysis.csv)</h2>" + (table(
+        [("Entity", 0), ("Account", 0), ("Prior", 1), ("Current", 1), ("Change", 1), ("%", 1), ("Flag", 0)],
+        [[x["entity"], x["account"], fmt(x["prior"]), fmt(x["current"]), fmt(x["change"]), x["pct_change"], x["flag"]] for x in flagged]) if flagged else "<p>No flagged movements.</p>") + "</section>")
+    out.append("<section id=\"s4\"><h2>4. Intercompany eliminations</h2>" + table(
+        [("Pair", "i"), ("Entity A", 0), ("Entity B", 0), ("A balance", 1), ("B balance", 1), ("Net", 1), ("Result", 0)],
+        [[x["pair"], x["entity_a"], x["entity_b"], fmt(x["a_balance"]), fmt(x["b_balance"]), fmt(x["net"]),
+          Raw(f"<span class=\"{'ok' if x['status'] == 'ELIMINATES' else 'bad'}\">{x['status']}</span>")] for x in r["ic"]])
+               + f"<h2>Draft elimination journal entries</h2>" + status_line() + table(
+        [("JE", "i"), ("Entity", 0), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0)],
+        [[x["je_id"], x["entity"], x["account"], fmt(x["debit"]) if x["debit"] != "" else "", fmt(x["credit"]) if x["credit"] != "" else "", x["memo"]] for x in r["elim"]]) + "</section>")
+    hdr = [("Account", 0)] + [(e, 1) for e in r["entities"]] + [("Combined", 1), ("Eliminations", 1), ("Consolidated", 1)]
+    body = [[x["account"]] + [fmt(x[guard_formula(e)]) for e in r["entities"]] + [fmt(x["combined"]), fmt(x["eliminations"]), fmt(x["consolidated"])] for x in r["cons"]]
+    tot = ["TOTAL (should be 0.00)"] + [fmt(tbs[guard_formula(e)]) for e in r["entities"]] + [fmt(tbs["combined"]), fmt(tbs["eliminations"]), fmt(tbs["consolidated"])]
+    out.append("<section id=\"s5\"><h2>5. Consolidated trial balance (Dr+ / Cr-)</h2>" + table(hdr, body, tot) + "</section>")
+    out.append("<section id=\"s6\"><h2>6. Findings register</h2>" + (table(
+        [("#", "i"), ("Severity", 0), ("Code", "c"), ("Reference", 0), ("What was found", 0), ("$ impact", 1)],
+        [[i, sev_badge(f.severity), f.code, f.ref, f.message, fmt(imp)] for i, (f, imp) in enumerate(r["found"], 1)]) if r["found"] else "<p>No findings.</p>") + "</section>")
+    out.append("<section id=\"s7\"><h2>7. Sign-off</h2>" + signoff_block()
+               + "<p class=\"note\">Nothing in this binder has been posted. Draft entries need reviewer approval first.</p></section></main></body></html>")
+    return "".join(out)
+
+
+# ------------------------------------------------------------------ entry point
+def run_close_binder(in_dir, out_dir, *, period_end, group: str, materiality_pct="15", materiality_amt="500") -> dict:
+    src, dst = Path(in_dir), Path(out_dir)
+    if not src.is_dir():
+        raise InputError(f"--in: not a folder: {src}")
+    if not group.strip():
+        raise InputError("--group: give the group name")
+    try:
+        period_end = parse_date(period_end)
+        pct, amt = to_decimal(materiality_pct), q(to_decimal(materiality_amt))
+    except ValueError as exc:
+        raise InputError(str(exc)) from None
+    if pct < 0 or amt < 0:
+        raise InputError("materiality must not be negative")
+    r = run_binder(src, period_end, pct, amt)
+    findings = [f for f, _ in r["found"]]
+    counts = summarize(findings)
+
+    write_csv(dst / "bs_tieout.csv", BS_FIELDS, r["bs"])
+    write_csv(dst / "flux_analysis.csv", FLUX_FIELDS, r["flux"])
+    write_csv(dst / "ic_eliminations.csv", IC_FIELDS, r["ic"])
+    write_csv(dst / "elimination_jes.csv", ELIM_FIELDS, r["elim"])
+    write_csv(dst / "consolidated_tb.csv", r["cons_fields"], r["cons"] + [{"account": "TOTAL", "account_type": "", **r["cons_totals"]}])
+    write_csv(dst / "findings.csv", FINDING_OUT_FIELDS, ({**f.as_row(), "dollar_impact": imp} for f, imp in r["found"]))
+    (dst / "close_binder.html").write_text(build_html(group, period_end, pct, amt, r, counts), encoding="utf-8")
+    summary = {
+        "group": group, "period_end": period_end.isoformat(), "materiality_pct": pct, "materiality_amt": amt, "entities": r["entities"],
+        "counts": counts, "binder_status": "READY FOR REVIEW" if counts["block"] == 0 else f"NOT READY: {counts['block']} blocking item(s)",
+        "bs_accounts_tested": len(r["bs"]), "bs_ties": sum(x["status"] == "TIES" for x in r["bs"]),
+        "schedules_missing": sum(x["status"] == "MISSING SCHEDULE" for x in r["bs"]),
+        "flux_flags": sum(bool(x["flag"]) for x in r["flux"]), "ic_pairs": len(r["ic"]), "ic_mismatches": sum(x["status"] == "MISMATCH" for x in r["ic"]),
+        "elimination_je_count": r["elim_count"], "combined_total": r["cons_totals"]["combined"], "eliminations_total": r["cons_totals"]["eliminations"],
+        "consolidated_total": r["cons_totals"]["consolidated"],
+        "total_dollar_exposure": sum((imp for f, imp in r["found"]), ZERO),
+    }
+    write_json(dst / "summary.json", summary)
+    summary["out"] = str(dst)
+    return summary
