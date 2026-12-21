@@ -24,7 +24,7 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from .cleanup_audit import CSS, STATUS, Raw, fmt, memo_strip, side, sev_label, signoff_block, status_line, table
+from .cleanup_audit import CSS, STATUS, Raw, _h, code_cell, code_title, fmt, issue_cell, memo_strip, side, sev_label, signoff_block, status_line, table, takeaway_box
 from .close_binder import EXTRA_CSS
 from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
 from .money import q, to_money
@@ -293,36 +293,124 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
 
 
 # ------------------------------------------------------------------ report
+def _rec_status_cell(status: str) -> Raw:
+    if status == "MATCHED":
+        return Raw('<span class="ok">Matched</span>')
+    if status.startswith("TIMING"):
+        return Raw(f'<span class="warn-txt">{_h(status)}</span>')
+    if status.startswith("EXCEPTION: "):
+        codes = [c.strip() for c in status[len("EXCEPTION: "):].split(",") if c.strip()]
+        titles = "; ".join(code_title(c) for c in codes)
+        code_str = ", ".join(codes)
+        return Raw(f'<span class="bad">{_h(titles)}</span><span class="issue-code">{_h(code_str)}</span>')
+    if status == "BANK DEPOSIT WITH NO PAYOUT":
+        return Raw('<span class="warn-txt">Bank Deposit (No Payout)</span><span class="issue-code">UNMATCHED_BANK_DEPOSIT</span>')
+    if status == "LEDGER ENTRY WITH NO PAYOUT":
+        return Raw('<span class="warn-txt">Ledger Entry (No Payout)</span><span class="issue-code">GL_UNTAGGED_ENTRY</span>')
+    return Raw(_h(status))
+
+
 def build_html(period_end: date, r: dict, counts: dict) -> str:
     P, w = r["processor"], r["walk"]
     matched = sum(x["status"] == "MATCHED" for x in r["rec"])
-    out = [f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>{P} clearing reconciliation - {period_end}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>",
-           f"<h1>{P} Clearing Reconciliation</h1><p class=\"sub\">period end {period_end} &middot; payouts vs bank deposits vs the clearing account &middot; prepared offline by CloseTie (draft until signed)</p>",
-           status_line(), memo_strip(
-               [("Payouts", len(r["payouts"])), ("Fully matched", matched), ("Blocking", counts["block"]), ("Warnings", counts["warn"]),
-                ("Info", counts["info"]), ("Clearing balance", fmt(w["balance"])), ("Unexplained", fmt(w["unexplained"])), ("Draft AJEs", len(r["ajes"]))])]
+    bullets = [
+        f"{matched} of {len(r['payouts'])} {P} payout(s) matched cleanly across processor report, bank deposits, and clearing GL.",
+        f"{counts['block']} blocking issue(s) and {counts['warn']} warning(s) flagged; {len(r['ajes'])} balanced draft AJE(s) prepared (net clearing effect: {fmt(w['aje_effect'])}).",
+        f"Ending clearing balance is {fmt(w['balance'])}; after drafted entries ({fmt(w['aje_effect'])}) and payouts awaiting ledger credit ({fmt(-w['awaiting'])}), {fmt(w['unexplained'])} remains unexplained.",
+    ]
+
+    out = [
+        f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{P} clearing reconciliation - {period_end}</title><style>{CSS}{EXTRA_CSS}</style></head><body><main>',
+        f'<header class="doc-head"><h1>{P} Clearing Reconciliation</h1>'
+        f'<p class="sub">Period End: {period_end} &middot; 3-Way Tie-Out: Processor Payouts vs. Bank Deposits vs. Clearing GL '
+        "&middot; Prepared offline by CloseTie (draft until signed)</p>"
+        + status_line() + "</header>",
+        memo_strip([
+            ("Payouts", len(r["payouts"])),
+            ("Fully Matched", matched),
+            ("Blocking Issues", counts["block"]),
+            ("Warnings", counts["warn"]),
+            ("Info", counts["info"]),
+            ("Clearing Balance", fmt(w["balance"])),
+            ("Unexplained", fmt(w["unexplained"])),
+            ("Draft AJEs", len(r["ajes"])),
+        ]),
+        takeaway_box("Reconciliation Takeaways", bullets, alert=bool(counts["block"])),
+    ]
+
     out.append("<h2>1. Processor payout math</h2>")
-    rows = []
+    math_rows = []
     for p in r["payouts"]:
         comp = p["gross"] - p["fees"] - p["refunds"] - p["disputes"] - p["reserve"]
-        rows.append([p["id"], p["date"], fmt(p["gross"]), fmt(p["fees"]), fmt(p["refunds"]), fmt(p["disputes"]), fmt(p["reserve"]), fmt(comp), fmt(p["net"]),
-                     Raw("<span class=\"ok\">OK</span>" if comp == p["net"] else f"<span class=\"bad\">OFF {fmt(p['net'] - comp)}</span>")])
-    out.append(table([("Payout", "i"), ("Date", "d"), ("Gross", 1), ("Fees", 1), ("Refunds", 1), ("Disputes", 1), ("Reserve", 1), ("Computed net", 1), ("Reported net", 1), ("Math", 0)], rows))
-    out.append("<h2>2. Three-way tie-out</h2>" + table(
-        [("Payout", "i"), ("Net", 1), ("Bank date", "d"), ("Bank amount", 1), ("Lag (bus. days)", 1), ("Ledger date", "d"), ("Ledger amount", 1), ("Status", 0)],
-        [[x["payout_id"], fmt(x["net_payout"]) if x["net_payout"] != "" else "", x["bank_date"], fmt(x["bank_amount"]) if x["bank_amount"] != "" else "", x["bank_lag_bdays"],
-          x["gl_payout_date"], fmt(x["gl_payout_amount"]) if x["gl_payout_amount"] != "" else "", x["status"]] for x in r["rec"]]))
-    out.append("<h2>3. Findings register</h2>" + (table([("#", "i"), ("Severity", 0), ("Code", "c"), ("Reference", 0), ("What was found", 0), ("$ impact", 1)],
-               [[i, sev_label(f.severity), f.code, f.ref, f.message, fmt(imp)] for i, (f, imp) in enumerate(r["found"], 1)]) if r["found"] else "<p>No findings.</p>"))
+        math_rows.append([
+            p["id"], p["date"], fmt(p["gross"]), fmt(p["fees"]), fmt(p["refunds"]), fmt(p["disputes"]), fmt(p["reserve"]), fmt(comp), fmt(p["net"]),
+            Raw('<span class="ok">OK</span>' if comp == p["net"] else f'<span class="bad">OFF {fmt(p["net"] - comp)}</span>'),
+        ])
+    out.append(
+        table(
+            [("Payout", "i"), ("Date", "d"), ("Gross", 1), ("Fees", 1), ("Refunds", 1), ("Disputes", 1), ("Reserve", 1), ("Computed Net", 1), ("Reported Net", 1), ("Math", 0)],
+            math_rows,
+        )
+    )
+
+    out.append(
+        "<h2>2. Three-way tie-out</h2>"
+        + table(
+            [("Payout", "i"), ("Net", 1), ("Bank Date", "d"), ("Bank Amount", 1), ("Lag (Bus. Days)", 1), ("Ledger Date", "d"), ("Ledger Amount", 1), ("Status & Code", 0)],
+            [
+                [
+                    x["payout_id"],
+                    fmt(x["net_payout"]) if x["net_payout"] != "" else "",
+                    x["bank_date"],
+                    fmt(x["bank_amount"]) if x["bank_amount"] != "" else "",
+                    x["bank_lag_bdays"],
+                    x["gl_payout_date"],
+                    fmt(x["gl_payout_amount"]) if x["gl_payout_amount"] != "" else "",
+                    _rec_status_cell(x["status"]),
+                ]
+                for x in r["rec"]
+            ],
+        )
+    )
+
+    if r["found"]:
+        f_rows = [[i, sev_label(f.severity), issue_cell(f.code, f.ref), f.message, fmt(imp)] for i, (f, imp) in enumerate(r["found"], 1)]
+        f_cls = [f"row-{f.severity}" for f, _ in r["found"]]
+        out.append(
+            "<h2>3. Findings register</h2>"
+            + table([("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("Explanation & Next Step", 0), ("$ Impact", 1)], f_rows, row_classes=f_cls)
+        )
+    else:
+        out.append("<h2>3. Findings register</h2><p>No findings.</p>")
+
     out.append("<h2>4. Proposed adjusting journal entries</h2>" + status_line())
-    out.append(table([("AJE", "i"), ("Date", "d"), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0), ("Finding", "c")],
-                     [[a.aje_id, period_end, acct, fmt(d) if d else "", fmt(c) if c else "", memo, a.code] for a in r["ajes"] for acct, d, c, memo in a.lines]) if r["ajes"] else "<p>No entries drafted.</p>")
-    out.append("<h2>5. Clearing balance walk</h2>" + table([("Step", 0), ("Amount (Dr+ / Cr-)", 1)], [
-        [f"{r['accounts']['clearing']} per ledger at {period_end}", fmt(w["balance"])], ["Effect of the drafted entries", fmt(w["aje_effect"])],
-        ["Less: payouts with no ledger credit yet (each listed above)", fmt(-w["awaiting"])]], ["Unexplained (should be 0.00)", fmt(w["unexplained"])]))
-    out.append("<p class=\"note\">Booking model: a sale debits clearing at gross; fees, refunds, disputes and reserve credit it; the payout credits it for the net received. "
-               "A ledger line is tied to a payout by the payout id in its memo.</p><h2>6. Sign-off</h2>" + signoff_block()
-               + "<p class=\"note\">Nothing here has been posted. Draft entries need reviewer approval first.</p></main></body></html>")
+    out.append(
+        table(
+            [("AJE", "i"), ("Date", "d"), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0), ("Reason / Finding", 0)],
+            [[a.aje_id, period_end, acct, fmt(d) if d else "", fmt(c) if c else "", memo, code_cell(a.code)] for a in r["ajes"] for acct, d, c, memo in a.lines],
+        )
+        if r["ajes"]
+        else "<p>No entries drafted.</p>"
+    )
+
+    out.append(
+        "<h2>5. Clearing balance walk</h2>"
+        + table(
+            [("Step", 0), ("Amount (Dr+ / Cr-)", 1)],
+            [
+                [f"{r['accounts']['clearing']} per ledger at {period_end}", fmt(w["balance"])],
+                ["Effect of the drafted entries", fmt(w["aje_effect"])],
+                ["Less: payouts with no ledger credit yet (each listed above)", fmt(-w["awaiting"])],
+            ],
+            ["Unexplained (should be 0.00)", fmt(w["unexplained"])],
+        )
+    )
+    out.append(
+        '<p class="note">Booking model: sales debit clearing at gross; processing fees, refunds, disputes, and reserves credit clearing; bank payouts credit clearing for net cash received. Ledger lines tie to payouts via the payout ID in the memo.</p>'
+        "<h2>6. Sign-off</h2>"
+        + signoff_block()
+        + '<p class="note">Nothing here has been posted. Draft entries require reviewer approval before posting.</p></main></body></html>'
+    )
     return "".join(out)
 
 

@@ -337,34 +337,110 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
 # ------------------------------------------------------------------ report
 CSS = """
 *{box-sizing:border-box}
-body{font:10.5pt/1.4 "Helvetica Neue",Helvetica,Arial,sans-serif;color:#111827;margin:0;background:#fff}
-main{max-width:1000px;margin:0 auto;padding:0 30px 26px;background:#fff;border-top:4px solid #1B365D}
-h1{font:700 24pt/1.15 Georgia,"Times New Roman",serif;margin:20px 0 4px;color:#1B365D}
-h2{font:700 13.5pt/1.25 Georgia,"Times New Roman",serif;margin:22px 0 8px;color:#1B365D}
-.sub{color:#475569;margin:0 0 6px;font-size:10pt}
-.status{font-style:italic;font-variant:small-caps;letter-spacing:.03em;color:#475569;margin:2px 0 8px}
-.memo{display:flex;flex-wrap:wrap;background:#F8FAFC;border-top:1.5px solid #1B365D;border-bottom:1px solid #CBD5E1;margin:8px 0 6px}
-.memo>div{flex:1;min-width:110px;padding:9px 12px;border-left:1px solid #CBD5E1}.memo>div:first-child{border-left:0}
-.memo b{display:block;font:700 16pt/1.2 Georgia,"Times New Roman",serif;color:#111827;font-variant-numeric:tabular-nums}
-.memo span{font-size:8.5pt;color:#475569;text-transform:uppercase;letter-spacing:.05em}
-.memo .gr b{color:#991B1B}.memo .gr.good b{color:#111827}
-table{width:100%;border-collapse:collapse;font-size:10pt;margin-top:6px}
-thead th{background:#EEF2F6;color:#1B365D;text-align:left;padding:6px 8px;border:0;border-bottom:1.5px solid #1B365D;font-weight:700}
-td{padding:4px 8px;border:0;vertical-align:top;color:#111827}
-tbody tr:nth-child(even){background:#F8FAFC}
-td.n,th.n,td.d,th.d,td.i,th.i{font-variant-numeric:tabular-nums;white-space:nowrap}td.n,th.n{text-align:right}
-tr.tot td{font-weight:700;border-top:1px solid #CBD5E1;border-bottom:3px double #1B365D;background:#fff}
-.sev{font-size:10pt}.sev.block{color:#991B1B;font-weight:700}.sev.warn{color:#92400E;font-weight:600}.sev.info{color:#475569}
-td.c,.code{font-size:8.5pt;color:#475569;font-weight:400}
-.ok{color:#111827}.bad{color:#991B1B;font-weight:700}
-.note{color:#475569;font-size:9pt}
-.signoff{width:100%;margin-top:10px}.sigrow{display:flex;align-items:flex-end;gap:28px;margin:0 0 16px}
-.sigrow .role{width:90px;font-weight:700;font-family:Georgia,"Times New Roman",serif;color:#1B365D}
-.sigcell{flex:1}.sigcell .line{border-bottom:1px solid #111827;height:26px}.sigcell span{font-size:8pt;color:#475569;text-transform:uppercase;letter-spacing:.05em}
-@page{size:letter;margin:14mm}
-@media print{main{max-width:none;padding:0 0 10px}h2{break-after:avoid}tr{break-inside:avoid}thead{display:table-header-group}.signoff{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+body{font:10pt/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","Helvetica Neue",Helvetica,Arial,sans-serif;color:#1E293B;margin:0;background:#F1F5F9;padding:20px 16px}
+main{max-width:1120px;margin:0 auto;padding:32px 38px 36px;background:#fff;border-top:5px solid #1B365D;box-shadow:0 1px 4px rgba(15,23,42,.08)}
+header.doc-head{padding-bottom:16px;border-bottom:1px solid #CBD5E1;margin-bottom:20px}
+h1{font:700 22pt/1.2 Georgia,"Times New Roman",serif;margin:0 0 6px;color:#1B365D;letter-spacing:-.01em}
+h2{font:700 13pt/1.3 Georgia,"Times New Roman",serif;margin:28px 0 10px;color:#1B365D;padding-bottom:5px;border-bottom:1.5px solid #E2E8F0}
+h3{font:700 10.5pt/1.3 Georgia,"Times New Roman",serif;margin:18px 0 8px;color:#1B365D}
+.sub{color:#475569;margin:0 0 8px;font-size:9.5pt;line-height:1.5}
+.status{display:inline-block;font-size:8.5pt;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1B365D;background:#EEF2F6;padding:4px 10px;border-left:3px solid #1B365D;margin:4px 0 10px}
+.memo{display:table;width:100%;table-layout:fixed;background:#F8FAFC;border:1px solid #CBD5E1;border-top:2px solid #1B365D;margin:12px 0 14px;break-inside:avoid}
+.memo>div{display:table-cell;vertical-align:top;padding:11px 12px;border-left:1px solid #E2E8F0}
+.memo>div:first-child{border-left:0}
+.memo b{display:block;font:700 15.5pt/1.25 Georgia,"Times New Roman",serif;color:#0F172A;font-variant-numeric:tabular-nums;margin-bottom:3px}
+.memo span{display:block;font-size:7.8pt;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.05em;line-height:1.3}
+.memo .gr b{color:#991B1B}.memo .gr.good b{color:#166534}
+.takeaway{background:#F8FAFC;border:1px solid #CBD5E1;border-left:4px solid #1B365D;padding:12px 16px;margin:14px 0 16px}
+.takeaway.alert{border-left-color:#991B1B;background:#FEF2F2;border-color:#FECACA}
+.takeaway .tk-title{font:700 9.5pt/1.3 Georgia,"Times New Roman",serif;color:#0F172A;text-transform:uppercase;letter-spacing:.04em;margin:0 0 6px}
+.takeaway ul{margin:0;padding-left:18px;font-size:9.5pt;line-height:1.55;color:#1E293B}
+.takeaway li{margin:2px 0}
+table{width:100%;border-collapse:collapse;font-size:9.2pt;line-height:1.45;margin:10px 0 16px}
+thead th{background:#EEF2F6;color:#1B365D;text-align:left;padding:9px 10px;border-top:1px solid #CBD5E1;border-bottom:2px solid #1B365D;font-weight:700;font-size:8.5pt;letter-spacing:.02em;vertical-align:bottom}
+td{padding:8px 10px;border-bottom:1px solid #E2E8F0;vertical-align:top;color:#1E293B;overflow-wrap:break-word}
+tbody tr:nth-child(even){background:#FAFCFF}
+td.n,th.n,td.d,th.d,td.i,th.i{font-variant-numeric:tabular-nums;white-space:nowrap}
+td.n,th.n{text-align:right}
+td.i,th.i{white-space:nowrap}
+tr.tot td{font-weight:700;border-top:1.5px solid #94A3B8;border-bottom:3px double #1B365D;background:#F8FAFC;color:#0F172A}
+tr.row-block td:first-child{border-left:3px solid #991B1B}
+tr.row-warn td:first-child{border-left:3px solid #B45309}
+tr.row-info td:first-child{border-left:3px solid #64748B}
+.sev{display:inline-block;font-size:8.2pt;font-weight:700;letter-spacing:.03em;text-transform:uppercase;white-space:nowrap}
+.sev.block{color:#991B1B}.sev.warn{color:#B45309}.sev.info{color:#475569}
+.issue-title{font-weight:700;color:#0F172A;display:block;margin-bottom:2px}
+.issue-ref{font-size:8.6pt;color:#334155;display:block;margin-bottom:2px}
+.issue-code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:7.6pt;color:#64748B;display:block}
+.ev-ref{font-size:8pt;color:#64748B;display:block;margin-top:2px;overflow-wrap:anywhere}
+td.c,.code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:8pt;color:#475569}
+.ok{color:#166534;font-weight:700;white-space:nowrap}.bad{color:#991B1B;font-weight:700;white-space:nowrap}.warn-txt{color:#B45309;font-weight:600}
+.note{color:#475569;font-size:8.8pt;line-height:1.5;margin:8px 0 12px}
+.signoff-table{width:100%;border-collapse:collapse;margin:12px 0 14px;border:1px solid #CBD5E1}
+.signoff-table thead th{background:#EEF2F6;color:#1B365D;font-size:8.5pt;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px;border-bottom:2px solid #1B365D}
+.signoff-table td{padding:14px 12px 12px;border-bottom:1px solid #E2E8F0;background:#fff;vertical-align:bottom}
+.signoff-table tr:nth-child(even) td{background:#fff}
+.signoff-table td.sig-role{width:14%;font:700 10pt/1.2 Georgia,"Times New Roman",serif;color:#1B365D;vertical-align:bottom;padding-bottom:14px}
+.signoff-table td.sig-field{width:32%}
+.signoff-table td.sig-date{width:22%}
+.sig-write{border-bottom:1.5px solid #334155;height:30px;width:100%}
+@page{size:letter portrait;margin:13mm}
+@media print{body{background:#fff;padding:0;font-size:9.3pt}main{max-width:none;padding:0;box-shadow:none}h2{break-after:avoid;margin-top:20px}tr{break-inside:avoid}thead{display:table-header-group}.takeaway,.signoff-table{break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 """
-GRADE_COLOURS = {"A": "#1e7a3c", "B": "#4c8c2b", "C": "#b28900", "D": "#c46a00", "E": "#b3261e", "F": "#7a1010"}   # kept for compatibility; the report uses ink text
+GRADE_COLOURS = {"A": "#1e7a3c", "B": "#4c8c2b", "C": "#b28900", "D": "#c46a00", "E": "#b3261e", "F": "#7a1010"}
+
+CODE_TITLES = {
+    "TB_OUT_OF_BALANCE": "Trial Balance Out of Balance",
+    "OBE_NONZERO": "Opening Balance Equity Not Cleared",
+    "UNDEPOSITED_FUNDS": "Aged Undeposited Funds Balance",
+    "UNDEPOSITED_ITEM": "Uncleared Customer Payment in Undeposited Funds",
+    "SUSPENSE_BALANCE": "Unclassified Suspense / Holding Account",
+    "AR_TIEOUT": "AR Aging Does Not Tie to Trial Balance",
+    "AP_TIEOUT": "AP Aging Does Not Tie to Trial Balance",
+    "NEGATIVE_AR_BALANCE": "Negative Customer Balance (Unapplied Credit)",
+    "NEGATIVE_AP_BALANCE": "Negative Vendor Balance (Unapplied Credit)",
+    "AGING_ROW_FOOTING": "Aging Schedule Row Footing Error",
+    "AGING_TOTAL_FOOTING": "Aging Schedule Total Footing Error",
+    "STALE_UNCLEARED": "Stale Uncleared Bank / Card Transaction",
+    "BACKDATED_POST_LOCK": "Backdated Entry Inside Locked Period",
+    "CREATED_DATE_MISSING": "Missing Creation Date in General Ledger",
+    "DUPLICATE_TXN": "Duplicate Transaction Detected",
+    "CLEARING_BALANCE": "Non-Zero Clearing Account Balance",
+    "AJE_IN_LOCKED_PERIOD": "Draft Entries Dated Inside Locked Period",
+    "ENTITY_TB_OUT_OF_BALANCE": "Entity Trial Balance Out of Balance",
+    "SCHEDULE_MISSING": "Missing Supporting Balance Sheet Schedule",
+    "SCHEDULE_VARIANCE": "Schedule Balance Differs from Trial Balance",
+    "SCHEDULE_NO_EVIDENCE": "Incomplete Audit Trail (Missing Preparer / Evidence)",
+    "EXPLANATION_REQUIRED": "Material Month-over-Month Variance",
+    "MISSED_ACCRUAL_SUSPECT": "Possible Missed Recurring Expense Accrual",
+    "IC_MISMATCH": "Intercompany Balance Mismatch",
+    "IC_ELIMINATION": "Balanced Intercompany Elimination",
+    "IC_TB_VARIANCE": "Intercompany Schedule Differs from Trial Balance",
+    "IC_UNKNOWN_ENTITY": "Unknown Entity in Intercompany Schedule",
+    "IC_ACCOUNT_NOT_IN_TB": "Intercompany Account Missing from Trial Balance",
+    "PAYOUT_MATH": "Processor Payout Math Discrepancy",
+    "SALES_NOT_IN_GL": "Sales Missing from Clearing Ledger",
+    "SALES_BOOKING_MISMATCH": "Sales Amount Mismatch in Clearing Ledger",
+    "FEE_JOURNAL_MISSING": "Unbooked Processing Fees",
+    "FEES_MISMATCH": "Processing Fees Amount Mismatch",
+    "GROSS_BOOKED_NET": "Sales Booked Net of Processing Fees",
+    "REFUND_NOT_BOOKED": "Unbooked Customer Refunds",
+    "REFUNDS_MISMATCH": "Refund Amount Mismatch",
+    "DISPUTE_NOT_BOOKED": "Unbooked Disputes / Chargebacks",
+    "DISPUTE_MISMATCH": "Dispute / Chargeback Amount Mismatch",
+    "RESERVE_NOT_BOOKED": "Unbooked Processor Reserve Hold",
+    "RESERVE_RELEASE_NOT_BOOKED": "Unbooked Processor Reserve Release",
+    "RESERVE_MISMATCH": "Reserve Amount Mismatch",
+    "BANK_BEFORE_PAYOUT": "Bank Deposit Dated Before Payout",
+    "SETTLEMENT_LAG": "Extended Bank Settlement Lag",
+    "PAYOUT_NOT_DEPOSITED": "Payout Not Yet Received in Bank",
+    "BANK_NOT_IN_GL": "Bank Deposit Not Recorded in Clearing GL",
+    "GL_PAYOUT_AMOUNT_MISMATCH": "Ledger Payout Amount Mismatch",
+    "GL_TIMING": "Bank vs. Ledger Payout Date Gap",
+    "UNMATCHED_BANK_DEPOSIT": "Bank Deposit With No Matching Payout",
+    "GL_UNTAGGED_ENTRY": "Untagged Clearing Ledger Entry",
+    "CLEARING_UNEXPLAINED": "Unexplained Residual Clearing Balance",
+}
 
 
 class Raw(str):
@@ -375,93 +451,174 @@ def _h(x) -> str:
     return str(x) if isinstance(x, Raw) else html.escape(str(x), quote=True)
 
 
-def table(headers: list, rows: list, total_row: list | None = None) -> str:
-    """headers: (label, kind); kind 0 text, 1 number, "d" date, "c" code. Cells are escaped unless Raw."""
+def code_title(code: str) -> str:
+    return CODE_TITLES.get(code, code.replace("_", " ").title())
+
+
+def issue_cell(code: str, ref: str = "") -> Raw:
+    parts = [f'<span class="issue-title">{_h(code_title(code))}</span>']
+    if ref:
+        parts.append(f'<span class="issue-ref">{_h(ref)}</span>')
+    parts.append(f'<span class="issue-code">Code: {_h(code)}</span>')
+    return Raw("".join(parts))
+
+
+def table(headers: list, rows: list, total_row: list | None = None, row_classes: list[str] | None = None) -> str:
+    """headers: (label, kind); kind 0 text, 1 number, "d" date, "c" code, "i" id. Cells are escaped unless Raw."""
     def cls(kind):
         c = {1: "n", "d": "d", "c": "c", "i": "i"}.get(kind, "")
         return f' class="{c}"' if c else ""
 
     def line(cells, tag, row_cls=""):
-        return f"<tr{row_cls}>" + "".join(f"<{tag}{cls(headers[i][1])}>{_h(c)}</{tag}>" for i, c in enumerate(cells)) + "</tr>"
+        rc = f' class="{row_cls}"' if row_cls else ""
+        return f"<tr{rc}>" + "".join(f"<{tag}{cls(headers[i][1])}>{_h(c)}</{tag}>" for i, c in enumerate(cells)) + "</tr>"
 
     out = ["<table><thead>", line([h for h, _ in headers], "th"), "</thead><tbody>"]
-    out += [line(r, "td") for r in rows]
+    for idx, r in enumerate(rows):
+        rc = row_classes[idx] if row_classes and idx < len(row_classes) else ""
+        out.append(line(r, "td", rc))
     if total_row:
-        out.append(line(total_row, "td", ' class="tot"'))
+        out.append(line(total_row, "td", "tot"))
     return "".join(out) + "</tbody></table>"
 
 
 def sev_label(s: str) -> Raw:
-    return Raw(f"<span class=\"sev {s}\">{s.capitalize()}</span>")
+    label = {"block": "Blocking", "warn": "Warning", "info": "Info"}.get(s, s.capitalize())
+    return Raw(f'<span class="sev {s}">{label}</span>')
 
 
 def code_cell(c) -> Raw:
-    return Raw(f"<span class=\"code\">{_h(c)}</span>")
+    return Raw(f'<span class="issue-title">{_h(code_title(str(c)))}</span><span class="issue-code">{_h(c)}</span>')
 
 
 def memo_strip(items: list, grade: str | None = None) -> str:
-    """Flat summary strip. items: (label, value). grade: optional letter shown first as 'Grade X'."""
+    """Summary scorecard strip. items: (label, value). grade: optional letter shown first as 'Grade X'."""
     parts = []
     if grade:
         good = " good" if grade in "ABC" else ""
-        parts.append(f"<div class=\"gr{good}\"><b>Grade {_h(grade)}</b><span>Cleanup risk grade</span></div>")
+        parts.append(f'<div class="gr{good}"><b>Grade {_h(grade)}</b><span>Cleanup Risk Grade</span></div>')
     parts += [f"<div><b>{_h(v)}</b><span>{_h(l)}</span></div>" for l, v in items]
-    return "<div class=\"memo\">" + "".join(parts) + "</div>"
+    return '<div class="memo">' + "".join(parts) + "</div>"
 
 
 def status_line() -> str:
-    return "<p class=\"status\">Status: Draft &mdash; Requires Reviewer Approval</p>"
+    return '<p class="status">Status: Draft &mdash; Requires Reviewer Approval</p>'
+
+
+def takeaway_box(title: str, bullets: list[str], *, alert: bool = False) -> str:
+    cls = "takeaway alert" if alert else "takeaway"
+    lis = "".join(f"<li>{_h(b)}</li>" for b in bullets)
+    return f'<div class="{cls}"><div class="tk-title">{_h(title)}</div><ul>{lis}</ul></div>'
 
 
 def signoff_block() -> str:
-    rows = "".join(f"<div class=\"sigrow\"><div class=\"role\">{r}</div>"
-                   + "".join(f"<div class=\"sigcell\"><div class=\"line\"></div><span>{x}</span></div>" for x in ("Name", "Signature", "Date"))
-                   + "</div>" for r in ("Preparer", "Reviewer", "Partner"))
-    return f"<div class=\"signoff\">{rows}</div>"
+    rows = "".join(
+        f'<tr><td class="sig-role">{r}</td>'
+        '<td class="sig-field"><div class="sig-write"></div></td>'
+        '<td class="sig-field"><div class="sig-write"></div></td>'
+        '<td class="sig-date"><div class="sig-write"></div></td></tr>'
+        for r in ("Preparer", "Reviewer", "Partner")
+    )
+    return (
+        '<table class="signoff-table"><thead><tr>'
+        "<th>Role</th><th>Printed Name</th><th>Signature</th><th>Date</th>"
+        f"</tr></thead><tbody>{rows}</tbody></table>"
+    )
 
 
 def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
     c = r["counts"]
     tbt = r["tb_totals"]
-    out = [f"<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"utf-8\"><title>Cleanup audit - {_h(company)}</title><style>{CSS}</style></head><body><main>",
-           f"<h1>Forensic Cleanup &amp; Migration Audit</h1><p class=\"sub\">{_h(company)} &middot; period end {period_end} &middot; books locked through {lock_date}"
-           " &middot; prepared offline by CloseTie (no live data, no AI)</p>", status_line(),
-           "<h2>1. Executive scorecard</h2>",
-           memo_strip([("Blocking", c["block"]), ("Warnings", c["warn"]), ("Info", c["info"]), ("Dollar exposure", fmt(r["exposure"])),
-                       ("Draft AJEs", len(r["ajes"])), ("TB difference", fmt(r["tb_debits"] - r["tb_credits"]))], grade=r["grade"]),
-           "<p class=\"note\">Grade: 10 points per blocking finding, 2 per warning. A 0-2, B 3-8, C 9-20, D 21-40, E 41-70, F above 70, "
-           f"and F whenever the trial balance does not balance. This file: {_h(r['points'])} points. Dollar exposure adds the absolute value of each "
-           "exception once; it is a size of the clean-up, not a loss figure.</p>"]
+    tb_diff = r["tb_debits"] - r["tb_credits"]
 
-    rows = []
+    bullets = []
+    if c["block"]:
+        bullets.append(
+            f"Cleanup Risk Grade {r['grade']} ({r['points']} risk points): {c['block']} blocking issue(s) and {c['warn']} warning(s) "
+            f"identified across {fmt(r['exposure'])} in total cleanup exposure."
+        )
+    else:
+        bullets.append(f"Cleanup Risk Grade {r['grade']}: no blocking items detected ({c['warn']} warning(s) for review).")
+    if tb_diff != 0:
+        bullets.append(f"Trial balance is out of balance by {fmt(tb_diff)} and must be resolved before posting adjusting entries.")
+    if r["ajes"]:
+        bullets.append(f"{len(r['ajes'])} balanced draft adjusting journal entry(ies) prepared below; all require reviewer approval before posting.")
+
+    out = [
+        f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Cleanup audit - {_h(company)}</title><style>{CSS}</style></head><body><main>',
+        f'<header class="doc-head"><h1>Forensic Cleanup &amp; Migration Audit</h1>'
+        f'<p class="sub"><strong>{_h(company)}</strong> &middot; Period End: {period_end} &middot; Books Locked Through: {lock_date} '
+        "&middot; Prepared offline by CloseTie (no live data, no AI)</p>"
+        + status_line() + "</header>",
+        "<h2>1. Executive scorecard</h2>",
+        memo_strip(
+            [
+                ("Blocking Issues", c["block"]),
+                ("Warnings", c["warn"]),
+                ("Info", c["info"]),
+                ("Cleanup Exposure", fmt(r["exposure"])),
+                ("Draft AJEs", len(r["ajes"])),
+                ("TB Difference", fmt(tb_diff)),
+            ],
+            grade=r["grade"],
+        ),
+        takeaway_box("Key Audit Takeaways", bullets, alert=bool(c["block"])),
+        '<p class="note">Scoring: 10 points per blocking finding, 2 per warning (A: 0 to 2, B: 3 to 8, C: 9 to 20, D: 21 to 40, E: 41 to 70, F: above 70 or whenever the trial balance is out of balance). '
+        "Cleanup exposure sums the absolute value of each primary exception once to show cleanup scope, not financial loss.</p>",
+    ]
+
+    tie_rows = []
     for label, _, agg, tbv, var in r["tie"]:
         ok = var == 0
-        rows.append([label, fmt(agg), fmt(tbv), fmt(var), Raw(f"<span class=\"{'ok' if ok else 'bad'}\">{'Ties' if ok else 'Does not tie'}</span>")])
-    out.append("<h2>2. Sub-ledger tie-out</h2>" + table([("Account", 0), ("Aging report", 1), ("Trial balance", 1), ("Variance", 1), ("Result", 0)], rows))
+        tie_rows.append([label, fmt(agg), fmt(tbv), fmt(var), Raw(f'<span class="{"ok" if ok else "bad"}">{"Ties" if ok else "Does not tie"}</span>')])
+    out.append(
+        "<h2>2. Sub-ledger tie-out</h2>"
+        + table([("Account", 0), ("Aging Report", 1), ("Trial Balance", 1), ("Variance", 1), ("Result", 0)], tie_rows)
+    )
 
     out.append("<h2>3. Prioritized exception register</h2>")
     if r["exceptions"]:
-        out.append(table([("#", "i"), ("Severity", 0), ("Code", "c"), ("Reference", 0), ("What was found", 0), ("$ impact", 1)],
-                         [[i, sev_label(e.finding.severity), e.finding.code, e.finding.ref, e.finding.message, fmt(e.impact)]
-                          for i, e in enumerate(r["exceptions"], 1)]))
+        exc_rows = [
+            [i, sev_label(e.finding.severity), issue_cell(e.finding.code, e.finding.ref), e.finding.message, fmt(e.impact)]
+            for i, e in enumerate(r["exceptions"], 1)
+        ]
+        exc_cls = [f"row-{e.finding.severity}" for e in r["exceptions"]]
+        out.append(
+            table(
+                [("#", "i"), ("Severity", 0), ("Issue & Reference", 0), ("Explanation & Next Step", 0), ("$ Impact", 1)],
+                exc_rows,
+                row_classes=exc_cls,
+            )
+        )
     else:
         out.append("<p>No exceptions found.</p>")
 
     out.append("<h2>4. Proposed adjusting journal entries</h2>" + status_line())
     if r["ajes"]:
-        out.append("<p class=\"note\">Only exact reclasses and exact reversals are drafted. Every other exception needs a person to investigate first.</p>"
-                   + table([("AJE", "i"), ("Date", "d"), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0), ("Finding", "c")],
-                           [[a.aje_id, a.when, acct, fmt(d) if d else "", fmt(cr) if cr else "", memo, a.code] for a in r["ajes"] for acct, d, cr, memo in a.lines]))
+        out.append(
+            '<p class="note">Only exact reclassifications and exact duplicate reversals are drafted automatically. Every other exception requires human investigation first.</p>'
+            + table(
+                [("AJE", "i"), ("Date", "d"), ("Account", 0), ("Debit", 1), ("Credit", 1), ("Memo", 0), ("Reason / Finding", 0)],
+                [[a.aje_id, a.when, acct, fmt(d) if d else "", fmt(cr) if cr else "", memo, code_cell(a.code)] for a in r["ajes"] for acct, d, cr, memo in a.lines],
+            )
+        )
     else:
         out.append("<p>No entries drafted.</p>")
 
-    out.append("<h2>5. Before vs after trial balance</h2>" + table(
-        [("Account", 0), ("Type", 0), ("Unadjusted (Dr+/Cr-)", 1), ("AJE", 1), ("Adjusted", 1)],
-        [[t["account"], t["account_type"], fmt(t["unadjusted_net"]), fmt(t["aje_adjustment"]), fmt(t["adjusted_net"])] for t in r["tb_rows"]],
-        ["TOTAL (should be 0.00)", "", fmt(tbt["unadjusted_net"]), fmt(tbt["aje_adjustment"]), fmt(tbt["adjusted_net"])]))
+    out.append(
+        "<h2>5. Before vs after trial balance</h2>"
+        + table(
+            [("Account", 0), ("Type", 0), ("Unadjusted (Dr+/Cr-)", 1), ("AJE", 1), ("Adjusted", 1)],
+            [[t["account"], t["account_type"], fmt(t["unadjusted_net"]), fmt(t["aje_adjustment"]), fmt(t["adjusted_net"])] for t in r["tb_rows"]],
+            ["TOTAL (should be 0.00)", "", fmt(tbt["unadjusted_net"]), fmt(tbt["aje_adjustment"]), fmt(tbt["adjusted_net"])],
+        )
+    )
 
-    out.append("<h2>6. Sign-off</h2>" + signoff_block()
-               + "<p class=\"note\">Partner sign-off is required for equity reclasses. No entry above has been posted anywhere. Nothing is posted until a reviewer approves it.</p></main></body></html>")
+    out.append(
+        "<h2>6. Sign-off</h2>"
+        + signoff_block()
+        + '<p class="note">Partner sign-off is required for equity reclassifications. No entry above has been posted anywhere; reviewer approval is required before posting.</p></main></body></html>'
+    )
     return "".join(out)
 
 
