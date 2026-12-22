@@ -1,0 +1,15 @@
+change,txn_id,snapshot,date,account,name,memo,debit,credit,in_locked_period
+ADDED_TXN,BILL-1110,after,2026-11-10,Repairs & Maintenance,Apex Contracting,Roof repair part 1,4800.00,0.00,no
+ADDED_TXN,BILL-1110,after,2026-11-10,Accounts Payable,Apex Contracting,Roof repair part 1,0.00,4800.00,no
+ADDED_TXN,BILL-1112,after,2026-11-12,Repairs & Maintenance,Apex Contracting,Roof repair part 2,4900.00,0.00,no
+ADDED_TXN,BILL-1112,after,2026-11-12,Accounts Payable,Apex Contracting,Roof repair part 2,0.00,4900.00,no
+MODIFIED_TXN,EXP-0812,before,2026-08-12,Utilities,Northwind Telecom,Phone and internet,214.60,0.00,yes
+MODIFIED_TXN,EXP-0812,before,2026-08-12,Business Checking,Northwind Telecom,Phone and internet,0.00,214.60,yes
+MODIFIED_TXN,EXP-0812,after,2026-08-12,Utilities,Northwind Telecom,Phone and internet,412.60,0.00,yes
+MODIFIED_TXN,EXP-0812,after,2026-08-12,Business Checking,Northwind Telecom,Phone and internet,0.00,412.60,yes
+DELETED_TXN,EXP-0918,before,2026-09-18,Office Supplies,Cedar Office Supply,Supplies,748.66,0.00,yes
+DELETED_TXN,EXP-0918,before,2026-09-18,Business Checking,Cedar Office Supply,Supplies,0.00,748.66,yes
+ADDED_TXN,JE-0930,after,2026-09-30,Retained Earnings,,Reclass prior period,2400.00,0.00,yes
+ADDED_TXN,JE-0930,after,2026-09-30,Marketing,,Reclass prior period,0.00,2400.00,yes
+ADDED_TXN,JE-1114,after,2026-11-14,Professional Fees,,Accrue consulting,6500.00,0.00,no
+ADDED_TXN,JE-1114,after,2026-11-14,Accounts Payable,,Accrue consulting,0.00,6500.00,no

@@ -1,0 +1,14 @@
+account,account_type,debit,credit
+Business Checking,Bank,173309.09,
+Accounts Receivable,Accounts Receivable,,
+Equipment,Fixed Asset,6418.00,
+Accounts Payable,Accounts Payable,,22618.00
+Owner Contributions,Equity,,
+Retained Earnings,Equity,,94000.00
+Service Revenue,Income,,132242.00
+Rent Expense,Expense,36237.50,
+Utilities,Expense,8784.50,
+Office Supplies,Expense,450.51,
+Repairs & Maintenance,Expense,9700.00,
+Professional Fees,Expense,13500.00,
+Marketing,Expense,460.40,

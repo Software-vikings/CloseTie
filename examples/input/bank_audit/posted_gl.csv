@@ -1,0 +1,35 @@
+date,txn_id,account,name,memo,debit,credit,account_type
+2026-08-03,EXP-801,Software Subscriptions,Microsoft,Office 365,264.00,,Expense
+2026-08-03,EXP-801,Business Checking,Microsoft,Office 365,,264.00,Bank
+2026-09-02,EXP-802,Software Subscriptions,Microsoft,Office 365,264.00,,Expense
+2026-09-02,EXP-802,Business Checking,Microsoft,Office 365,,264.00,Bank
+2026-10-02,EXP-803,Software Subscriptions,Microsoft,Office 365,264.00,,Expense
+2026-10-02,EXP-803,Business Checking,Microsoft,Office 365,,264.00,Bank
+2026-11-02,EXP-901,Software Subscriptions,Microsoft,Office 365,264.00,,Expense
+2026-11-02,EXP-901,Business Checking,Microsoft,Office 365,,264.00,Bank
+2026-11-03,EXP-902,Utilities,Comcast,Internet,189.40,,Expense
+2026-11-03,EXP-902,Business Checking,Comcast,Internet,,189.40,Bank
+2026-11-04,EXP-903,Office Expense,American Express,Card payment,4820.55,,Expense
+2026-11-04,EXP-903,Business Checking,American Express,Card payment,,4820.55,Bank
+2026-11-05,EXP-904,Payroll Expense,ADP,Payroll run,18450.00,,Expense
+2026-11-05,EXP-904,Business Checking,ADP,Payroll run,,18450.00,Bank
+2026-11-05,EXP-905,Payroll Processing Fees,ADP,Payroll service fee,96.00,,Expense
+2026-11-05,EXP-905,Business Checking,ADP,Payroll service fee,,96.00,Bank
+2026-11-06,EXP-906,Travel: Vehicle Rental,Avis,Client visit,412.18,,Expense
+2026-11-06,EXP-906,Business Checking,Avis,Client visit,,412.18,Bank
+2026-11-09,EXP-907,Office Supplies,Amazon,Marketplace order,1279.99,,Expense
+2026-11-09,EXP-907,Business Checking,Amazon,Marketplace order,,1279.99,Bank
+2026-11-10,CHK-2214,Contractor Expense,,Check 2214,1500.00,,Expense
+2026-11-10,CHK-2214,Business Checking,,Check 2214,,1500.00,Bank
+2026-11-11,DEP-611,Business Checking,Jordan Avery,Zelle transfer,5000.00,,Bank
+2026-11-11,DEP-611,Service Revenue,Jordan Avery,Zelle transfer,,5000.00,Income
+2026-11-12,CC-311,Office Supplies,Staples,Office supplies,86.75,,Expense
+2026-11-12,CC-311,Corporate Credit Card,Staples,Office supplies,,86.75,Credit Card
+2026-11-13,EXP-908,Equipment Rental,Avis,Rental,388.40,,Expense
+2026-11-13,EXP-908,Business Checking,Avis,Rental,,388.40,Bank
+2026-11-16,DEP-612,Business Checking,Verizon,Deposit,240.00,,Bank
+2026-11-16,DEP-612,Utilities,Verizon,Deposit,,240.00,Expense
+2026-11-16,DEP-613,Business Checking,Bluepeak Studio,Check 1102,3250.00,,Bank
+2026-11-16,DEP-613,Accounts Receivable,Bluepeak Studio,Check 1102,,3250.00,Accounts Receivable
+2026-11-20,EXP-909,Uncategorized Expense,Harborline Merch,Card swipe,620.00,,Expense
+2026-11-20,EXP-909,Business Checking,Harborline Merch,Card swipe,,620.00,Bank

@@ -1,0 +1,62 @@
+{
+  "bank_lines": 24,
+  "classification": {
+    "EXACT_RULE": 4,
+    "HISTORICAL_CONSENSUS": 1,
+    "NEEDS_HUMAN_REVIEW": 19
+  },
+  "company": "Northstar Services LLC",
+  "counts": {
+    "block": 6,
+    "by_code": {
+      "AMBIGUOUS_MULTI_MATCH": 1,
+      "BLANK_PAYEE_POSTING": 1,
+      "CARD_SIGN_INVERSION": 1,
+      "CC_PAYMENT_EXPENSED": 1,
+      "DIRECTION_MISMATCH": 1,
+      "MIXED_MERCHANT_REVIEW": 1,
+      "NSF_BOUNCED_CHECK_CHAIN": 1,
+      "OWNER_EQUITY_LEAK": 1,
+      "PAYROLL_NET_NOT_SPLIT": 1,
+      "UNCATEGORIZED_DUMP": 1,
+      "UNIQUE_MULTI_MATCH": 2,
+      "VENDOR_CATEGORY_DRIFT": 1
+    },
+    "info": 2,
+    "warn": 5
+  },
+  "inputs": [
+    {
+      "file": "bank_feed.csv",
+      "rows": 24,
+      "sha256": "c26d59a1716daabe"
+    },
+    {
+      "file": "posted_gl.csv",
+      "rows": 34,
+      "sha256": "7cd792a05b66a4a7"
+    },
+    {
+      "file": "open_ar_ap.csv",
+      "rows": 9,
+      "sha256": "f5b450138a6fbbd0"
+    },
+    {
+      "file": "vendor_rules.csv",
+      "rows": 6,
+      "sha256": "1d9b95c31db5fcc8"
+    }
+  ],
+  "mixed_threshold": "250.00",
+  "multi_match": {
+    "AMBIGUOUS_MULTI_MATCH": 1,
+    "SEARCH_INCOMPLETE": 0,
+    "SINGLE_MATCH": 0,
+    "UNIQUE_MULTI_MATCH": 2
+  },
+  "open_items": 9,
+  "posted_transactions": 17,
+  "rules": 6,
+  "run_at_utc": "2026-12-22T10:57:20Z",
+  "total_dollar_exposure": "50972.82"
+}

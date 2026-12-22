@@ -1,0 +1,15 @@
+severity,code,ref,row,message,dollar_impact
+block,LOCKED_PERIOD_MUTATION,JE-0930,110,"Transaction added to the period locked through 2026-09-30: 2026-09-30, no name, 2,400.00. Restore it or approve a documented reopening.",2400.00
+block,PRIOR_RE_MUTATION,Retained Earnings,,"Retained Earnings moved from 96,400.00 Cr to 94,000.00 Cr between snapshots through JE-0930. Retained Earnings should not change after a year is closed.",2400.00
+block,LOCKED_PERIOD_MUTATION,EXP-0918,108,"Transaction deleted from the period locked through 2026-09-30: 2026-09-18, Cedar Office Supply, 748.66. Restore it or approve a documented reopening.",748.66
+block,LOCKED_PERIOD_MUTATION,EXP-0812,94,"Transaction edited in the period locked through 2026-09-30: 2026-08-12, Northwind Telecom, 412.60. Restore it or approve a documented reopening.",198.00
+warn,SPLIT_STRUCTURING,BILL-1110,130,"Apex Contracting: 2 charges within 7 days, each under the 5,000.00 approval limit, total 9,700.00 (BILL-1110 4,800.00, BILL-1112 4,900.00). Confirm they are separate purchases.",9700.00
+warn,ROUND_NUMBER_CLUSTER,Brightline Consulting,,"Brightline Consulting: 4 of 4 charges are exact multiples of 100 (7,000.00). Ask for the invoices behind them.",7000.00
+warn,WEEKEND_MANUAL_JE,JE-1114,136,"Manual journal entry of 6,500.00 dated Saturday 2026-11-14. Confirm who posted and approved it.",6500.00
+warn,STATISTICAL_SPEND_OUTLIER,EXP-1109,128,"City Power & Light: 1,984.30 against a median of 419.98 over 10 earlier charges (median absolute deviation 14.03).",1564.33
+warn,DELETED_TXN,EXP-0918,108,"Removed since the earlier snapshot: 2026-09-18, Cedar Office Supply, 748.66.",748.66
+warn,MODIFIED_TXN,EXP-0812,94,"Edited since the earlier snapshot (debit, credit). Was 2026-08-12, Northwind Telecom, 214.60; now 2026-08-12, Northwind Telecom, 412.60.",198.00
+info,ADDED_TXN,JE-1114,136,"Added since the earlier snapshot: 2026-11-14, no name, 6,500.00.",6500.00
+info,ADDED_TXN,BILL-1112,132,"Added since the earlier snapshot: 2026-11-12, Apex Contracting, 4,900.00.",4900.00
+info,ADDED_TXN,BILL-1110,130,"Added since the earlier snapshot: 2026-11-10, Apex Contracting, 4,800.00.",4800.00
+info,ADDED_TXN,JE-0930,110,"Added since the earlier snapshot: 2026-09-30, no name, 2,400.00.",2400.00

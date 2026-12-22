@@ -171,3 +171,63 @@ def test_shutdown_stops_server_and_deletes_temp_files():
     assert not thread.is_alive()
     srv.server_close()
     assert not root.exists()
+
+
+def test_sample_pack_runs_all_five_checks(server):
+    status, result = post(server, "/api/sample", {"module": "everything"})
+    assert status == 200 and [v["module"] for v in result["sessions"]] == ["cleanup", "binder", "clearing", "bank", "forensic"]
+    for view in result["sessions"][3:]:
+        assert view["findings"] and view["ajes"] == [] and view["side"]["rows"]
+        assert all(f["how_to_fix"] for f in view["findings"])
+        status, data, _ = call(server, "GET", f"/api/download/{view['id']}.zip")
+        names = zipfile.ZipFile(io.BytesIO(data)).namelist()
+        assert status == 200 and webapp.REPORT_FILE[view["module"]] in names and "reviewer_notes.csv" in names
+        status, page, _ = call(server, "GET", f"/api/report/{view['id']}")
+        assert status == 200 and b"http://" not in page and b"https://" not in page
+
+
+def test_statements_cross_tie_and_drill_down(server):
+    view = post(server, "/api/sample", {"module": "forensic"})[1]
+    status, book = post(server, "/api/statements", {"session_id": view["id"]})
+    assert status == 200 and book["tied"] and book["net_income"] == book["balance_sheet_net_income"] == "63,109.09"
+    assert book["total_assets"] == book["total_liabilities_and_equity"] and book["unclassified"] == []
+    accounts = [line["account"] for part in ("profit_and_loss", "balance_sheet") for section in book[part] for line in section["lines"]]
+    for account in accounts:                     # every balance on either statement ties to its ledger lines
+        status, detail = post(server, "/api/statements", {"session_id": view["id"], "account": account})
+        assert status == 200 and detail["tied"] and detail["variance"] == "0.00", account
+    assert post(server, "/api/statements", {"session_id": view["id"], "account": "Nope"})[0] == 400
+
+
+def test_statements_show_a_difference_instead_of_plugging_it(server):
+    view = post(server, "/api/sample", {"module": "cleanup"})[1]
+    book = post(server, "/api/statements", {"session_id": view["id"]})[1]
+    assert not book["tied"] and book["variance"] == "125.00"      # the sample trial balance is out by 125.00
+    other = post(server, "/api/sample", {"module": "bank"})[1]
+    assert post(server, "/api/statements", {"session_id": other["id"]})[0] == 400
+
+
+def test_new_checks_accept_uploads_and_their_optional_files(server):
+    folder = ROOT / "examples" / "input" / "bank_audit"
+    files = [(p.name, p.read_bytes()) for p in sorted(folder.glob("*.csv"))]
+    status, result = multipart(server, files)
+    assert status == 200 and {f["kind"] for f in result["files"]} == {"bank_feed", "posted_gl", "open_ar_ap", "vendor_rules"}
+    assert not any(f["problems"] for f in result["files"])
+    needed = [c for c in choices(result) if c["kind"] in ("bank_feed", "posted_gl")]
+    status, view = post(server, "/api/run", {"module": "bank", "upload_id": result["upload_id"], "files": needed, "params": {"company": "T"}})
+    assert status == 200 and view["side"]["rows"] == []                       # no open items given, so nothing to match
+    folder = ROOT / "examples" / "input" / "forensic_diff"
+    status, result = multipart(server, [(p.name, p.read_bytes()) for p in sorted(folder.glob("*.csv"))])
+    assert {f["kind"] for f in result["files"]} == {"gl_before", "gl_after", "tb_before", "tb_after"}
+    params = {"company": "T", "lock_date": "2026-09-30"}
+    status, view = post(server, "/api/run", {"module": "forensic", "upload_id": result["upload_id"], "files": choices(result), "params": params})
+    assert status == 200 and view["counts"]["block"] == 4
+
+
+def test_published_demo_reports_match_the_sample_outputs():
+    demo = ROOT / "docs" / "demo"
+    index = (ROOT / "docs" / "index.html").read_text(encoding="utf-8")
+    for module, name in webapp.REPORT_FILE.items():
+        source = ROOT / "examples" / "output" / webapp.SAMPLE_FOLDERS[module] / name
+        assert (demo / name).read_bytes() == source.read_bytes(), name
+        assert f'href="demo/{name}"' in index
+    assert "http://" not in index and "https://" not in index

@@ -1,0 +1,133 @@
+date,txn_id,account,name,memo,debit,credit
+2026-01-01,EXP-0101,Rent Expense,Harbor Point Properties,Office rent,3250.00,
+2026-01-01,EXP-0101,Business Checking,Harbor Point Properties,Office rent,,3250.00
+2026-01-01,OPEN-2026,Business Checking,,Opening balances carried forward,96400.00,
+2026-01-01,OPEN-2026,Retained Earnings,,Opening balances carried forward,,96400.00
+2026-01-05,INV-0105,Accounts Receivable,Redwood Dental,Monthly retainer,11337.00,
+2026-01-05,INV-0105,Service Revenue,Redwood Dental,Monthly retainer,,11337.00
+2026-01-09,EXP-0109,Utilities,City Power & Light,Electricity,421.35,
+2026-01-09,EXP-0109,Business Checking,City Power & Light,Electricity,,421.35
+2026-01-12,EXP-0112,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-01-12,EXP-0112,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-01-22,PMT-0122,Business Checking,Redwood Dental,Retainer received,11337.00,
+2026-01-22,PMT-0122,Accounts Receivable,Redwood Dental,Retainer received,,11337.00
+2026-02-01,EXP-0201,Rent Expense,Harbor Point Properties,Office rent,3250.00,
+2026-02-01,EXP-0201,Business Checking,Harbor Point Properties,Office rent,,3250.00
+2026-02-05,INV-0205,Accounts Receivable,Redwood Dental,Monthly retainer,11474.00,
+2026-02-05,INV-0205,Service Revenue,Redwood Dental,Monthly retainer,,11474.00
+2026-02-09,EXP-0209,Utilities,City Power & Light,Electricity,398.10,
+2026-02-09,EXP-0209,Business Checking,City Power & Light,Electricity,,398.10
+2026-02-12,EXP-0212,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-02-12,EXP-0212,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-02-22,PMT-0222,Business Checking,Redwood Dental,Retainer received,11474.00,
+2026-02-22,PMT-0222,Accounts Receivable,Redwood Dental,Retainer received,,11474.00
+2026-03-01,EXP-0301,Rent Expense,Harbor Point Properties,Office rent,3250.00,
+2026-03-01,EXP-0301,Business Checking,Harbor Point Properties,Office rent,,3250.00
+2026-03-05,INV-0305,Accounts Receivable,Redwood Dental,Monthly retainer,11611.00,
+2026-03-05,INV-0305,Service Revenue,Redwood Dental,Monthly retainer,,11611.00
+2026-03-09,EXP-0309,Utilities,City Power & Light,Electricity,436.80,
+2026-03-09,EXP-0309,Business Checking,City Power & Light,Electricity,,436.80
+2026-03-12,EXP-0312,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-03-12,EXP-0312,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-03-18,EXP-0318,Office Supplies,Cedar Office Supply,Supplies,187.42,
+2026-03-18,EXP-0318,Business Checking,Cedar Office Supply,Supplies,,187.42
+2026-03-22,PMT-0322,Business Checking,Redwood Dental,Retainer received,11611.00,
+2026-03-22,PMT-0322,Accounts Receivable,Redwood Dental,Retainer received,,11611.00
+2026-04-01,EXP-0401,Rent Expense,Harbor Point Properties,Office rent,3250.00,
+2026-04-01,EXP-0401,Business Checking,Harbor Point Properties,Office rent,,3250.00
+2026-04-05,INV-0405,Accounts Receivable,Redwood Dental,Monthly retainer,11748.00,
+2026-04-05,INV-0405,Service Revenue,Redwood Dental,Monthly retainer,,11748.00
+2026-04-09,EXP-0409,Utilities,City Power & Light,Electricity,402.55,
+2026-04-09,EXP-0409,Business Checking,City Power & Light,Electricity,,402.55
+2026-04-12,EXP-0412,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-04-12,EXP-0412,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-04-15,EXP-0415,Professional Fees,Brightline Consulting,Advisory,1500.00,
+2026-04-15,EXP-0415,Business Checking,Brightline Consulting,Advisory,,1500.00
+2026-04-22,PMT-0422,Business Checking,Redwood Dental,Retainer received,11748.00,
+2026-04-22,PMT-0422,Accounts Receivable,Redwood Dental,Retainer received,,11748.00
+2026-05-01,EXP-0501,Rent Expense,Harbor Point Properties,Office rent,3250.00,
+2026-05-01,EXP-0501,Business Checking,Harbor Point Properties,Office rent,,3250.00
+2026-05-05,INV-0505,Accounts Receivable,Redwood Dental,Monthly retainer,11885.00,
+2026-05-05,INV-0505,Service Revenue,Redwood Dental,Monthly retainer,,11885.00
+2026-05-09,EXP-0509,Utilities,City Power & Light,Electricity,415.20,
+2026-05-09,EXP-0509,Business Checking,City Power & Light,Electricity,,415.20
+2026-05-12,EXP-0512,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-05-12,EXP-0512,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-05-20,BILL-0520,Marketing,Vertex Media,Campaign,2860.40,
+2026-05-20,BILL-0520,Accounts Payable,Vertex Media,Campaign,,2860.40
+2026-05-22,PMT-0522,Business Checking,Redwood Dental,Retainer received,11885.00,
+2026-05-22,PMT-0522,Accounts Receivable,Redwood Dental,Retainer received,,11885.00
+2026-06-01,EXP-0601,Rent Expense,Harbor Point Properties,Office rent,3250.00,
+2026-06-01,EXP-0601,Business Checking,Harbor Point Properties,Office rent,,3250.00
+2026-06-05,INV-0605,Accounts Receivable,Redwood Dental,Monthly retainer,12022.00,
+2026-06-05,INV-0605,Service Revenue,Redwood Dental,Monthly retainer,,12022.00
+2026-06-09,EXP-0609,Utilities,City Power & Light,Electricity,447.90,
+2026-06-09,EXP-0609,Business Checking,City Power & Light,Electricity,,447.90
+2026-06-12,EXP-0612,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-06-12,EXP-0612,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-06-15,EXP-0615,Professional Fees,Brightline Consulting,Advisory,2000.00,
+2026-06-15,EXP-0615,Business Checking,Brightline Consulting,Advisory,,2000.00
+2026-06-17,EXP-0618,Office Supplies,Cedar Office Supply,Supplies,263.09,
+2026-06-17,EXP-0618,Business Checking,Cedar Office Supply,Supplies,,263.09
+2026-06-19,PAY-0619,Accounts Payable,Vertex Media,Campaign paid,2860.40,
+2026-06-19,PAY-0619,Business Checking,Vertex Media,Campaign paid,,2860.40
+2026-06-22,PMT-0622,Business Checking,Redwood Dental,Retainer received,12022.00,
+2026-06-22,PMT-0622,Accounts Receivable,Redwood Dental,Retainer received,,12022.00
+2026-07-01,EXP-0701,Rent Expense,Harbor Point Properties,Office rent,3347.50,
+2026-07-01,EXP-0701,Business Checking,Harbor Point Properties,Office rent,,3347.50
+2026-07-05,INV-0705,Accounts Receivable,Redwood Dental,Monthly retainer,12159.00,
+2026-07-05,INV-0705,Service Revenue,Redwood Dental,Monthly retainer,,12159.00
+2026-07-07,BILL-0707,Equipment,Ironclad Equipment,Compressor,6418.00,
+2026-07-07,BILL-0707,Accounts Payable,Ironclad Equipment,Compressor,,6418.00
+2026-07-09,EXP-0709,Utilities,City Power & Light,Electricity,460.15,
+2026-07-09,EXP-0709,Business Checking,City Power & Light,Electricity,,460.15
+2026-07-12,EXP-0712,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-07-12,EXP-0712,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-07-22,PMT-0722,Business Checking,Redwood Dental,Retainer received,12159.00,
+2026-07-22,PMT-0722,Accounts Receivable,Redwood Dental,Retainer received,,12159.00
+2026-08-01,EXP-0801,Rent Expense,Harbor Point Properties,Office rent,3347.50,
+2026-08-01,EXP-0801,Business Checking,Harbor Point Properties,Office rent,,3347.50
+2026-08-05,INV-0805,Accounts Receivable,Redwood Dental,Monthly retainer,12296.00,
+2026-08-05,INV-0805,Service Revenue,Redwood Dental,Monthly retainer,,12296.00
+2026-08-09,EXP-0809,Utilities,City Power & Light,Electricity,431.20,
+2026-08-09,EXP-0809,Business Checking,City Power & Light,Electricity,,431.20
+2026-08-12,EXP-0812,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-08-12,EXP-0812,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-08-14,EXP-0814,Professional Fees,Brightline Consulting,Advisory,2500.00,
+2026-08-14,EXP-0814,Business Checking,Brightline Consulting,Advisory,,2500.00
+2026-08-22,PMT-0822,Business Checking,Redwood Dental,Retainer received,12296.00,
+2026-08-22,PMT-0822,Accounts Receivable,Redwood Dental,Retainer received,,12296.00
+2026-09-01,EXP-0901,Rent Expense,Harbor Point Properties,Office rent,3347.50,
+2026-09-01,EXP-0901,Business Checking,Harbor Point Properties,Office rent,,3347.50
+2026-09-05,INV-0905,Accounts Receivable,Redwood Dental,Monthly retainer,12433.00,
+2026-09-05,INV-0905,Service Revenue,Redwood Dental,Monthly retainer,,12433.00
+2026-09-09,EXP-0909,Utilities,City Power & Light,Electricity,409.75,
+2026-09-09,EXP-0909,Business Checking,City Power & Light,Electricity,,409.75
+2026-09-12,EXP-0912,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-09-12,EXP-0912,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-09-18,EXP-0918,Office Supplies,Cedar Office Supply,Supplies,748.66,
+2026-09-18,EXP-0918,Business Checking,Cedar Office Supply,Supplies,,748.66
+2026-09-22,PMT-0922,Business Checking,Redwood Dental,Retainer received,12433.00,
+2026-09-22,PMT-0922,Accounts Receivable,Redwood Dental,Retainer received,,12433.00
+2026-10-01,EXP-1001,Rent Expense,Harbor Point Properties,Office rent,3347.50,
+2026-10-01,EXP-1001,Business Checking,Harbor Point Properties,Office rent,,3347.50
+2026-10-05,INV-1005,Accounts Receivable,Redwood Dental,Monthly retainer,12570.00,
+2026-10-05,INV-1005,Service Revenue,Redwood Dental,Monthly retainer,,12570.00
+2026-10-09,EXP-1009,Utilities,City Power & Light,Electricity,418.60,
+2026-10-09,EXP-1009,Business Checking,City Power & Light,Electricity,,418.60
+2026-10-12,EXP-1012,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-10-12,EXP-1012,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-10-15,EXP-1015,Professional Fees,Brightline Consulting,Advisory,1000.00,
+2026-10-15,EXP-1015,Business Checking,Brightline Consulting,Advisory,,1000.00
+2026-10-22,PMT-1022,Business Checking,Redwood Dental,Retainer received,12570.00,
+2026-10-22,PMT-1022,Accounts Receivable,Redwood Dental,Retainer received,,12570.00
+2026-11-01,EXP-1101,Rent Expense,Harbor Point Properties,Office rent,3347.50,
+2026-11-01,EXP-1101,Business Checking,Harbor Point Properties,Office rent,,3347.50
+2026-11-05,INV-1105,Accounts Receivable,Redwood Dental,Monthly retainer,12707.00,
+2026-11-05,INV-1105,Service Revenue,Redwood Dental,Monthly retainer,,12707.00
+2026-11-09,EXP-1109,Utilities,City Power & Light,Electricity,1984.30,
+2026-11-09,EXP-1109,Business Checking,City Power & Light,Electricity,,1984.30
+2026-11-12,EXP-1112,Utilities,Northwind Telecom,Phone and internet,214.60,
+2026-11-12,EXP-1112,Business Checking,Northwind Telecom,Phone and internet,,214.60
+2026-11-22,PMT-1122,Business Checking,Redwood Dental,Retainer received,12707.00,
+2026-11-22,PMT-1122,Accounts Receivable,Redwood Dental,Retainer received,,12707.00

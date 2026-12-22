@@ -1,10 +1,11 @@
+# Copyright (c) 2026 Simran Tanwar. All rights reserved.
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "closetie"
-version = "2.0.0"
+version = "3.0.0"
 description = "Offline, deterministic month-end close, forensic cleanup, and reconciliation workpapers (standard library only)."
 readme = "README.md"
 license = { text = "Proprietary - All Rights Reserved" }

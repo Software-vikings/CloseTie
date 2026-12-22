@@ -1,0 +1,64 @@
+{
+  "approval_threshold": "5000.00",
+  "benford": {
+    "chi_square": null,
+    "population": 69,
+    "tested": false
+  },
+  "changes": {
+    "ADDED_TXN": 4,
+    "DELETED_TXN": 1,
+    "MODIFIED_TXN": 1
+  },
+  "company": "Northstar Services LLC",
+  "counts": {
+    "block": 4,
+    "by_code": {
+      "ADDED_TXN": 4,
+      "DELETED_TXN": 1,
+      "LOCKED_PERIOD_MUTATION": 3,
+      "MODIFIED_TXN": 1,
+      "PRIOR_RE_MUTATION": 1,
+      "ROUND_NUMBER_CLUSTER": 1,
+      "SPLIT_STRUCTURING": 1,
+      "STATISTICAL_SPEND_OUTLIER": 1,
+      "WEEKEND_MANUAL_JE": 1
+    },
+    "info": 4,
+    "warn": 6
+  },
+  "inputs": [
+    {
+      "file": "gl_before.csv",
+      "rows": 132,
+      "sha256": "b773428f50abb369"
+    },
+    {
+      "file": "gl_after.csv",
+      "rows": 138,
+      "sha256": "37ff70a91dd8f9d0"
+    },
+    {
+      "file": "tb_before.csv",
+      "rows": 13,
+      "sha256": "314c86a0b13f4f1b"
+    },
+    {
+      "file": "tb_after.csv",
+      "rows": 13,
+      "sha256": "7cd9f28dccbca54d"
+    }
+  ],
+  "lock_date": "2026-09-30",
+  "locked_changes": 3,
+  "run_at_utc": "2026-12-22T10:57:20Z",
+  "snapshot_sha256": {
+    "gl_after.csv": "37ff70a91dd8f9d0bd5b9eead55bc47669c9992fd69f85a32b7c31b5dd0824ac",
+    "gl_before.csv": "b773428f50abb36936377af099b03a902aac4ca640a77a03eda418205b9a0b6f",
+    "tb_after.csv": "7cd9f28dccbca54d92b40879aa6f035da8054cb6609ce51c0da281eb60f0f43c",
+    "tb_before.csv": "314c86a0b13f4f1b8d7e52ca25f3da15f268076f0ed58454281563d052771890"
+  },
+  "transactions_after": 69,
+  "transactions_before": 66,
+  "weekend_materiality": "500.00"
+}

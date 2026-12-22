@@ -16,23 +16,28 @@
     journal: icon('<path class="tint" d="M7 3h11v15H7z"/><path d="M6 3h12v15H7a2 2 0 0 0 0 3h11M6 3a1 1 0 0 0-1 1v15M9 8h6M11 12h4"/>'),
     reports: icon('<path class="tint" d="M6 3h8l4 4v5H6z"/><path d="M14 3H6v18h12V7zM14 3v4h4M12 11v6M9.500 14.500 12 17l2.500-2.500"/>'),
     settings: icon('<circle class="tint" cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="3"/><path d="M12 2.500v3M12 18.500v3M2.500 12h3M18.500 12h3M5.300 5.300l2.100 2.100M16.600 16.600l2.100 2.100M5.300 18.700l2.100-2.100M16.600 7.400l2.100-2.100"/>'),
+    bank: icon('<path class="tint" d="M3 6h18v4H3z"/><rect x="3" y="5" width="18" height="13" rx="2"/><path d="M3 9.500h18M6.500 14h4"/><circle cx="16.500" cy="16.500" r="3.500"/><path d="m19 19 2.500 2.500"/>'),
+    forensic: icon('<path class="tint" d="M4 3h9v12H4z"/><path d="M13 3H4v12h4M13 3v4M11 9h9v12h-9zM13.500 18h4l-2-4z"/>'),
+    statements: icon('<path class="tint" d="M3 4h8v16H3z"/><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M6 9h3M6 13h3M15 9h3M15 13h3"/>'),
     quit: icon('<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'),
     calendar: icon('<path class="tint" d="M4 6h16v4H4z"/><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),
     lock: icon('<rect class="tint" x="5" y="11" width="14" height="9" rx="2"/><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     folder: '<svg width="86" height="62" viewBox="0 0 86 62" aria-hidden="true"><path d="M6 14a6 6 0 0 1 6-6h18l7 7h32a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#E5E0D5"/><rect x="24" y="4" width="34" height="34" rx="4" fill="#fff" stroke="#18191B" stroke-width="1.6"/><path d="M30 13h22M30 20h22M30 27h14M42 8v26" stroke="#A8A29E" stroke-width="1.4"/><path d="M6 27h74l-5 25a6 6 0 0 1-6 4H13a6 6 0 0 1-6-5z" fill="#26282C"/></svg>',
   };
 
-  const NAV = [["home", "Home", I.home], ["cleanup", "Cleanup Audit", I.cleanup], ["binder", "Close Binder", I.binder],
-    ["clearing", "Clearing Reconciliation", I.clearing], null, ["tb", "Trial Balance", I.tb], ["register", "Exception Register", I.flag],
+  const NAV = [["home", "Home", I.home], null, ["cleanup", "Cleanup Audit", I.cleanup], ["binder", "Close Binder", I.binder],
+    ["clearing", "Clearing Reconciliation", I.clearing], ["bank", "Bank Feed Audit", I.bank], ["forensic", "Forensic Diff", I.forensic], null,
+    ["statements", "Financial Statements", I.statements], ["tb", "Trial Balance", I.tb], ["register", "Exception Register", I.flag],
     ["journals", "Journal Entries", I.journal], ["reports", "Reports & Exports", I.reports], null, ["settings", "Settings", I.settings]];
-  const PILL = { cleanup: "Forensic Cleanup & Migration Audit", binder: "Month-End Close Binder", clearing: "3-Way Clearing Reconciliation" };
+  const PILL = { cleanup: "Forensic Cleanup & Migration Audit", binder: "Month-End Close Binder", clearing: "3-Way Clearing Reconciliation",
+    bank: "Bank Feed & AI-Blunder Audit", forensic: "Forensic Diff & Anomalies" };
   const KPI_LABELS = { "TB Difference": "TB difference", "3-Way Matched": "3-way matched" };
   const DEFAULTS = { date_format: "auto-iso", materiality_pct: "15", materiality_amt: "500", currency: "" };
 
   let settings = DEFAULTS;
   try { settings = Object.assign({}, DEFAULTS, JSON.parse(localStorage.getItem("closetie.settings") || "{}")); } catch (e) { /* private window */ }
   const state = { view: "home", session: null, recent: BOOT.recent || [], filter: "all", query: "", tab: "ajes", selected: null,
-    pending: null, params: {}, module: "", tag: "", noteOpen: false, busy: false };
+    pending: null, params: {}, module: "", tag: "", noteOpen: false, busy: false, statements: null, drill: null };
 
   // ---------------------------------------------------------------- server
   async function api(path, body) {
@@ -66,6 +71,7 @@
   function setSession(view) {
     state.session = view;
     state.selected = null; state.tab = "ajes"; state.filter = "all"; state.query = ""; state.noteOpen = false;
+    state.statements = null; state.drill = null;
     state.recent = [{ id: view.id, module: view.module, module_label: view.module_label, entity: view.entity, subtitle: view.subtitle, counts: view.counts }]
       .concat(state.recent.filter((r) => r.id !== view.id));
   }
@@ -124,7 +130,8 @@
   }
 
   const KINDS_FOR = { cleanup: ["trial_balance", "general_ledger", "ar_aging", "ap_aging"], binder: ["tb_current", "tb_prior", "schedules", "intercompany"],
-    clearing: ["processor_payouts", "bank_deposits", "clearing_gl"] };
+    clearing: ["processor_payouts", "bank_deposits", "clearing_gl"],
+    bank: ["bank_feed", "posted_gl"], forensic: ["gl_before", "gl_after", "tb_before", "tb_after"] };
 
   function field(key, label, type, fallback) {
     const value = state.params[key] ?? fallback ?? "";
@@ -161,6 +168,8 @@
     const m = state.module;
     const inputs = (m === "cleanup" ? field("company", "Company name", "text") + field("period_end", "Period end date", "date") + field("lock_date", "Books locked through", "date")
       : m === "binder" ? field("group", "Group name", "text") + field("period_end", "Period end date", "date") + field("materiality_pct", "Materiality %", "number", settings.materiality_pct) + field("materiality_amt", "Materiality amount", "number", settings.materiality_amt)
+      : m === "bank" ? field("company", "Company name", "text") + field("owners", "Owner name(s), comma separated", "text") + field("mixed_threshold", "Receipt review above", "number", "250")
+      : m === "forensic" ? field("company", "Company name", "text") + field("lock_date", "Books locked through", "date") + field("approval_threshold", "Purchase approval limit", "number", "5000") + field("weekend_materiality", "Weekend entry materiality", "number", "500")
       : choice("processor", "Processor", [["stripe", "Stripe"], ["paypal", "PayPal"]], "stripe") + field("period_end", "Period end date", "date"))
       + choice("date_format", "Dates in your files", DATE_OPTIONS, settings.date_format);
     $("modal").innerHTML = `<div class="card" role="dialog" aria-label="Pre-flight check"><h2>Pre-flight check</h2>
@@ -210,6 +219,9 @@
     const tools = [["cleanup", "Forensic Cleanup &amp; Migration Audit", "Find what is broken before you close or migrate.", I.cleanup, ["Blocking", "Warning", "Info"]],
       ["binder", "Multi-Entity Month-End Close Binder", "Schedules, flux and intercompany in one binder.", I.binder, ["BS Tie-Out", "Flux Analysis"]],
       ["clearing", "3-Way Stripe &amp; PayPal Clearing", "Payouts against bank and clearing account.", I.clearing, ["Stripe Payouts", "Fees &amp; Reserves", "Timing Walk"]],
+      ["bank", "Bank Feed &amp; AI-Blunder Audit", "Clean payees, catch miscoding, match lump sums.", I.bank, ["10 Checks", "Exact Matching"]],
+      ["forensic", "Forensic Diff &amp; Anomalies", "What changed between two snapshots, and what looks unusual.", I.forensic, ["Lock Firewall", "TB Delta"]],
+      ["statements", "Split-View Financial Statements", "P&amp;L beside Balance Sheet, drillable to the ledger line.", I.statements, ["Net Income Cross-Tie"]],
       ["reports", "Compliance Lock &amp; Audit Trails", "Workpaper packs with input file fingerprints.", I.lock, ["SHA-256 Validated", "Partner Sign-Off"]]];
     const recent = state.recent.length ? `<div class="card recent"><h2>Recent Local Sessions</h2><ul>${state.recent.slice(0, 5).map((r) =>
       `<li><span><strong>${esc(r.entity)}</strong><span class="meta">${esc(r.module_label)}</span>${tally(r.counts)}</span><button class="btn" data-act="resume" data-id="${r.id}">Resume Session</button></li>`).join("")}</ul></div>` : "";
@@ -220,6 +232,46 @@
       <div class="trust"><span><b>&#10003;</b>Exact Decimal Math</span><span><b>&#10003;</b>Draft-Only Review</span><span><b>&#10003;</b>SHA-256 Audit Trail</span></div></section>
       <section><h2>Accounting Tools &amp; Workflows</h2>${tools.map(([k, t, note, ic, tags]) =>
         `<button class="tool" data-act="nav" data-id="${k}"><span class="box">${ic}</span><span class="body"><strong>${t}</strong><small>${note}</small>${tags.map((x) => `<span class="tag">${x}</span>`).join("")}</span><span class="go">&rarr;</span></button>`).join("")}${recent}</section></div>`;
+  }
+
+  // ---------------------------------------------------------------- financial statements
+  async function loadStatements() {
+    state.statements = await api("/api/statements", { session_id: state.session.id });
+    render();
+  }
+
+  function statementTable(sections, rows) {
+    return `<table class="stmt"><tbody>${sections.map((s) => `<tr class="head"><th colspan="2">${esc(s.title)}</th></tr>${s.lines.map((l) =>
+      `<tr class="line" data-act="drill" data-id="${esc(l.account)}" tabindex="0"><td>${esc(l.account)}</td><td class="n">${esc(money(l.amount))}</td></tr>`).join("")}
+      <tr class="sum"><td>Total ${esc(s.title)}</td><td class="n">${esc(money(s.total))}</td></tr>`).join("")}${rows.map(([k, v]) =>
+      `<tr class="grand"><td>${esc(k)}</td><td class="n">${esc(money(v))}</td></tr>`).join("")}</tbody></table>`;
+  }
+
+  function drawer() {
+    const d = state.drill;
+    if (!d) return "";
+    return `<aside class="drawer" aria-label="Transactions behind the balance"><div class="row between"><h2>${esc(d.account)}</h2><button class="btn" data-act="drill-close">Close</button></div>
+      <p class="tie ${d.tied ? "ok" : "bad"}">${d.tied ? `Ledger lines tie to the trial balance: ${esc(money(d.trial_balance))} &#10003;`
+        : `Trial balance ${esc(money(d.trial_balance))}; ledger lines ${esc(money(d.ledger_total))}; not in this ledger: ${esc(money(d.variance))}`}</p>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Transaction</th><th>Name &amp; Memo</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Balance</th></tr></thead><tbody>${d.entries.map((e) =>
+      `<tr><td>${esc(e.date)}</td><td>${esc(e.txn_id)}</td><td>${esc(e.name)}<span class="meta">${esc(e.memo)}</span></td><td class="n">${esc(money(e.debit))}</td><td class="n">${esc(money(e.credit))}</td><td class="n">${esc(e.balance)}</td></tr>`).join("")
+      || '<tr><td colspan="6" class="empty">No ledger lines for this account in the file.</td></tr>'}</tbody></table></div></aside>`;
+  }
+
+  function statementsView() {
+    const s = state.session;
+    if (!s || !s.has_statements) {
+      return '<div class="card empty">Statements are built from a trial balance and ledger. Run a Cleanup Audit or a Forensic Diff, or try the sample data.<div class="row center"><button class="btn primary" data-act="sample" data-id="forensic">Try Sample Data</button></div></div>';
+    }
+    const t = state.statements;
+    if (!t || t.session_id !== s.id) { guard(loadStatements); return '<div class="card empty">Building statements&hellip;</div>'; }
+    const pill = t.tied ? `<span class="tie ok">P&amp;L Net Income ${esc(money(t.net_income))} = Balance Sheet Net Income &#10003;</span>`
+      : `<span class="tie bad">Untied: P&amp;L ${esc(money(t.net_income))}, Balance Sheet ${esc(money(t.balance_sheet_net_income))}, variance ${esc(money(t.variance))}</span>`;
+    const other = t.unclassified.length ? `<section class="card"><h2>Unclassified accounts</h2><p class="note">Give these an account type to place them on a statement.</p>
+      <table class="stmt"><tbody>${t.unclassified.map((l) => `<tr class="line" data-act="drill" data-id="${esc(l.account)}" tabindex="0"><td>${esc(l.account)}</td><td class="n">${esc(l.amount)}</td></tr>`).join("")}</tbody></table></section>` : "";
+    return `<div class="row center">${pill}</div><p class="note center">Click any account to see the ledger lines behind it.</p><div class="split">
+      <section class="card"><h2>Profit &amp; Loss</h2>${statementTable(t.profit_and_loss, [["Gross Profit", t.gross_profit], ["Net Income", t.net_income]])}</section>
+      <section class="card"><h2>Balance Sheet</h2>${statementTable(t.balance_sheet, [["Current-Period Net Income", t.balance_sheet_net_income], ["Total Assets", t.total_assets], ["Total Liabilities & Equity", t.total_liabilities_and_equity]])}</section></div>${other}${drawer()}`;
   }
 
   const strip = (module) => `<div class="dock"><span>Drop CSV or Excel (.xlsx) files here</span><span class="row">
@@ -277,11 +329,12 @@
 
   function tbTable(tb) {
     const columns = tb.columns.map((_, i) => i);
-    const numeric = (i) => (i >= (tb.columns.length > 2 ? 2 : 1) ? " class=\"n\"" : "");
+    const isMoney = (i) => (tb.numeric ? tb.numeric.includes(i) : i >= (tb.columns.length > 2 ? 2 : 1));
+    const numeric = (i) => (isMoney(i) ? " class=\"n\"" : "");
     const cells = (r, tag) => columns.map((i) => `<${tag}${numeric(i)}>${esc(numeric(i) && tag === "td" ? money(r[i]) : r[i])}</${tag}>`).join("");
     const rows = tb.rows;
     return `<div class="scroll"><table><thead><tr>${cells(tb.columns, "th")}</tr></thead><tbody>${rows.map((r) => `<tr>${cells(r, "td")}</tr>`).join("")}
-      <tr class="total">${cells(tb.total, "td")}</tr></tbody></table></div>`;
+      ${tb.total ? `<tr class="total">${cells(tb.total, "td")}</tr>` : ""}</tbody></table></div>`;
   }
 
   function inspector() {
@@ -303,8 +356,11 @@
   function sidePanel() {
     const s = state.session;
     const tab = (id, text) => `<button class="${state.tab === id ? "on" : ""}" aria-pressed="${state.tab === id}" data-act="tab" data-id="${id}">${text}</button>`;
-    return `<section class="card" id="side"><div class="seg wide">${tab("ajes", `All AJEs (${s.ajes.length})`)}${tab("inspect", "Inspector")}</div>
-      ${state.tab === "ajes" ? (s.ajes.length ? s.ajes.map(jeCard).join("") : '<div class="empty">No entries drafted.</div>') + tbCard() : inspector()}</section>`;
+    const overview = s.side
+      ? `<div class="tb-card"><h4>${esc(s.side.title)}</h4>${s.side.rows.length ? tbTable(s.side) : '<div class="empty">None.</div>'}<p class="note">${esc(s.side.note)}</p></div>`
+      : (s.ajes.length ? s.ajes.map(jeCard).join("") : '<div class="empty">No entries drafted.</div>') + tbCard();
+    return `<section class="card" id="side"><div class="seg wide">${tab("ajes", s.side ? "Overview" : `All AJEs (${s.ajes.length})`)}${tab("inspect", "Inspector")}</div>
+      ${state.tab === "ajes" ? overview : inspector()}</section>`;
   }
 
   function kpiCard(k) {
@@ -326,7 +382,8 @@
   }
 
   const VIEWS = {
-    home: homeView, cleanup: auditView, binder: auditView, clearing: auditView,
+    home: homeView, cleanup: auditView, binder: auditView, clearing: auditView, bank: auditView, forensic: auditView,
+    statements: statementsView,
     tb: () => needSession((s) => `<section class="card"><h2>${esc(s.tb.title)}</h2>${tbTable(s.tb)}<p class="note">${esc(s.tb.note)}</p>
       ${(s.tb.causes || []).length ? `<h4>Candidate causes of unexplained residual</h4><table class="walk"><tbody>${s.tb.causes.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(money(v))}</td></tr>`).join("")}</tbody></table>` : ""}</section>`),
     register: () => needSession(() => `<div class="bench">${register()}${sidePanel()}</div>`),
@@ -351,7 +408,7 @@
     const s = state.session;
     const sideAt = $("side") && state.tab === "inspect" && state.lastSelected === state.selected ? $("side").scrollTop : 0;
     state.lastSelected = state.selected;
-    $("nav").innerHTML = NAV.map((n) => n ? `<button data-act="nav" data-id="${n[0]}" class="${state.view === n[0] ? "on" : ""}">${n[2]}<span>${n[1]}</span></button>` : "<hr>").join("");
+    $("nav").innerHTML = NAV.map((n) => n ? `<button data-act="nav" data-id="${n[0]}" class="${state.view === n[0] ? "on" : ""}">${n[2]}<span>${n[0] === "tb" && s && s.module === "bank" ? "Suggestions" : n[1]}</span></button>` : "<hr>").join("");
     const home = state.view === "home";
     const moduleView = PILL[state.view] ? state.view : "";
     const mod = home ? "" : moduleView || (s && s.module) || "";
@@ -361,7 +418,7 @@
     $("foot-entity").textContent = s ? s.entity : "No client loaded";
     $("quit").innerHTML = I.quit + "Quit Server";
     const off = show ? "" : " disabled";
-    $("top-actions").innerHTML = (home ? '<button class="btn" data-act="sample" data-id="all">Try Sample Pack</button>' : "")
+    $("top-actions").innerHTML = (home ? '<button class="btn" data-act="sample" data-id="everything">Try Sample Pack</button>' : "")
       + `<button class="btn" data-act="report"${off}>Open Report</button><button class="btn" data-act="print"${off}>Print PDF</button><button class="btn" data-act="download"${off}>Download Pack (.zip)</button>`;
     $("view").innerHTML = VIEWS[state.view]();
     if ($("side")) $("side").scrollTop = sideAt;
@@ -399,6 +456,8 @@
     filter: (id) => { state.filter = id; render(); },
     finding: (id) => { state.selected = id; state.tab = "inspect"; state.noteOpen = false; render(); },
     tab: (id) => { state.tab = id; render(); },
+    drill: async (id) => { state.drill = await api("/api/statements", { session_id: state.session.id, account: id }); render(); },
+    "drill-close": () => { state.drill = null; render(); },
     kpi: (id) => {
       if (id === "tb" || id === "reports") state.view = id; else state.filter = id || "all";
       render();
@@ -477,6 +536,7 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !$("modal").hidden) ACTIONS.close();
+    else if (e.key === "Escape" && state.drill) ACTIONS["drill-close"]();
     if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-act]")) { e.preventDefault(); e.target.click(); }
   });
 

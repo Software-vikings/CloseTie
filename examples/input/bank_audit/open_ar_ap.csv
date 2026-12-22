@@ -1,0 +1,10 @@
+item_type,doc_id,party,date,amount
+AR,INV-101,Northwind Traders,2026-10-02,7000.00
+AR,INV-102,Northwind Traders,2026-10-09,5000.00
+AR,INV-103,Northwind Traders,2026-10-16,2000.00
+AR,INV-104,Northwind Traders,2026-10-23,7000.00
+AR,INV-105,Cedar Point Clinic,2026-10-28,4125.50
+AR,INV-106,Cedar Point Clinic,2026-11-04,5750.00
+AP,BILL-201,Metro Office Supply,2026-10-30,1180.25
+AP,BILL-202,Westfield Legal,2026-11-02,2000.00
+AP,BILL-203,Utility Co,2026-11-10,910.00

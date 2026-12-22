@@ -162,3 +162,22 @@ textarea{width:100%;min-height:90px}
 
 @media (max-width:1180px){.home-grid,.bench{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}#side{position:static;max-height:none}}
 @media (max-width:760px){#shell{flex-direction:column}#sidebar{position:static;width:100%;height:auto}#nav{display:flex;flex-wrap:wrap}#nav button{width:auto}#nav hr{display:none}.kpis,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#view{padding-left:14px;padding-right:14px}#top{padding-left:14px;padding-right:14px}}
+
+/* split-view financial statements */
+.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start;margin-bottom:18px}
+.note.center{text-align:center}
+.tie{display:inline-block;font-size:12.5px;font-weight:600;border-radius:999px;padding:7px 14px;font-variant-numeric:tabular-nums lining-nums}
+.tie.ok{background:#ECF5EE;color:var(--green);border:1px solid #BBD9C3}
+.tie.bad{background:#FBEDEC;color:var(--red);border:1px solid #EFC3BF}
+table.stmt{width:100%;border-collapse:collapse}
+table.stmt th,table.stmt td{padding:6px 4px;border-bottom:1px solid var(--row);text-align:left}
+table.stmt td.n{text-align:right}
+table.stmt tr.head th{font-size:12px;color:var(--muted);padding-top:14px}
+table.stmt tr.line{cursor:pointer}
+table.stmt tr.line:hover{background:var(--paper-2)}
+table.stmt tr.sum td{font-weight:600;border-bottom-color:var(--edge)}
+table.stmt tr.grand td{font-weight:700;border-bottom:3px double var(--edge)}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(720px,100%);background:var(--card);border-left:1px solid var(--edge);box-shadow:-18px 0 40px rgba(28,25,23,.12);padding:22px;overflow:auto;z-index:20}
+.row.between{justify-content:space-between}
+@media (max-width:1100px){.split{grid-template-columns:minmax(0,1fr)}}
+#side .tb-card th,#side .tb-card td{padding-left:6px;padding-right:6px;font-size:12px}

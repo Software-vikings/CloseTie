@@ -46,6 +46,23 @@ def _build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
     cr.add_argument("--out", required=True)
 
+    ba = sub.add_parser("bank-audit", help="bank feed and AI-blunder audit: clean merchants, suggest accounts, ten misclassification checks, exact lump-sum matching")
+    ba.add_argument("--in", dest="in_dir", required=True, help="folder with bank_feed.csv, posted_gl.csv and optionally open_ar_ap.csv, vendor_rules.csv")
+    ba.add_argument("--company", required=True)
+    ba.add_argument("--owner", action="append", default=[], help="an owner's name, to catch owner money in the P&L (repeat for more)")
+    ba.add_argument("--mixed-threshold", default="250", help="receipt review above this amount at mixed-goods merchants (default 250)")
+    ba.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
+    ba.add_argument("--out", required=True)
+
+    fd = sub.add_parser("forensic-diff", help="compare two snapshots of the books and scan the newer one for anomaly patterns")
+    fd.add_argument("--in", dest="in_dir", required=True, help="folder with gl_before.csv, gl_after.csv, tb_before.csv, tb_after.csv")
+    fd.add_argument("--company", required=True)
+    fd.add_argument("--lock-date", required=True, help="books are locked through this date (YYYY-MM-DD)")
+    fd.add_argument("--approval-threshold", default="5000", help="purchase approval limit for the split-charge test (default 5000)")
+    fd.add_argument("--weekend-materiality", default="500", help="smallest weekend journal entry to report (default 500)")
+    fd.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
+    fd.add_argument("--out", required=True)
+
     ui = sub.add_parser("ui", help="open the local browser workspace (127.0.0.1 only, no internet)")
     ui.add_argument("--port", type=int, default=8765)
     ui.add_argument("--no-browser", action="store_true", help="do not open a browser window")
@@ -68,6 +85,13 @@ def main(argv: list[str] | None = None) -> int:
         elif args.command == "clearing-rec":
             from .clearing_rec import run_clearing_rec
             summary = run_clearing_rec(args.in_dir, args.out, processor=args.processor, period_end=args.period_end)
+        elif args.command == "bank-audit":
+            from .bank_audit import run_bank_audit
+            summary = run_bank_audit(args.in_dir, args.out, company=args.company, owners=args.owner, mixed_threshold=args.mixed_threshold)
+        elif args.command == "forensic-diff":
+            from .forensic_diff import run_forensic_diff
+            summary = run_forensic_diff(args.in_dir, args.out, company=args.company, lock_date=args.lock_date,
+                                        approval_threshold=args.approval_threshold, weekend_materiality=args.weekend_materiality)
         else:  # pragma: no cover
             raise AssertionError(args.command)
     except InputError as exc:

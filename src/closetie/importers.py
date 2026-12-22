@@ -234,12 +234,23 @@ KINDS: dict[str, Kind] = {
                               {c: "" for c in ("gross_sales", "processing_fees", "refunds", "disputes_chargebacks", "reserve_hold", "net_payout")}),
     "bank_deposits": Kind("Bank Deposits", ("bank_date", "amount"), ("bank_ref", "description"), ("bank_date",), {"amount": ""}),
     "clearing_gl": Kind("Clearing Account Ledger", ("gl_date", "txn_id", "memo", "debit", "credit"), dates=("gl_date",), amounts=_DC),
+    "bank_feed": Kind("Bank / Card Feed", ("date", "description", "amount"), ("account", "account_type"), ("date",), {"amount": ""}),
+    "posted_gl": Kind("Posted General Ledger", ("date", "txn_id", "account", "debit", "credit"), ("name", "memo", "account_type"), ("date",), _DC),
+    "open_ar_ap": Kind("Open Invoices & Bills", ("item_type", "doc_id", "party", "date", "amount"), dates=("date",), amounts={"amount": ""}),
+    "vendor_rules": Kind("Vendor Rules", ("pattern", "account"), ("payee", "direction")),
+    "gl_before": Kind("Ledger: earlier snapshot", ("date", "txn_id", "account", "debit", "credit"), ("name", "memo"), ("date",), _DC),
+    "gl_after": Kind("Ledger: later snapshot", ("date", "txn_id", "account", "debit", "credit"), ("name", "memo"), ("date",), _DC),
+    "tb_before": Kind("Trial Balance: earlier snapshot", ("account", "account_type", "debit", "credit"), amounts=_DC),
+    "tb_after": Kind("Trial Balance: later snapshot", ("account", "account_type", "debit", "credit"), amounts=_DC),
 }
 MODULE_KINDS = {
     "cleanup": ("trial_balance", "general_ledger", "ar_aging", "ap_aging"),
     "binder": ("tb_current", "tb_prior", "schedules", "intercompany"),
     "clearing": ("processor_payouts", "bank_deposits", "clearing_gl"),
+    "bank": ("bank_feed", "posted_gl", "open_ar_ap", "vendor_rules"),
+    "forensic": ("gl_before", "gl_after", "tb_before", "tb_after"),
 }
+OPTIONAL_KINDS = ("open_ar_ap", "vendor_rules")
 
 # header aliases (normalised), best first
 ALIASES: dict[str, tuple] = {
@@ -281,6 +292,15 @@ ALIASES: dict[str, tuple] = {
     "description": ("description", "memo", "details", "payee", "name"),
     "amount": ("amount", "gross", "deposit", "credit"),
     "gl_date": ("gl_date", "date", "transaction_date"),
+    "item_type": ("item_type", "type", "ar_ap"),
+    "doc_id": ("doc_id", "num", "invoice_no", "bill_no", "doc_number"),
+    "party": ("party", "customer", "vendor", "name"),
+}
+# where one document needs a narrower meaning for a column than the others do
+KIND_ALIASES: dict[tuple, tuple] = {
+    ("bank_feed", "amount"): ("amount",),                      # a one-sided "credit" column is not the signed amount
+    ("open_ar_ap", "amount"): ("amount", "open_balance", "balance"),
+    ("posted_gl", "account_type"): ("account_type",),          # "type" in a ledger export is the transaction type
 }
 _PROCESSOR_DEDUCTIONS = ("processing_fees", "refunds", "disputes_chargebacks")
 
@@ -301,7 +321,7 @@ def auto_map(kind: str, headers: list[str]) -> dict[str, int]:
     mapping: dict[str, int] = {}
     spec = KINDS[kind]
     for column in spec.required + spec.optional:
-        for alias in ALIASES.get(column, (column,)):
+        for alias in KIND_ALIASES.get((kind, column), ALIASES.get(column, (column,))):
             hit = next((i for i, h in enumerate(norm) if h == alias and i not in mapping.values()), None)
             if hit is not None:
                 mapping[column] = hit
@@ -334,7 +354,9 @@ def detect_kind(rows: list, filename: str = "") -> str:
     hints = {"trial_balance": ("trial_balance", "tb"), "general_ledger": ("general_ledger", "gl", "journal"), "ar_aging": ("ar_aging", "receivable"),
              "ap_aging": ("ap_aging", "payable"), "tb_current": ("tb_current", "current"), "tb_prior": ("tb_prior", "prior"),
              "schedules": ("schedule",), "intercompany": ("intercompany",), "processor_payouts": ("payout", "stripe", "paypal"),
-             "bank_deposits": ("bank", "deposit"), "clearing_gl": ("clearing",)}
+             "bank_deposits": ("bank", "deposit"), "clearing_gl": ("clearing",), "bank_feed": ("bank_feed", "card_feed"),
+             "posted_gl": ("posted_gl", "posted"), "open_ar_ap": ("open_ar_ap", "open_items"), "vendor_rules": ("vendor_rules", "rules"),
+             "gl_before": ("gl_before",), "gl_after": ("gl_after",), "tb_before": ("tb_before",), "tb_after": ("tb_after",)}
 
     def score(kind):
         try:
@@ -396,7 +418,7 @@ def extract(kind: str, rows: list, overrides: dict | None = None) -> Table:
                 skipped.append(number)
             continue
         is_total = first in ("total", "totals", "grand total") or first.startswith("total for ")
-        if kind not in ("ar_aging", "ap_aging") and (is_total or (first.startswith("total ") and not rec.get("account_type") and not rec.get("date"))):
+        if kind not in ("ar_aging", "ap_aging", "vendor_rules") and (is_total or (first.startswith("total ") and not rec.get("account_type") and not rec.get("date"))):
             skipped.append(number)
             continue
         if kind == "general_ledger" and "beginning balance" in (c.strip().lower() for c in filled):

@@ -1,0 +1,25 @@
+row,date,bank_account,raw_description,cleaned_payee,amount,classification,suggested_account,basis,posted_txn_id,posted_account
+2,2026-11-02,Business Checking,MICROSOFT*OFFICE 365 CARD 4173,Microsoft,-264.00,HISTORICAL_CONSENSUS,Software Subscriptions,3 of 3 earlier postings,EXP-901,Software Subscriptions
+3,2026-11-03,Business Checking,COMCAST BUSINESS 8155 ACH PMT,Comcast,-189.40,EXACT_RULE,Utilities,rule row 2: COMCAST,EXP-902,Utilities
+4,2026-11-04,Business Checking,AMEX EPAYMENT ACH PMT,American Express,-4820.55,EXACT_RULE,Corporate Credit Card,rule row 5: AMEX EPAYMENT,EXP-903,Office Expense
+5,2026-11-05,Business Checking,ADP PAYROLL 88410 ACH,ADP,-18450.00,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",EXP-904,Payroll Expense
+6,2026-11-05,Business Checking,ADP PAYROLL FEES 88412,ADP,-96.00,EXACT_RULE,Payroll Processing Fees,rule row 3: ADP PAYROLL FEES,EXP-905,Payroll Processing Fees
+7,2026-11-06,Business Checking,AVIS RENT A CAR 00231,Avis,-412.18,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",EXP-906,Travel: Vehicle Rental
+8,2026-11-06,Corporate Credit Card,SQ *BLUE BOTTLE COFFEE 0093,Blue Bottle Coffee,-18.50,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",,
+9,2026-11-09,Business Checking,AMZN MKTP US*2K9X1,Amazon,-1279.99,NEEDS_HUMAN_REVIEW,,mixed-goods merchant above 250.00: check the receipt,EXP-907,Office Supplies
+10,2026-11-10,Business Checking,CHECK 2214,CHECK 2214,-1500.00,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",CHK-2214,Contractor Expense
+11,2026-11-11,Business Checking,ZELLE TRANSFER FROM JORDAN AVERY,Zelle Transfer From Jordan Avery,5000.00,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",DEP-611,Service Revenue
+12,2026-11-12,Corporate Credit Card,STAPLES 00417,Staples,-86.75,EXACT_RULE,Office Supplies,rule row 4: STAPLES,CC-311,Office Supplies
+13,2026-11-13,Business Checking,AVIS RENT A CAR 00987,Avis,-388.40,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",EXP-908,Equipment Rental
+14,2026-11-16,Business Checking,VERIZON WIRELESS 7741,Verizon,240.00,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",DEP-612,Utilities
+15,2026-11-16,Business Checking,MOBILE DEPOSIT BLUEPEAK STUDIO CHK 1102,Bluepeak Studio,3250.00,NEEDS_HUMAN_REVIEW,,part of a bounced deposit: reopen the invoice before coding,DEP-613,Accounts Receivable
+16,2026-11-19,Business Checking,RETURNED ITEM NSF BLUEPEAK STUDIO CHK 1102,Bluepeak Studio,-3250.00,NEEDS_HUMAN_REVIEW,,part of a bounced deposit: reopen the invoice before coding,,
+17,2026-11-19,Business Checking,NSF RETURNED ITEM FEE,Fee,-35.00,NEEDS_HUMAN_REVIEW,,part of a bounced deposit: reopen the invoice before coding,,
+18,2026-11-20,Business Checking,POS PURCHASE 7781 HARBORLINE MERCH,Harborline Merch,-620.00,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",EXP-909,Uncategorized Expense
+19,2026-11-20,Corporate Credit Card,PAYMENT THANK YOU,Card Payment Received,4820.55,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",,
+20,2026-11-23,Business Checking,ACH CREDIT NORTHWIND REMIT 5530,Northwind Remit,14000.00,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",,
+21,2026-11-24,Business Checking,LOCKBOX DEPOSIT 5521,Lockbox,9875.50,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",,
+22,2026-11-25,Business Checking,ACH BATCH VENDOR PMT 0091,Batch Vendor,-3180.25,NEEDS_HUMAN_REVIEW,,"no rule, and fewer than 3 consistent earlier postings",,
+23,2026-11-08,Purchasing Card,ULINE SHIP SUPPLIES,Uline,412.00,NEEDS_HUMAN_REVIEW,,card feed signs are inverted: fix the file first,,
+24,2026-11-14,Purchasing Card,FEDEX 7789231,FedEx,88.10,NEEDS_HUMAN_REVIEW,,card feed signs are inverted: fix the file first,,
+25,2026-11-21,Purchasing Card,ONLINE PAYMENT THANK YOU,Card Payment Received,-900.00,NEEDS_HUMAN_REVIEW,,card feed signs are inverted: fix the file first,,

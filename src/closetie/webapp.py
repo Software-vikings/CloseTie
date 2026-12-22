@@ -1,4 +1,4 @@
-"""`closetie ui`: a local browser workspace over the same three checks.
+"""`closetie ui`: a local browser workspace over the same five checks.
 
 Bound to 127.0.0.1 only. No outbound connection is ever made. Uploaded files live in a private temporary folder that is
 deleted on "Clear Session Data" and on shutdown. Every POST needs the per-run token embedded in the served page, and the
@@ -26,12 +26,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import importers
+from .bank_audit import run_bank_audit
 from .cleanup_audit import code_title, fmt, run_cleanup_audit
 from .clearing_rec import run_clearing_rec
 from .close_binder import run_close_binder
+from .forensic_diff import run_forensic_diff
 from .how_to_fix import HOW_TO_FIX
 from .money import to_money
-from .provenance import input_record, run_timestamp
+from .provenance import input_record, run_timestamp, sha256_bytes
+from .statements import drill, statements
 from .tabular import InputError, parse_date, write_csv
 
 HOST = "127.0.0.1"
@@ -42,14 +45,22 @@ ASSETS = Path(__file__).parent / "ui_assets"
 SAMPLES = Path(__file__).resolve().parents[2] / "examples" / "input"
 CONTENT_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
                  ".svg": "image/svg+xml", ".csv": "text/csv; charset=utf-8", ".json": "application/json; charset=utf-8", ".zip": "application/zip"}
-MODULES = {"cleanup": "Forensic Cleanup Audit", "binder": "Month-End Close Binder", "clearing": "3-Way Clearing Reconciliation"}
-REPORT_FILE = {"cleanup": "cleanup_audit_pack.html", "binder": "close_binder.html", "clearing": "clearing_rec_report.html"}
+MODULES = {"cleanup": "Forensic Cleanup Audit", "binder": "Month-End Close Binder", "clearing": "3-Way Clearing Reconciliation",
+           "bank": "Bank Feed & AI-Blunder Audit", "forensic": "Forensic Diff & Anomalies"}
+REPORT_FILE = {"cleanup": "cleanup_audit_pack.html", "binder": "close_binder.html", "clearing": "clearing_rec_report.html",
+               "bank": "bank_audit_report.html", "forensic": "forensic_diff_report.html"}
+FINDINGS_FILE = {"forensic": "forensic_findings.csv"}      # the others write findings.csv
 AJE_FILE = {"cleanup": "draft_ajes.csv", "binder": "elimination_jes.csv", "clearing": "clearing_ajes.csv"}
 SAMPLE_PARAMS = {
     "cleanup": {"company": "Northstar Services LLC", "period_end": "2026-11-30", "lock_date": "2026-09-30"},
     "binder": {"group": "Northstar Holdings", "period_end": "2026-11-30", "materiality_pct": "15", "materiality_amt": "500"},
     "clearing": {"processor": "stripe", "period_end": "2026-11-30"},
+    "bank": {"company": "Northstar Services LLC", "owners": "Jordan Avery", "mixed_threshold": "250"},
+    "forensic": {"company": "Northstar Services LLC", "lock_date": "2026-09-30", "approval_threshold": "5000", "weekend_materiality": "500"},
 }
+SAMPLE_FOLDERS = {"cleanup": "cleanup_audit", "binder": "close_binder", "clearing": "clearing_rec", "bank": "bank_audit",
+                  "forensic": "forensic_diff"}
+STATEMENT_FILES = {"cleanup": ("trial_balance.csv", "general_ledger.csv"), "forensic": ("tb_after.csv", "gl_after.csv")}
 REVIEW_STATUSES = ("", "approved", "flagged")
 
 
@@ -163,11 +174,11 @@ class Workspace:
                         if c["kind"] in chosen:
                             raise InputError(f"two files are marked as {importers.KINDS[c['kind']].label}; keep one")
                         chosen[c["kind"]] = c
-                missing = [importers.KINDS[k].label for k in importers.MODULE_KINDS[module] if k not in chosen]
+                missing = [importers.KINDS[k].label for k in importers.MODULE_KINDS[module] if k not in chosen and k not in importers.OPTIONAL_KINDS]
                 if missing:
                     raise InputError(f"still needed for this check: {', '.join(missing)}")
-                records, notes = [], []
-                for kind in importers.MODULE_KINDS[module]:
+                records, notes, fingerprints = [], [], {}
+                for kind in (k for k in importers.MODULE_KINDS[module] if k in chosen):
                     c = chosen[kind]
                     if c.get("file_id") not in upload:
                         raise InputError("a chosen file is no longer in this session; add it again")
@@ -178,15 +189,16 @@ class Workspace:
                     importers.write_canonical(src / f"{kind}.csv", columns, data)
                     label = item["name"] + (f" [{c['sheet']}]" if c.get("sheet") and len(source.sheets) > 1 else "")
                     records.append(input_record(label, item["data"], len(data)))
+                    fingerprints[f"{kind}.csv"] = sha256_bytes(item["data"])
                     notes += [f"{item['name']}: {n}" for n in table.notes + extra]
-                self._engine(module, src, out, params, date_format, records)
+                self._engine(module, src, out, params, date_format, records, fingerprints)
             except Exception:
                 shutil.rmtree(folder, ignore_errors=True)
                 raise
             self.sessions[session_id] = {"id": session_id, "module": module, "out": out, "params": params, "review": {}, "notes": notes}
             return self.view(session_id)
 
-    def _engine(self, module, src, out, params, date_format, records) -> None:
+    def _engine(self, module, src, out, params, date_format, records, fingerprints) -> None:
         def day(key, label):
             value = str(params.get(key) or "").strip()
             if not value:
@@ -196,6 +208,16 @@ class Workspace:
             except ValueError as exc:
                 raise InputError(f"{label}: {exc}") from None
 
+        company = str(params.get("company") or "")
+        if module == "bank":
+            run_bank_audit(src, out, company=company, owners=str(params.get("owners") or "").split(","),
+                           mixed_threshold=str(params.get("mixed_threshold") or "250"), inputs=records)
+            return
+        if module == "forensic":
+            run_forensic_diff(src, out, company=company, lock_date=day("lock_date", "lock date"),
+                              approval_threshold=str(params.get("approval_threshold") or "5000"),
+                              weekend_materiality=str(params.get("weekend_materiality") or "500"), inputs=records, fingerprints=fingerprints)
+            return
         period_end = day("period_end", "period end date")
         if module == "cleanup":
             run_cleanup_audit(src, out, period_end=period_end, lock_date=day("lock_date", "lock date"),
@@ -210,7 +232,7 @@ class Workspace:
     def sample(self, module: str) -> dict:
         if module not in MODULES:
             raise InputError("unknown module")
-        folder = SAMPLES / {"cleanup": "cleanup_audit", "binder": "close_binder", "clearing": "clearing_rec"}[module]
+        folder = SAMPLES / SAMPLE_FOLDERS[module]
         if not folder.is_dir():
             raise InputError("the sample data is not installed with this copy")
         upload = self.add_files([(p.name, p.read_bytes()) for p in sorted(folder.glob("*.csv"))])
@@ -229,7 +251,7 @@ class Workspace:
         summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))
         counts = summary["counts"]
         ajes: dict[str, dict] = {}
-        for r in _read_rows(out / AJE_FILE[module]):
+        for r in _read_rows(out / AJE_FILE[module]) if module in AJE_FILE else []:
             a = ajes.setdefault(r["aje_id" if "aje_id" in r else "je_id"], {
                 "date": r["date"], "code": r["finding_code"], "title": code_title(r["finding_code"]), "memo": _unguard(r["memo"]),
                 "badge": "Draft Reversal" if r["finding_code"] == "DUPLICATE_TXN" else "Pending Partner Sign-Off", "lines": [], "_total": to_money("0")})
@@ -240,7 +262,7 @@ class Workspace:
 
         tb = self._tb_view(module, out, summary)
         findings = []
-        for i, r in enumerate(_read_rows(out / "findings.csv")):
+        for i, r in enumerate(_read_rows(out / FINDINGS_FILE.get(module, "findings.csv"))):
             ref, code = _unguard(r["ref"]), r["code"]
             linked = [a for a in aje_list if a["code"] == code and ref and (ref in a["memo"] or any(line["account"] == ref for line in a["lines"]))]
             findings.append({"key": f"F{i}", "severity": r["severity"], "code": code, "title": code_title(code), "ref": ref, "row": r["row"],
@@ -249,11 +271,15 @@ class Workspace:
         return {"id": session_id, "module": module, "module_label": MODULES[module],
                 "entity": params.get("company") or params.get("group") or f"{str(params.get('processor', '')).title().replace('Paypal', 'PayPal')} Clearing",
                 "subtitle": self._subtitle(module, summary, params), "counts": counts, "kpis": self._kpis(module, summary, counts),
-                "findings": findings, "ajes": aje_list, "tb": tb, "notes": s["notes"], "inputs": summary["inputs"], "run_at": summary["run_at_utc"],
+                "findings": findings, "ajes": aje_list, "tb": tb, "side": self._side(module, out), "has_statements": module in STATEMENT_FILES, "notes": s["notes"], "inputs": summary["inputs"], "run_at": summary["run_at_utc"],
                 "files": sorted(p.name for p in out.iterdir()), "review": s["review"]}
 
     @staticmethod
     def _subtitle(module, summary, params) -> str:
+        if module == "bank":
+            return f"Bank Lines: {summary['bank_lines']} \u00b7 Posted Transactions: {summary['posted_transactions']}"
+        if module == "forensic":
+            return f"Locked Through: {summary['lock_date']} \u00b7 Transactions: {summary['transactions_before']} \u2192 {summary['transactions_after']}"
         text = f"Period End: {summary['period_end']}"
         if module == "cleanup":
             return f"{text} \u00b7 Lock Date: {summary['lock_date']}"
@@ -270,6 +296,20 @@ class Workspace:
                        sub="Require resolution before close" if counts["block"] else "Nothing blocks the close")
         warnings = kpi("Warnings", counts["warn"], "golden" if counts["warn"] else "emerald", "warn",
                        sub="Flagged for manual review" if counts["warn"] else "Nothing flagged")
+        if module == "bank":
+            kinds, matches = summary["classification"], summary["multi_match"]
+            return [kpi("Suggested Accounts", f"{kinds['EXACT_RULE'] + kinds['HISTORICAL_CONSENSUS']}/{sum(kinds.values())}", "cobalt", "tb",
+                        sub="From rules or consistent history"), blocking, warnings,
+                    kpi("Exposure", fmt(_amount(summary["total_dollar_exposure"])), "cobalt", "all", True, sub="Total exception scope"),
+                    kpi("Lump-Sum Matches", f"{matches['UNIQUE_MULTI_MATCH']} \u00b7 {matches['AMBIGUOUS_MULTI_MATCH']}", "cobalt", "tb",
+                        sub="Unique \u00b7 ambiguous")]
+        if module == "forensic":
+            n = summary["changes"]
+            return [kpi("Changes", sum(n.values()), "cobalt", "tb", sub=f"{n['ADDED_TXN']} added \u00b7 {n['DELETED_TXN']} deleted \u00b7 {n['MODIFIED_TXN']} edited"),
+                    blocking, warnings,
+                    kpi("Locked Period", summary["locked_changes"], "crimson" if summary["locked_changes"] else "emerald", "block",
+                        sub="Changes inside the lock" if summary["locked_changes"] else "Untouched"),
+                    kpi("Transactions", f"{summary['transactions_before']} \u2192 {summary['transactions_after']}", "cobalt", "tb", sub="Earlier to later snapshot")]
         if module == "cleanup":
             diff, grade = _amount(summary["tb_difference"]), summary["cleanup_risk_grade"]
             risk = "Low Risk" if grade in "AB" else "Moderate Risk" if grade == "C" else "High Risk"
@@ -293,6 +333,24 @@ class Workspace:
                     sub="Not explained by drafts or timing" if unexplained else "Fully explained")]
 
     @staticmethod
+    def _side(module, out):
+        """The overview table beside the register, for checks that draft no journal entries."""
+        def money(v):
+            return fmt(_amount(v))
+
+        if module == "bank":
+            rows = [[r["bank_date"], money(r["bank_amount"]), r["result"].split("_")[0].title(), _unguard(r["item_ids"])]
+                    for r in _read_rows(out / "multi_matches.csv")]
+            return {"title": "Lump-Sum Matches", "columns": ["Date", "Amount", "Result", "Items"], "rows": rows, "numeric": [1],
+                    "note": "Ambiguous lines list every combination; check the deposit slip."}
+        if module == "forensic":
+            rows = [[_unguard(r["account"]), money(r["before"]), money(r["after"]), money(r["net_change"])]
+                    for r in _read_rows(out / "tb_delta.csv") if _amount(r["net_change"])]
+            return {"title": "Accounts That Moved", "columns": ["Account", "Before", "After", "Net Change"], "rows": rows, "numeric": [1, 2, 3],
+                    "note": "Debits positive, credits negative."}
+        return None
+
+    @staticmethod
     def _tb_view(module, out, summary) -> dict:
         def money(v):
             return fmt(_amount(v))
@@ -312,6 +370,19 @@ class Workspace:
                     "rows": [[_unguard(r["account"]), r["account_type"], money(r["unadjusted_net"]), money(r["aje_adjustment"]), money(r["adjusted_net"])] for r in body],
                     "total": ["Net Difference (Dr+ / Cr-)", "", money(total["unadjusted_net"]), money(total["aje_adjustment"]), money(total["adjusted_net"])],
                     "note": note, "highlight": bool(_amount(total["adjusted_net"]))}
+        if module == "bank":
+            rows = [[r["date"], _unguard(r["raw_description"]), _unguard(r["cleaned_payee"]), money(r["amount"]),
+                     r["classification"].replace("_", " ").title(), _unguard(r["suggested_account"]), _unguard(r["basis"])]
+                    for r in _read_rows(out / "categorization_suggestions.csv")]
+            return {"title": "Categorization Suggestions", "columns": ["Date", "Raw Bank String", "Payee", "Amount", "Source", "Suggested Account", "Basis"],
+                    "rows": rows, "total": None, "numeric": [3], "note": "The raw bank string is kept beside the cleaned payee. Nothing is posted.",
+                    "highlight": False}
+        if module == "forensic":
+            body = _read_rows(out / "tb_delta.csv")
+            total = [fmt(sum((_amount(r[k]) for r in body), to_money("0"))) for k in ("before", "after", "net_change")]
+            return {"title": "Trial Balance Delta", "columns": ["Account", "Type", "Before", "After", "Net Change"],
+                    "rows": [[_unguard(r["account"]), r["account_type"], money(r["before"]), money(r["after"]), money(r["net_change"])] for r in body],
+                    "total": ["Total (Dr+ / Cr-)", "", *total], "numeric": [2, 3, 4], "note": "Each column should total 0.00.", "highlight": False}
         if module == "binder":
             with (out / "consolidated_tb.csv").open(newline="", encoding="utf-8") as fh:
                 table = list(csv.reader(fh))
@@ -345,6 +416,15 @@ class Workspace:
         if code == "CLEARING_UNEXPLAINED":
             return tb["rows"] + [tb["total"]]
         return [["Amount in question", impact], ["Proposed adjustment", linked[0]["total"] if linked else "none drafted"]]
+
+    # -------------------------------------------------------------- financial statements
+    def statements(self, session_id: str, account: str | None = None) -> dict:
+        with self.lock:
+            s = self.session(session_id)
+            if s["module"] not in STATEMENT_FILES:
+                raise InputError("financial statements need a trial balance and a ledger: run the Cleanup Audit or Forensic Diff")
+            tb, gl = (s["out"].parent / "in" / name for name in STATEMENT_FILES[s["module"]])
+            return drill(tb, gl, account) if account else dict(statements(tb), session_id=session_id)
 
     # -------------------------------------------------------------- review state and exports
     def set_review(self, session_id: str, item: str, data: dict) -> dict:
@@ -540,9 +620,13 @@ class Handler(BaseHTTPRequestHandler):
             elif path == "/api/run":
                 result = ws.run(data.get("module", ""), data.get("upload_id", ""), data.get("files") or [], data.get("params") or {})
             elif path == "/api/sample":
-                modules = ["cleanup", "binder", "clearing"] if data.get("module") in (None, "", "all") else [data["module"]]
+                wanted = data.get("module")
+                modules = (["cleanup", "binder", "clearing"] if wanted in (None, "", "all")
+                           else list(MODULES) if wanted == "everything" else [wanted])
                 views = [ws.sample(m) for m in modules]
                 result = views[0] if len(views) == 1 else {"sessions": views}
+            elif path == "/api/statements":
+                result = ws.statements(data.get("session_id", ""), data.get("account") or None)
             elif path == "/api/review-state":
                 if data.get("item"):
                     result = ws.set_review(data.get("session_id", ""), data["item"], data)
