@@ -1,6 +1,18 @@
+<p align="center"><img src="docs/assets/hero-banner.svg" alt="CloseTie: offline, deterministic accounting close and forensic cleanup" width="100%"></p>
+
+<p align="center"><img src="docs/assets/pills.svg" alt="Python 3.10+, zero dependencies, 142 tests passing, 100% offline, proprietary license"></p>
+
 # CloseTie
 
-Offline, deterministic month-end close, forensic cleanup, and reconciliation workpapers in Python (standard library only).
+Offline, deterministic month-end close, forensic cleanup, and reconciliation workpapers in Python (standard library only). Drop in your CSV or Excel exports, review what is broken, and download a workpaper pack for sign-off.
+
+![Forensic Cleanup Audit: summary cards, exception register, draft journal entries and trial balance before and after](docs/assets/screen-cleanup-audit.png)
+
+*All screens show the bundled, fictional Northstar sample data.*
+
+## How It Works
+
+![Offline pipeline: exports, Decimal engine, local audit screen, workpaper pack](docs/assets/pipeline-flow.svg)
 
 ## Non-Technical Quick Start (Double-Click, No Terminal)
 
@@ -20,30 +32,8 @@ What your files need:
 - A ledger needs separate **debit** and **credit** columns and a transaction number.
 - If a date such as `04/05/2026` could be read two ways, CloseTie stops and asks you to pick the date format.
 
-## Why Offline & Deterministic
 
-CloseTie reads CSV or Excel exports from your accounting system and writes review files. It never opens an outbound network connection (`closetie ui` only listens on your own computer).
-
-- No external AI calls and no cloud ledger uploads, so client data stays on the machine. This supports strict confidentiality duties such as IRS Section 7216 and the FTC Safeguards Rule.
-- The same input always gives the same output. Money is `Decimal` with half-up rounding, never `float`.
-- Every draft adjusting journal entry (AJE) is balanced by invariant: the code refuses to emit an entry whose debits and credits differ.
-- Every text cell written to a CSV is escaped against spreadsheet formula injection.
-- Nothing is posted anywhere. Each draft is marked "Draft, requires reviewer approval".
-
-## Commands
-
-| Command | What it checks | Files it writes |
-|---|---|---|
-| `ui` | Opens the browser workspace for the three checks below (`--port`, `--no-browser`) | Downloads a `.zip` workpaper pack |
-| `cleanup-audit` | Trial balance equilibrium, Opening Balance Equity, Undeposited Funds aging, suspense accounts, AR and AP tie-out to aging, stale uncleared bank items, entries backdated into a locked period, duplicate transactions, clearing accounts | `findings.csv`, `draft_ajes.csv`, `before_after_tb.csv`, `summary.json`, [`cleanup_audit_pack.html`](examples/output/cleanup_audit/cleanup_audit_pack.html) |
-| `close-binder` | Balance sheet accounts against supporting schedules, month over month flux, intercompany tie-out with draft eliminations, consolidated trial balance | `bs_tieout.csv`, `flux_analysis.csv`, `ic_eliminations.csv`, `elimination_jes.csv`, `consolidated_tb.csv`, `findings.csv`, `summary.json`, [`close_binder.html`](examples/output/close_binder/close_binder.html) |
-| `clearing-rec` | Stripe or PayPal payouts against bank deposits and the clearing account: payout math, unbooked fees, refunds, disputes and reserves, settlement lag, unexplained clearing balance | `three_way_rec.csv`, `clearing_ajes.csv`, `findings.csv`, `summary.json`, [`clearing_rec_report.html`](examples/output/clearing_rec/clearing_rec_report.html) |
-
-Also checked: ledger transactions that do not balance, entries posted straight to AR or AP when the aging fails to tie, possible duplicates days apart, the accounting equation per entity and consolidated, account names that drift between entities, mid-year Retained Earnings movement, and two equally likely bank or ledger matches (never picked for you). The binder also writes `accounting_equation.csv`. Every finding carries a short How to fix checklist, and every report ends with the input files' SHA-256 fingerprints and run time.
-
-The last three commands take `--in` (folder of CSVs), `--out` (folder for results), `--period-end`, and `--strict`. With `--strict` the exit code is 1 when any finding blocks. Exit codes: 0 success, 1 blocking findings under `--strict`, 2 bad input.
-
-## Quick Start
+## Command Line
 
 Python 3.10 or newer. No runtime dependencies.
 
@@ -71,7 +61,44 @@ Open the `.html` file in each output folder to see the printable report. To run 
 pip install -e ".[dev]" && python -m pytest -q
 ```
 
-## Accounting Controls Built In
+
+## Platform Tour
+
+**Home workbench:** drop files, paste cells or load the sample companies.
+
+![Home workbench with drop area and workflow list](docs/assets/screen-home.png)
+
+**Audit Inspector:** each finding with its draft entry, the math, and a fix checklist for QuickBooks Online or Xero.
+
+![Audit Inspector with draft entry, reconciliation math and checklist](docs/assets/screen-inspector.png)
+
+| Month-End Close Binder | 3-Way Clearing Reconciliation |
+|---|---|
+| ![Close binder with schedules, flux and intercompany findings](docs/assets/screen-close-binder.png) | ![Stripe clearing reconciliation with unexplained residual](docs/assets/screen-clearing-rec.png) |
+
+## Commands
+
+| Command | What it checks | Files it writes |
+|---|---|---|
+| `ui` | Opens the browser workspace for the three checks below (`--port`, `--no-browser`) | Downloads a `.zip` workpaper pack |
+| `cleanup-audit` | Trial balance equilibrium, Opening Balance Equity, Undeposited Funds aging, suspense accounts, AR and AP tie-out to aging, stale uncleared bank items, entries backdated into a locked period, duplicate transactions, clearing accounts | `findings.csv`, `draft_ajes.csv`, `before_after_tb.csv`, `summary.json`, [`cleanup_audit_pack.html`](examples/output/cleanup_audit/cleanup_audit_pack.html) |
+| `close-binder` | Balance sheet accounts against supporting schedules, month over month flux, intercompany tie-out with draft eliminations, consolidated trial balance | `bs_tieout.csv`, `flux_analysis.csv`, `ic_eliminations.csv`, `elimination_jes.csv`, `consolidated_tb.csv`, `findings.csv`, `summary.json`, [`close_binder.html`](examples/output/close_binder/close_binder.html) |
+| `clearing-rec` | Stripe or PayPal payouts against bank deposits and the clearing account: payout math, unbooked fees, refunds, disputes and reserves, settlement lag, unexplained clearing balance | `three_way_rec.csv`, `clearing_ajes.csv`, `findings.csv`, `summary.json`, [`clearing_rec_report.html`](examples/output/clearing_rec/clearing_rec_report.html) |
+
+Also checked: ledger transactions that do not balance, entries posted straight to AR or AP when the aging fails to tie, possible duplicates days apart, the accounting equation per entity and consolidated, account names that drift between entities, mid-year Retained Earnings movement, and two equally likely bank or ledger matches (never picked for you). The binder also writes `accounting_equation.csv`. Every finding carries a short How to fix checklist, and every report ends with the input files' SHA-256 fingerprints and run time.
+
+The last three commands take `--in` (folder of CSVs), `--out` (folder for results), `--period-end`, and `--strict`. With `--strict` the exit code is 1 when any finding blocks. Exit codes: 0 success, 1 blocking findings under `--strict`, 2 bad input.
+
+## Accounting Controls & Non-Goals
+
+**Why these rules**
+
+- **Exact `Decimal` math.** Binary floating point cannot hold cents exactly. Money is `Decimal` with half-up rounding, never `float`.
+- **No auto-plug.** An out-of-balance trial balance is reported, never forced to balance. A plug hides the error that has to be found.
+- **No posting without sign-off.** Entries are drafts, and nothing is written to any accounting system.
+- **Client data stays local.** No cloud upload, no AI call, no telemetry. This supports strict confidentiality duties such as IRS Section 7216 and the FTC Safeguards Rule.
+
+**What is built in**
 
 - Draft AJEs list debits before credits.
 - A duplicate AP bill gets a reversing entry plus a note that voiding the bill in QuickBooks or Xero keeps the AP sub-ledger tied.
@@ -80,6 +107,15 @@ pip install -e ".[dev]" && python -m pytest -q
 - No AJE is drafted from a corrupted payout report or from an ambiguous item. Those are flagged for a person to resolve first.
 - Ledger rows dated after the period end are ignored and counted in the summary.
 - Malformed or ambiguous input stops the run with exit code 2 instead of being guessed.
+- Every draft entry is balanced by invariant: the code refuses to emit one whose debits and credits differ.
+- The same input gives the same figures. Every text cell written to a CSV is escaped against spreadsheet formula injection.
+- CloseTie opens no outbound network connection (`closetie ui` only listens on your own computer).
+
+**Non-goals**
+
+- It is not a bookkeeping system and does not connect to QuickBooks, Xero, Stripe, PayPal or a bank.
+- It does not decide ambiguous dates, tied matches or suspense accounts. A person does.
+- It does not give an audit opinion. The pack has a sign-off table for people to sign; it is not digitally signed.
 
 ## Limits
 
