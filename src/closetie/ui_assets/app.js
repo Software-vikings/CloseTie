@@ -19,13 +19,14 @@
     quit: icon('<path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/>'),
     calendar: icon('<path class="tint" d="M4 6h16v4H4z"/><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4M16 3v4M4 10h16"/>'),
     lock: icon('<rect class="tint" x="5" y="11" width="14" height="9" rx="2"/><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
-    folder: '<svg width="86" height="62" viewBox="0 0 86 62" aria-hidden="true"><path d="M6 14a6 6 0 0 1 6-6h18l7 7h32a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#C7D7F5"/><rect x="24" y="4" width="34" height="34" rx="4" fill="#fff" stroke="#0F2942" stroke-width="1.6"/><path d="M30 13h22M30 20h22M30 27h14M42 8v26" stroke="#7DA2E0" stroke-width="1.4"/><path d="M6 27h74l-5 25a6 6 0 0 1-6 4H13a6 6 0 0 1-6-5z" fill="#0F2942"/></svg>',
+    folder: '<svg width="86" height="62" viewBox="0 0 86 62" aria-hidden="true"><path d="M6 14a6 6 0 0 1 6-6h18l7 7h32a6 6 0 0 1 6 6v29a6 6 0 0 1-6 6H12a6 6 0 0 1-6-6z" fill="#E5E0D5"/><rect x="24" y="4" width="34" height="34" rx="4" fill="#fff" stroke="#18191B" stroke-width="1.6"/><path d="M30 13h22M30 20h22M30 27h14M42 8v26" stroke="#A8A29E" stroke-width="1.4"/><path d="M6 27h74l-5 25a6 6 0 0 1-6 4H13a6 6 0 0 1-6-5z" fill="#26282C"/></svg>',
   };
 
   const NAV = [["home", "Home", I.home], ["cleanup", "Cleanup Audit", I.cleanup], ["binder", "Close Binder", I.binder],
     ["clearing", "Clearing Reconciliation", I.clearing], null, ["tb", "Trial Balance", I.tb], ["register", "Exception Register", I.flag],
     ["journals", "Journal Entries", I.journal], ["reports", "Reports & Exports", I.reports], null, ["settings", "Settings", I.settings]];
-  const PILL = { cleanup: "Forensic Cleanup Audit", binder: "Month-End Close Binder", clearing: "3-Way Clearing Reconciliation" };
+  const PILL = { cleanup: "Forensic Cleanup & Migration Audit", binder: "Month-End Close Binder", clearing: "3-Way Clearing Reconciliation" };
+  const KPI_LABELS = { "TB Difference": "TB difference", "3-Way Matched": "3-way matched" };
   const DEFAULTS = { date_format: "auto-iso", materiality_pct: "15", materiality_amt: "500", currency: "" };
 
   let settings = DEFAULTS;
@@ -117,7 +118,7 @@
     $("modal").innerHTML = `<div class="card" role="dialog" aria-label="Paste data"><h2>Paste rows from Excel or Google Sheets</h2>
       <p class="note">Select the cells including the column names, copy, then paste here.</p>
       <textarea id="paste-box" placeholder="account&#9;account_type&#9;debit&#9;credit"></textarea>
-      <div class="row center"><button class="btn navy" data-act="paste-go">Check pasted data</button><button class="btn glass" data-act="close">Cancel</button></div></div>`;
+      <div class="row center"><button class="btn primary" data-act="paste-go">Check pasted data</button><button class="btn" data-act="close">Cancel</button></div></div>`;
     $("modal").hidden = false;
     $("paste-box").focus();
   }
@@ -139,8 +140,8 @@
     const index = file.mapping[column.name];
     const options = ['<option value="">Not in file</option>'].concat(file.headers.map((h, i) => `<option value="${i}"${i === index ? " selected" : ""}>${esc(h || "(column " + (i + 1) + ")")}</option>`));
     const ok = index !== undefined || (column.matched && column.required);
-    const cls = ok ? "col ok" : column.required ? "col bad" : "col";
-    return `<span class="${cls}">${ok ? "&#10003; " : ""}${esc(column.name.replace(/_/g, " "))}${column.required ? "" : " (optional)"}
+    const cls = !ok && column.required ? "col bad" : "col";
+    return `<span class="${cls}">${ok ? "<b>&#10003;</b> " : ""}${esc(column.name.replace(/_/g, " "))}${column.required ? "" : " (optional)"}
       <select data-map="${esc(column.name)}" data-file="${file.file_id}">${options.join("")}</select></span>`;
   }
 
@@ -152,7 +153,7 @@
     const cards = p.files.map((f) => `<div class="file"><div class="row"><strong>${esc(f.name)}</strong>
         <select data-kind="${f.file_id}" aria-label="Document type">${Object.entries(kinds).map(([k, v]) => `<option value="${k}"${k === f.kind ? " selected" : ""}>${esc(v)}</option>`).join("")}</select>
         ${f.sheets.length > 1 ? `<select data-sheet="${f.file_id}" aria-label="Worksheet">${f.sheets.map((s) => `<option${s === f.sheet ? " selected" : ""}>${esc(s)}</option>`).join("")}</select>` : ""}
-        <button class="btn glass" data-act="drop-file" data-id="${f.file_id}">Remove</button></div>
+        <button class="btn" data-act="drop-file" data-id="${f.file_id}">Remove</button></div>
       <div class="cols">${f.columns.map((c) => columnChip(f, c)).join("")}</div>
       ${f.preview.length ? `<div class="scroll"><table><thead><tr>${f.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${f.preview.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>` : ""}
       ${f.notes.map((n) => `<div class="note">${esc(n)}</div>`).join("")}
@@ -163,13 +164,13 @@
       : choice("processor", "Processor", [["stripe", "Stripe"], ["paypal", "PayPal"]], "stripe") + field("period_end", "Period end date", "date"))
       + choice("date_format", "Dates in your files", DATE_OPTIONS, settings.date_format);
     $("modal").innerHTML = `<div class="card" role="dialog" aria-label="Pre-flight check"><h2>Pre-flight check</h2>
-      <div class="row">${Object.entries(PILL).map(([k, v]) => `<button class="pill all${k === m ? " on" : ""}" data-act="module" data-id="${k}">${esc(v)}</button>`).join("")}</div>
+      <div class="seg">${Object.entries(PILL).map(([k, v]) => `<button class="${k === m ? "on" : ""}" aria-pressed="${k === m}" data-act="module" data-id="${k}">${esc(v)}</button>`).join("")}</div>
       ${cards}
       ${missing.length ? `<div class="problem">Still needed: ${esc(missing.join(", "))}.</div>` : ""}
       <div class="fields">${inputs}</div>
       ${error ? `<div class="problem error">${esc(error)}</div>` : ""}
-      <div class="row center"><button class="btn navy" data-act="run">Run check</button><button class="btn glass" data-act="browse">Add more files</button>
-      <button class="btn glass" data-act="paste">Paste data</button><button class="btn glass" data-act="cancel-upload">Cancel</button></div></div>`;
+      <div class="row center"><button class="btn primary" data-act="run">Run check</button><button class="btn" data-act="browse">Add more files</button>
+      <button class="btn" data-act="paste">Paste data</button><button class="btn" data-act="cancel-upload">Cancel</button></div></div>`;
     $("modal").hidden = false;
   }
 
@@ -201,28 +202,28 @@
   // ---------------------------------------------------------------- views
   const money = (v) => (settings.currency && v !== "" ? settings.currency + v : v);
   const SEV = { block: "Blocking", warn: "Warning", info: "Info" };
-  const counts = (c) => `<span class="chip block">${c.block} blocking</span><span class="chip warn">${c.warn} warnings</span><span class="chip info">${c.info} info</span>`;
+  const sev = (k) => `<span class="sev ${k}">${SEV[k]}</span>`;
+  const tally = (c) => `<span class="tally">${c.block} blocking &middot; ${c.warn} warnings &middot; ${c.info} info</span>`;
 
   function homeView() {
-    const tiles = [["indigo", "trial_balance", "Trial Balance", I.tb], ["sky", "general_ledger", "General Ledger", I.journal],
-      ["amber", "aging", "AR / AP Aging", I.calendar], ["mint", "processor_payouts", "Processor Payouts", I.clearing]];
-    const tools = [["crimson", "cleanup", "Forensic Cleanup &amp; Migration Audit", "Find what is broken before you close or migrate.", I.cleanup, '<span class="chip block">Blocking</span><span class="chip warn">Warning</span><span class="chip info">Info</span>'],
-      ["emerald", "binder", "Multi-Entity Month-End Close Binder", "Schedules, flux and intercompany in one binder.", I.binder, '<span class="chip">BS Tie-Out</span><span class="chip">Flux Analysis</span>'],
-      ["indigo", "clearing", "3-Way Stripe &amp; PayPal Clearing", "Payouts against bank and clearing account.", I.clearing, '<span class="chip">Stripe Payouts</span><span class="chip">Fees &amp; Reserves</span><span class="chip">Timing Walk</span>'],
-      ["amber", "reports", "Compliance Lock &amp; Audit Trails", "Workpaper packs with input file fingerprints.", I.lock, '<span class="chip">SHA-256 Validated</span><span class="chip">Partner Sign-Off</span>']];
+    const tiles = [["trial_balance", "Trial Balance", I.tb], ["general_ledger", "General Ledger", I.journal], ["aging", "AR / AP Aging", I.calendar], ["processor_payouts", "Processor Payouts", I.clearing]];
+    const tools = [["cleanup", "Forensic Cleanup &amp; Migration Audit", "Find what is broken before you close or migrate.", I.cleanup, ["Blocking", "Warning", "Info"]],
+      ["binder", "Multi-Entity Month-End Close Binder", "Schedules, flux and intercompany in one binder.", I.binder, ["BS Tie-Out", "Flux Analysis"]],
+      ["clearing", "3-Way Stripe &amp; PayPal Clearing", "Payouts against bank and clearing account.", I.clearing, ["Stripe Payouts", "Fees &amp; Reserves", "Timing Walk"]],
+      ["reports", "Compliance Lock &amp; Audit Trails", "Workpaper packs with input file fingerprints.", I.lock, ["SHA-256 Validated", "Partner Sign-Off"]]];
     const recent = state.recent.length ? `<div class="card recent"><h2>Recent Local Sessions</h2><ul>${state.recent.slice(0, 5).map((r) =>
-      `<li><span><strong>${esc(r.entity)}</strong><span class="meta">${esc(r.module_label)}</span>${counts(r.counts)}</span><button class="btn glass" data-act="resume" data-id="${r.id}">Resume Session</button></li>`).join("")}</ul></div>` : "";
+      `<li><span><strong>${esc(r.entity)}</strong><span class="meta">${esc(r.module_label)}</span>${tally(r.counts)}</span><button class="btn" data-act="resume" data-id="${r.id}">Resume Session</button></li>`).join("")}</ul></div>` : "";
     return `<div class="home-grid"><section class="card"><h2>Start a New Audit or Reconciliation</h2>
-      <div class="drop" data-act="browse">${I.folder}<h3>Drop CSV or Excel (.xlsx) exports anywhere</h3><p>Drag files anywhere on this page, or upload from your device (.csv, .xlsx)</p></div>
-      <div class="tiles">${tiles.map(([c, k, t, ic]) => `<button class="tile ${c}" data-act="tile" data-id="${k}">${ic}${t}</button>`).join("")}</div>
-      <div class="row center"><button class="btn navy" data-act="browse">Browse Files</button><button class="btn glass" data-act="paste">Paste Data</button><button class="btn ice" data-act="sample" data-id="cleanup">Try Sample Data</button></div>
+      <button class="drop" data-act="browse">${I.folder}<h3>Drop CSV or Excel (.xlsx) exports anywhere</h3><p>Drag files anywhere on this page, or upload from your device (.csv, .xlsx)</p></button>
+      <div class="tiles">${tiles.map(([k, t, ic]) => `<button class="tile" data-act="tile" data-id="${k}">${ic}${t}</button>`).join("")}</div>
+      <div class="row center"><button class="btn primary" data-act="browse">Browse Files</button><button class="btn" data-act="paste">Paste Data</button><button class="btn" data-act="sample" data-id="cleanup">Try Sample Data</button></div>
       <div class="trust"><span><b>&#10003;</b>Exact Decimal Math</span><span><b>&#10003;</b>Draft-Only Review</span><span><b>&#10003;</b>SHA-256 Audit Trail</span></div></section>
-      <section><h2>Accounting Tools &amp; Workflows</h2>${tools.map(([c, k, t, s, ic, pills]) =>
-        `<button class="tool glass ${c}" data-act="nav" data-id="${k}"><span class="box">${ic}</span><span class="body"><strong>${t}</strong><small>${s}</small>${pills}</span><span class="go">&rarr;</span></button>`).join("")}${recent}</section></div>`;
+      <section><h2>Accounting Tools &amp; Workflows</h2>${tools.map(([k, t, note, ic, tags]) =>
+        `<button class="tool" data-act="nav" data-id="${k}"><span class="box">${ic}</span><span class="body"><strong>${t}</strong><small>${note}</small>${tags.map((x) => `<span class="tag">${x}</span>`).join("")}</span><span class="go">&rarr;</span></button>`).join("")}${recent}</section></div>`;
   }
 
-  const strip = (module) => `<div class="drop slim"><span><strong>Drop CSV or Excel (.xlsx) files here</strong></span><span class="row">
-    <button class="btn navy" data-act="browse">Browse Files</button><button class="btn glass" data-act="paste">Paste Data</button><button class="btn ice" data-act="sample" data-id="${module}">Try Sample Data</button></span></div>`;
+  const strip = (module) => `<div class="dock"><span>Drop CSV or Excel (.xlsx) files here</span><span class="row">
+    <button class="link" data-act="browse">Browse</button>&middot;<button class="link" data-act="paste">Paste</button>&middot;<button class="link" data-act="sample" data-id="${module}">Try Sample Data</button></span></div>`;
 
   function visible() {
     const q = state.query.toLowerCase();
@@ -232,43 +233,55 @@
 
   function findingRows() {
     const rows = visible();
-    if (!rows.length) return '<div class="empty">Nothing to show with this filter.</div>';
+    if (!rows.length) return '<tr><td colspan="5" class="empty">Nothing to show with this filter.</td></tr>';
     return rows.map((f) => {
       const mark = (state.session.review[f.key] || {}).status || f.aje_ids.map((a) => (state.session.review[a] || {}).status).find(Boolean);
-      return `<button class="finding ${f.severity}${state.selected === f.key ? " on" : ""}" data-act="finding" data-id="${f.key}"><span class="body">
-      <strong>${esc(f.title)}</strong><span class="meta">Ref: ${esc(f.ref || "n/a")} &middot; Code: <code>${esc(f.code)}</code>
-      <span class="chip ${f.severity}">${SEV[f.severity]}</span>${mark ? `<span class="chip ok">${esc(mark)}</span>` : ""}</span><p>${esc(f.message)}</p></span>
-      <span class="impact">${esc(money(f.impact))}</span></button>`;
+      return `<tr class="${f.severity}${state.selected === f.key ? " on" : ""}" data-act="finding" data-id="${f.key}" tabindex="0">
+        <td class="c-no num">${state.session.findings.indexOf(f) + 1}</td><td>${sev(f.severity)}${mark ? `<span class="tag">${esc(mark)}</span>` : ""}</td>
+        <td><strong>${esc(f.title)}</strong><span class="meta">Ref: ${esc(f.ref || "n/a")}</span><span class="meta"><code>${esc(f.code)}</code></span></td>
+        <td>${esc(f.message)}${f.how_to_fix.length ? `<span class="next">Next: ${esc(f.how_to_fix[0])}</span>` : ""}</td>
+        <td class="n impact">${esc(money(f.impact))}</td></tr>`;
     }).join("");
   }
 
   function register() {
     const c = state.session.counts;
-    const pills = [["all", "All", state.session.findings.length], ["block", "Blocking", c.block], ["warn", "Warnings", c.warn], ["info", "Info", c.info]];
-    return `<section class="card"><h2>Prioritized Exception Register</h2><div class="filters">${pills.map(([k, t, n]) =>
-      `<button class="pill ${k}${state.filter === k ? " on" : ""}" data-act="filter" data-id="${k}">${t} (${n})</button>`).join("")}
-      <input type="search" id="search" placeholder="Search" value="${esc(state.query)}"></div><div id="rows">${findingRows()}</div></section>`;
+    const filters = [["all", "All", state.session.findings.length], ["block", "Blocking", c.block], ["warn", "Warnings", c.warn], ["info", "Info", c.info]];
+    return `<section class="card register"><div class="head"><h2>Prioritized Exception Register</h2><div class="toolbar"><div class="seg">${filters.map(([k, t, n]) =>
+      `<button class="${state.filter === k ? "on" : ""}" aria-pressed="${state.filter === k}" data-act="filter" data-id="${k}">${t} (${n})</button>`).join("")}</div>
+      <input type="search" id="search" placeholder="Search" aria-label="Search findings" value="${esc(state.query)}"></div></div>
+      <div class="scroll"><table class="exceptions"><thead><tr><th class="c-no">#</th><th class="c-sev">Severity</th><th class="c-issue">Issue &amp; Reference</th><th>Explanation &amp; Next Steps</th><th class="c-money n">$ Impact</th></tr></thead>
+      <tbody id="rows">${findingRows()}</tbody></table></div></section>`;
   }
 
   function jeCard(a) {
-    const entity = a.lines.some((l) => l.entity);
     const status = (state.session.review[a.id] || {}).status;
-    return `<article class="je"><header><span class="id">${esc(a.id)}</span><span class="meta">${esc(a.date)}</span><span class="chip ok">Balanced: <span class="bal">&nbsp;${esc(money(a.total))}</span></span>
-      <span class="chip ${a.badge === "Draft Reversal" ? "" : "pending"}">${esc(a.badge)}</span>${status ? `<span class="chip ok">${esc(status)}</span>` : ""}<span class="why">${esc(a.title)} <span class="meta">Code: ${esc(a.code)}</span></span></header>
-      <table><thead><tr>${entity ? "<th>Entity</th>" : ""}<th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${a.lines.map((l) =>
-        `<tr>${entity ? `<td>${esc(l.entity)}</td>` : ""}<td class="${l.credit && !l.debit ? "cr" : ""}">${l.credit && !l.debit ? "To " : ""}${esc(l.account)}</td><td class="n">${esc(money(l.debit))}</td><td class="n">${esc(money(l.credit))}</td></tr>`).join("")}</tbody></table>
-      <div class="narr"><strong>Narration:</strong> ${esc(a.memo)}</div></article>`;
+    const badge = status === "approved" ? "Approved" : status === "flagged" ? "Flagged for Partner Review" : a.badge;
+    const dash = (v) => (v ? esc(money(v)) : "&mdash;");
+    return `<article class="je"><header><strong>${esc(a.id)} &middot; Balanced: ${esc(money(a.total))}</strong><span class="tag">${esc(badge)}</span></header>
+      <table><thead><tr><th>Account</th><th class="n">Debit</th><th class="n">Credit</th></tr></thead><tbody>${a.lines.map((l) => {
+        const credit = l.credit && !l.debit;
+        return `<tr><td class="${credit ? "cr" : ""}">${credit ? "To " : ""}${esc(l.account)}${l.entity ? `<span class="meta">${esc(l.entity)}</span>` : ""}</td><td class="n">${dash(l.debit)}</td><td class="n">${dash(l.credit)}</td></tr>`;
+      }).join("")}</tbody></table><div class="memo-foot"><strong>Memo:</strong> ${esc(a.memo)} <span class="meta">Dated ${esc(a.date)}</span></div></article>`;
   }
 
-  function tbTable(tb, compact) {
-    const columns = compact ? [0, tb.columns.length - 3, tb.columns.length - 2, tb.columns.length - 1].filter((v, i, a) => v >= 0 && a.indexOf(v) === i) : tb.columns.map((_, i) => i);
+  function tbCard() {
+    const tb = state.session.tb;
+    if (!(tb.summary_lines || []).length) {
+      return `<div class="tb-card"><h4>${esc(tb.title)}</h4>${tbTable(tb)}${tb.note ? `<p class="note">${esc(tb.note)}</p>` : ""}</div>`;
+    }
+    const heading = state.session.module === "cleanup" ? "Before vs. After Trial Balance" : "Combined vs. Consolidated Trial Balance";
+    return `<div class="tb-card"><h4>${heading}</h4>${tb.summary_lines.map((l) =>
+      `<div class="tb-line"><strong>${esc(l.label)}:</strong> Dr ${esc(money(l.debit))} | Cr ${esc(money(l.credit))} (Diff: ${esc(money(l.diff))})</div>`).join("")}<p class="note">${esc(tb.note)}</p></div>`;
+  }
+
+  function tbTable(tb) {
+    const columns = tb.columns.map((_, i) => i);
     const numeric = (i) => (i >= (tb.columns.length > 2 ? 2 : 1) ? " class=\"n\"" : "");
     const cells = (r, tag) => columns.map((i) => `<${tag}${numeric(i)}>${esc(numeric(i) && tag === "td" ? money(r[i]) : r[i])}</${tag}>`).join("");
-    let rows = tb.rows;
-    if (compact && state.session.module === "cleanup") rows = rows.filter((r) => r[3] !== "0.00");
-    if (compact && state.session.module === "binder") rows = [];
+    const rows = tb.rows;
     return `<div class="scroll"><table><thead><tr>${cells(tb.columns, "th")}</tr></thead><tbody>${rows.map((r) => `<tr>${cells(r, "td")}</tr>`).join("")}
-      <tr class="total${tb.highlight ? " blush" : ""}">${cells(tb.total, "td")}</tr></tbody></table></div>`;
+      <tr class="total">${cells(tb.total, "td")}</tr></tbody></table></div>`;
   }
 
   function inspector() {
@@ -278,22 +291,26 @@
     const item = ajes.length ? ajes[0].id : f.key;
     const review = state.session.review[item] || { status: "", note: "", checks: [] };
     const done = (state.session.review[f.key] || { checks: [] }).checks;
-    return `<strong>${esc(f.title)}</strong><div><span class="chip ${f.severity}">${SEV[f.severity]}</span><span class="chip">Code: ${esc(f.code)}</span><span class="chip">Ref: ${esc(f.ref || "n/a")}</span>
-      <span class="chip">$ Impact ${esc(money(f.impact))}</span></div><p>${esc(f.message)}</p>
+    return `<strong>${esc(f.title)}</strong><div class="row">${sev(f.severity)}<span class="note">Code: ${esc(f.code)} &middot; Ref: ${esc(f.ref || "n/a")} &middot; $ Impact ${esc(money(f.impact))}</span></div><p>${esc(f.message)}</p>
       ${ajes.length ? "<h4>Draft entry</h4>" + ajes.map(jeCard).join("") : ""}
       <h4>Reconciliation math walk</h4><table class="walk"><tbody>${f.walk.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("")}</tbody></table>
       <h4>How to Fix in QBO / Xero</h4><div class="checks">${f.how_to_fix.map((s, i) => `<label><input type="checkbox" data-check="${i}"${done.includes(i) ? " checked" : ""}>${esc(s)}</label>`).join("")}</div>
-      <h4>Review</h4><div class="row">${ajes.length ? `<button class="btn navy" data-act="approve" data-id="${item}">${review.status === "approved" ? "Approved (undo)" : "Approve Entry"}</button>` : ""}
-      <button class="btn glass" data-act="flag" data-id="${item}">${review.status === "flagged" ? "Flagged (undo)" : "Flag for Partner Review"}</button><button class="btn glass" data-act="note">Add Reviewer Note</button></div>
-      ${state.noteOpen || review.note ? `<p><textarea id="note" maxlength="4000" placeholder="Reviewer note">${esc(review.note)}</textarea></p><button class="btn glass" data-act="save-note" data-id="${item}">Save note</button>` : ""}`;
+      <h4>Review</h4><div class="row">${ajes.length ? `<button class="btn primary" data-act="approve" data-id="${item}">${review.status === "approved" ? "Approved (undo)" : "Approve Entry"}</button>` : ""}
+      <button class="btn" data-act="flag" data-id="${item}">${review.status === "flagged" ? "Flagged (undo)" : "Flag for Partner Review"}</button><button class="btn" data-act="note">Add Reviewer Note</button></div>
+      ${state.noteOpen || review.note ? `<p><textarea id="note" maxlength="4000" placeholder="Reviewer note">${esc(review.note)}</textarea></p><button class="btn" data-act="save-note" data-id="${item}">Save note</button>` : ""}`;
   }
 
   function sidePanel() {
     const s = state.session;
-    return `<section class="card" id="side"><div class="tabs"><button class="${state.tab === "ajes" ? "on" : ""}" data-act="tab" data-id="ajes">All Proposed AJEs (${s.ajes.length})</button>
-      <button class="${state.tab === "inspect" ? "on" : ""}" data-act="tab" data-id="inspect">Audit Inspector</button></div>
-      ${state.tab === "ajes" ? (s.ajes.length ? s.ajes.map(jeCard).join("") : '<div class="empty">No entries drafted.</div>')
-        + `<h4>${esc(s.tb.title)}</h4>${tbTable(s.tb, true)}<p class="note">${esc(s.tb.note)}</p>` : inspector()}</section>`;
+    const tab = (id, text) => `<button class="${state.tab === id ? "on" : ""}" aria-pressed="${state.tab === id}" data-act="tab" data-id="${id}">${text}</button>`;
+    return `<section class="card" id="side"><div class="seg wide">${tab("ajes", `All AJEs (${s.ajes.length})`)}${tab("inspect", "Inspector")}</div>
+      ${state.tab === "ajes" ? (s.ajes.length ? s.ajes.map(jeCard).join("") : '<div class="empty">No entries drafted.</div>') + tbCard() : inspector()}</section>`;
+  }
+
+  function kpiCard(k) {
+    const value = k.label === "Cleanup Risk Grade" ? "Grade " + k.value : k.money ? money(k.value) : k.value;
+    const label = KPI_LABELS[k.label] || k.label.charAt(0) + k.label.slice(1).toLowerCase();
+    return `<button class="kpi ${k.tone}" data-act="kpi" data-id="${k.action}"><em>&#8599;</em><span>${esc(label)}</span><b>${esc(value)}</b><small>${esc(k.sub || "")}</small></button>`;
   }
 
   function auditView() {
@@ -301,8 +318,7 @@
     if (!s || s.module !== state.view) {
       return strip(state.view) + `<div class="card empty">No ${esc(PILL[state.view])} has been run yet. Add your files or try the sample data.</div>`;
     }
-    return strip(state.view) + `<div class="kpis">${s.kpis.map((k) => `<button class="kpi glass ${k.tone}" data-act="kpi" data-id="${k.action}"><em>&#8599;</em><b>${esc(k.money ? money(k.value) : k.value)}</b><span>${esc(k.label)}</span></button>`).join("")}</div>
-      <div class="bench">${register()}${sidePanel()}</div>`;
+    return strip(state.view) + `<div class="kpis">${s.kpis.map(kpiCard).join("")}</div><div class="bench">${register()}${sidePanel()}</div>`;
   }
 
   function needSession(body) {
@@ -317,7 +333,7 @@
     journals: () => needSession((s) => `<section class="full">${s.ajes.length ? s.ajes.map(jeCard).join("") : '<div class="card empty">No entries drafted.</div>'}
       <p class="note">Drafts only. Nothing is posted anywhere.</p></section>`),
     reports: () => needSession((s) => `<div class="full"><section class="card"><h2>Workpapers</h2><div class="row">
-      <button class="btn glass" data-act="report">Open Report</button><button class="btn glass" data-act="print">Print PDF</button><button class="btn navy" data-act="download">Download Pack (.zip)</button></div>
+      <button class="btn" data-act="report">Open Report</button><button class="btn" data-act="print">Print PDF</button><button class="btn primary" data-act="download">Download Pack (.zip)</button></div>
       <p class="note">The pack holds: ${esc(s.files.join(", "))}, reviewer_notes.csv and reviewer_notes.json.</p></section><br>
       <section class="card"><h2>SHA-256 audit trail</h2><table><thead><tr><th>Input file</th><th class="n">Data rows</th><th>SHA-256 (first 16)</th></tr></thead><tbody>${s.inputs.map((i) =>
       `<tr><td>${esc(i.file)}</td><td class="n">${i.rows}</td><td><code>${esc(i.sha256)}</code></td></tr>`).join("")}</tbody></table><p class="note">Run at ${esc(s.run_at)} (UTC).</p>
@@ -327,7 +343,7 @@
       <label>Flux materiality %<input type="number" min="0" data-setting="materiality_pct" value="${esc(settings.materiality_pct)}"></label>
       <label>Flux materiality amount<input type="number" min="0" data-setting="materiality_amt" value="${esc(settings.materiality_amt)}"></label>
       <label>Currency symbol (screen only)<select data-setting="currency">${["", "$", "\u00a3", "\u20ac", "\u20b9"].map((c) => `<option value="${c}"${c === settings.currency ? " selected" : ""}>${c || "None"}</option>`).join("")}</select></label></div>
-      <button class="btn glass" data-act="clear">Clear Session Data</button><p class="note">Deletes every uploaded file and result held by this run.</p></section>`,
+      <button class="btn" data-act="clear">Clear Session Data</button><p class="note">Deletes every uploaded file and result held by this run.</p></section>`,
   };
 
   // ---------------------------------------------------------------- frame
@@ -340,15 +356,13 @@
     const moduleView = PILL[state.view] ? state.view : "";
     const mod = home ? "" : moduleView || (s && s.module) || "";
     const show = !home && s && (!moduleView || s.module === moduleView) ? s : null;
-    $("top-entity").textContent = show ? show.entity : "CloseTie";
-    $("top-pill").textContent = mod ? PILL[mod] : "Local Workbench";
-    $("top-pill").className = "mod-pill " + (mod || "home");
-    $("top-sub").textContent = show ? show.subtitle : "";
+    $("top-title").textContent = show ? `${show.entity} \u00b7 ${PILL[mod]}` : mod ? PILL[mod] : "CloseTie \u00b7 Local Workbench";
+    $("top-sub").textContent = show ? show.subtitle.replace("Lock Date:", "Books Locked Through:") : "";
     $("foot-entity").textContent = s ? s.entity : "No client loaded";
     $("quit").innerHTML = I.quit + "Quit Server";
     const off = show ? "" : " disabled";
-    $("top-actions").innerHTML = (home ? '<button class="btn ice" data-act="sample" data-id="all">Try Sample Pack</button>' : "")
-      + `<button class="btn glass" data-act="report"${off}>Open Report</button><button class="btn glass" data-act="print"${off}>Print PDF</button><button class="btn navy" data-act="download"${off}>Download Pack (.zip)</button>`;
+    $("top-actions").innerHTML = (home ? '<button class="btn" data-act="sample" data-id="all">Try Sample Pack</button>' : "")
+      + `<button class="btn" data-act="report"${off}>Open Report</button><button class="btn" data-act="print"${off}>Print PDF</button><button class="btn" data-act="download"${off}>Download Pack (.zip)</button>`;
     $("view").innerHTML = VIEWS[state.view]();
     if ($("side")) $("side").scrollTop = sideAt;
   }
@@ -461,7 +475,10 @@
     const files = Array.from((e.dataTransfer || {}).files || []);
     guard(() => addFiles(files));
   });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("modal").hidden) ACTIONS.close(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !$("modal").hidden) ACTIONS.close();
+    if ((e.key === "Enter" || e.key === " ") && e.target.matches && e.target.matches("tr[data-act]")) { e.preventDefault(); e.target.click(); }
+  });
 
   render();
 })();

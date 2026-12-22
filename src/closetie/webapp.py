@@ -263,36 +263,52 @@ class Workspace:
 
     @staticmethod
     def _kpis(module, summary, counts) -> list:
-        def kpi(label, value, tone, action="", money=False):
-            return {"label": label, "value": str(value), "tone": tone, "action": action, "money": money}
+        def kpi(label, value, tone, action="", money=False, sub=""):
+            return {"label": label, "value": str(value), "tone": tone, "action": action, "money": money, "sub": sub}
 
-        blocking = kpi("Blocking Issues", counts["block"], "crimson" if counts["block"] else "emerald", "block")
-        warnings = kpi("Warnings", counts["warn"], "golden" if counts["warn"] else "emerald", "warn")
+        blocking = kpi("Blocking Issues", counts["block"], "crimson" if counts["block"] else "emerald", "block",
+                       sub="Require resolution before close" if counts["block"] else "Nothing blocks the close")
+        warnings = kpi("Warnings", counts["warn"], "golden" if counts["warn"] else "emerald", "warn",
+                       sub="Flagged for manual review" if counts["warn"] else "Nothing flagged")
         if module == "cleanup":
-            diff = _amount(summary["tb_difference"])
-            return [kpi("Cleanup Risk Grade", summary["cleanup_risk_grade"], "emerald" if summary["cleanup_risk_grade"] in "ABC" else "crimson", "all"),
-                    blocking, warnings, kpi("Cleanup Exposure", fmt(_amount(summary["total_dollar_exposure"])), "cobalt", "all", True),
-                    kpi("TB Difference", fmt(diff), "crimson" if diff else "emerald", "tb", True)]
+            diff, grade = _amount(summary["tb_difference"]), summary["cleanup_risk_grade"]
+            risk = "Low Risk" if grade in "AB" else "Moderate Risk" if grade == "C" else "High Risk"
+            return [kpi("Cleanup Risk Grade", grade, "emerald" if grade in "ABC" else "crimson", "all",
+                        sub=f"{_amount(summary['risk_points']).to_integral_value()} Risk Points \u00b7 {risk}"),
+                    blocking, warnings, kpi("Cleanup Exposure", fmt(_amount(summary["total_dollar_exposure"])), "cobalt", "all", True, sub="Total exception scope"),
+                    kpi("TB Difference", fmt(diff), "crimson" if diff else "emerald", "tb", True,
+                        sub="Out of balance (Debits \u2260 Credits)" if diff else "Debits equal credits")]
         if module == "binder":
-            return [kpi("Close Status", "Ready" if not counts["block"] else "Not Ready", "emerald" if not counts["block"] else "crimson", "all"),
-                    blocking, warnings, kpi("Entities \u00b7 Schedules Tied", f"{len(summary['entities'])} \u00b7 {summary['bs_ties']}/{summary['bs_accounts_tested']}", "cobalt", "reports"),
-                    kpi("Consolidated Total", fmt(_amount(summary["consolidated_total"])), "emerald" if not _amount(summary["consolidated_total"]) else "crimson", "tb", True)]
+            total = _amount(summary["consolidated_total"])
+            return [kpi("Close Status", "Ready" if not counts["block"] else "Not Ready", "emerald" if not counts["block"] else "crimson", "all",
+                        sub="Ready for reviewer sign-off" if not counts["block"] else "Clear blocking items first"),
+                    blocking, warnings, kpi("Entities \u00b7 Schedules Tied", f"{len(summary['entities'])} \u00b7 {summary['bs_ties']}/{summary['bs_accounts_tested']}", "cobalt", "reports",
+                                            sub="Balance sheet accounts that tie"),
+                    kpi("Consolidated Total", fmt(total), "emerald" if not total else "crimson", "tb", True,
+                        sub="Nets to zero" if not total else "Does not net to zero")]
         unexplained = _amount(summary["unexplained_clearing"])
-        return [kpi("3-Way Matched", f"{summary['matched_three_way']}/{summary['payouts']}", "cobalt", "all"), blocking, warnings,
-                kpi("Clearing Balance", fmt(_amount(summary["clearing_balance"])), "cobalt", "tb", True),
-                kpi("Unexplained Residual", fmt(unexplained), "crimson" if unexplained else "emerald", "tb", True)]
+        return [kpi("3-Way Matched", f"{summary['matched_three_way']}/{summary['payouts']}", "cobalt", "all", sub="Payouts tied three ways"), blocking, warnings,
+                kpi("Clearing Balance", fmt(_amount(summary["clearing_balance"])), "cobalt", "tb", True, sub="Ledger balance at period end"),
+                kpi("Unexplained Residual", fmt(unexplained), "crimson" if unexplained else "emerald", "tb", True,
+                    sub="Not explained by drafts or timing" if unexplained else "Fully explained")]
 
     @staticmethod
     def _tb_view(module, out, summary) -> dict:
         def money(v):
             return fmt(_amount(v))
 
+        def sides(label, values) -> dict:            # Decimal totals of the debit and credit balances, for display
+            nets = [_amount(v) for v in values]
+            debit, credit = sum((n for n in nets if n > 0), to_money("0")), -sum((n for n in nets if n < 0), to_money("0"))
+            return {"label": label, "debit": fmt(debit), "credit": fmt(credit), "diff": fmt(debit - credit)}
+
         if module == "cleanup":
             rows = _read_rows(out / "before_after_tb.csv")
             body, total = rows[:-1], rows[-1]
             note = ("Balanced AJEs cannot clear a one-sided source error, so the difference is kept, not plugged. Fix the source ledger first."
                     if _amount(total["adjusted_net"]) else "Debits equal credits before and after the drafted entries.")
-            return {"title": "Before vs After Trial Balance", "columns": ["Account", "Type", "Unadjusted", "AJE Impact", "Adjusted"],
+            return {"summary_lines": [sides("Unadjusted TB", [r["unadjusted_net"] for r in body]), sides("Adjusted TB", [r["adjusted_net"] for r in body])],
+                    "title": "Before vs After Trial Balance", "columns": ["Account", "Type", "Unadjusted", "AJE Impact", "Adjusted"],
                     "rows": [[_unguard(r["account"]), r["account_type"], money(r["unadjusted_net"]), money(r["aje_adjustment"]), money(r["adjusted_net"])] for r in body],
                     "total": ["Net Difference (Dr+ / Cr-)", "", money(total["unadjusted_net"]), money(total["aje_adjustment"]), money(total["adjusted_net"])],
                     "note": note, "highlight": bool(_amount(total["adjusted_net"]))}
@@ -300,7 +316,8 @@ class Workspace:
             with (out / "consolidated_tb.csv").open(newline="", encoding="utf-8") as fh:
                 table = list(csv.reader(fh))
             head, body, total = table[0], table[1:-1], table[-1]
-            return {"title": "Consolidated Trial Balance (Dr+ / Cr-)", "columns": [_unguard(h).replace("_", " ").title() if i < 2 or h in ("combined", "eliminations", "consolidated") else _unguard(h) for i, h in enumerate(head)],
+            return {"summary_lines": [sides("Combined TB", [r[head.index("combined")] for r in body]), sides("Consolidated TB", [r[head.index("consolidated")] for r in body])],
+                    "title": "Consolidated Trial Balance (Dr+ / Cr-)", "columns": [_unguard(h).replace("_", " ").title() if i < 2 or h in ("combined", "eliminations", "consolidated") else _unguard(h) for i, h in enumerate(head)],
                     "rows": [[_unguard(r[0]), r[1], *map(money, r[2:])] for r in body], "total": ["Total", "", *map(money, total[2:])],
                     "note": "Each column should total 0.00.", "highlight": bool(_amount(total[-1]))}
         rows = [["Clearing account per ledger", money(summary["clearing_balance"])], ["Effect of the drafted entries", money(summary["aje_effect_on_clearing"])],
