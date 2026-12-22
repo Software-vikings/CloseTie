@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="closetie-token" content="__TOKEN__">
+<title>CloseTie</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22none%22%20role%3D%22img%22%20aria-label%3D%22CloseTie%22%3E%3Cdefs%3E%3Cmask%20id%3D%22ct-sb-cut%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20fill%3D%22%23fff%22%2F%3E%3Cpath%20d%3D%22M27.6%2029H36.4L40.8%2053.5L32%2061.5L23.2%2053.5Z%22%20fill%3D%22%23000%22%2F%3E%3C%2Fmask%3E%3C%2Fdefs%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cg%20transform%3D%22translate%2832%2032%29%20scale%280.76%29%20translate%28-32%20-33%29%22%3E%3Cpath%20d%3D%22M47.53%2040.79%20A19.2%2019.2%200%201%201%2047.53%2018.21%22%20stroke%3D%22%23161719%22%20stroke-width%3D%228.4%22%20stroke-linecap%3D%22round%22%20mask%3D%22url%28%23ct-sb-cut%29%22%2F%3E%3Cpath%20d%3D%22M26.6%2021.1C28.8%2019.6%2035.2%2019.6%2037.4%2021.1C38.2%2021.6%2038.4%2022.6%2037.9%2023.4L35.4%2027.6C35%2028.2%2034.4%2028.5%2033.7%2028.5H30.3C29.6%2028.5%2029%2028.2%2028.6%2027.6L26.1%2023.4C25.6%2022.6%2025.8%2021.6%2026.6%2021.1Z%22%20fill%3D%22%23B08D57%22%2F%3E%3Cpath%20d%3D%22M29.8%2030.3H34.2C34.6%2030.3%2035%2030.6%2035.1%2031.1L38.2%2052.1C38.3%2052.6%2038.1%2053.1%2037.7%2053.5L32.8%2058.3C32.4%2058.7%2031.6%2058.7%2031.2%2058.3L26.3%2053.5C25.9%2053.1%2025.7%2052.6%2025.8%2052.1L28.9%2031.1C29%2030.6%2029.4%2030.3%2029.8%2030.3Z%22%20fill%3D%22%23161719%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+<div id="shell">
+  <aside id="sidebar">
+    <div class="brand"><svg viewBox="0 0 64 64" width="32" height="32" fill="none" role="img" aria-label="CloseTie"><defs><mask id="ct-sb-cut"><rect width="64" height="64" fill="#fff"/><path d="M27.6 29H36.4L40.8 53.5L32 61.5L23.2 53.5Z" fill="#000"/></mask></defs><rect width="64" height="64" rx="15" fill="#FFFFFF"/><g transform="translate(32 32) scale(0.76) translate(-32 -33)"><path d="M47.53 40.79 A19.2 19.2 0 1 1 47.53 18.21" stroke="#161719" stroke-width="8.4" stroke-linecap="round" mask="url(#ct-sb-cut)"/><path d="M26.6 21.1C28.8 19.6 35.2 19.6 37.4 21.1C38.2 21.6 38.4 22.6 37.9 23.4L35.4 27.6C35 28.2 34.4 28.5 33.7 28.5H30.3C29.6 28.5 29 28.2 28.6 27.6L26.1 23.4C25.6 22.6 25.8 21.6 26.6 21.1Z" fill="#B08D57"/><path d="M29.8 30.3H34.2C34.6 30.3 35 30.6 35.1 31.1L38.2 52.1C38.3 52.6 38.1 53.1 37.7 53.5L32.8 58.3C32.4 58.7 31.6 58.7 31.2 58.3L26.3 53.5C25.9 53.1 25.7 52.6 25.8 52.1L28.9 31.1C29 30.6 29.4 30.3 29.8 30.3Z" fill="#161719"/></g></svg><span>CloseTie</span></div>
+    <nav id="nav" aria-label="Main"></nav>
+    <div class="side-foot">
+      <div class="entity" id="foot-entity">No client loaded</div>
+      <div class="local">Local session</div>
+      <button data-act="quit" id="quit"></button>
+    </div>
+  </aside>
+  <div id="main">
+    <header id="top">
+      <div>
+        <h1 id="top-title">CloseTie</h1>
+        <div id="top-sub" class="sub"></div>
+      </div>
+      <div class="actions" id="top-actions"></div>
+    </header>
+    <main id="view"></main>
+  </div>
+</div>
+<div id="modal" hidden></div>
+<div id="drop-veil" hidden><div>Drop to add files</div></div>
+<div id="toast" role="status" hidden></div>
+<input type="file" id="picker" multiple accept=".csv,.xlsx,.tsv,.txt" hidden>
+<script type="application/json" id="boot">__BOOT__</script>
+<script src="/assets/app.js"></script>
+</body>
+</html>

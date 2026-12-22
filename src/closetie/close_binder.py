@@ -17,10 +17,12 @@ from __future__ import annotations
 import html
 from collections import defaultdict
 from datetime import date
+import re
 from decimal import Decimal
 from pathlib import Path
 
-from .cleanup_audit import (CSS, STATUS, Raw, _h, brief_box, code_cell, code_title, filterable_findings_table, fmt, issue_cell, memo_strip, render_journal_entries, sev_label, signoff_block, status_line, table)
+from .provenance import csv_record, footer_html, run_timestamp
+from .cleanup_audit import (fix_guide, CSS, STATUS, Raw, _h, brief_box, code_cell, code_title, filterable_findings_table, fmt, issue_cell, memo_strip, render_journal_entries, sev_label, signoff_block, status_line, table)
 from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
 from .money import q, to_decimal, to_money
 from .tabular import InputError, guard_formula, parse_date, read_csv, write_csv
@@ -51,6 +53,32 @@ def is_expense(account_type: str) -> bool:
 def natural(net: Decimal, account_type: str) -> Decimal:
     t = account_type.lower()
     return -net if any(w in t for w in CREDIT_WORDS) else net
+
+
+EQ_FIELDS = ("entity", "assets", "liabilities", "equity", "net_income", "unreconciled_difference", "proof", "status")
+ABBREVIATIONS = {"ins": "insurance", "exp": "expense", "exps": "expenses", "acct": "account", "accts": "accounts", "rec": "receivable",
+                 "recv": "receivable", "accum": "accumulated", "depr": "depreciation", "deprec": "depreciation", "ppd": "prepaid",
+                 "maint": "maintenance", "svc": "service", "rev": "revenue", "misc": "miscellaneous", "equip": "equipment"}
+
+
+def name_key(account: str) -> str:
+    """Account name with casing, punctuation, "(A/P)"-style notes and common abbreviations removed."""
+    text = re.sub(r"\([^)]*\)", " ", account.lower()).replace("a/r", "accounts receivable").replace("a/p", "accounts payable").replace("&", " and ")
+    return " ".join(ABBREVIATIONS.get(w, w) for w in re.findall(r"[a-z0-9]+", text))
+
+
+def account_class(account_type: str) -> str:
+    """assets / liabilities / equity / net_income, or "" when the type names none of them."""
+    t = account_type.lower()
+    if is_pl(t):
+        return "net_income"
+    if "equity" in t:
+        return "equity"
+    if any(w in t for w in ("liabilit", "payable", "credit card")):
+        return "liabilities"
+    if any(w in t for w in ("asset", "bank", "receivable", "inventory", "cash")):
+        return "assets"
+    return ""
 
 
 def _money(raw, fname: str, row: int, col: str) -> Decimal:
@@ -103,7 +131,7 @@ def _load_ic(path: Path):
     return out
 
 
-def run_binder(src: Path, period_end: date, pct: Decimal, amt: Decimal) -> dict:
+def run_binder(src: Path, period_end: date, pct: Decimal, amt: Decimal, fiscal_year_end_month: int = 12) -> dict:
     cur, cur_tot = _load_tb(src / "tb_current.csv")
     pri, pri_tot = _load_tb(src / "tb_prior.csv")
     sched = _load_schedules(src / "schedules.csv")
@@ -236,9 +264,50 @@ def run_binder(src: Path, period_end: date, pct: Decimal, amt: Decimal) -> dict:
         cons_rows.append(row)
     totals = {k: sum((r[k] for r in cons_rows), ZERO) for k in cons_fields[2:]}
 
+    # 5. accounting equation proof, per entity and consolidated
+    def prove(label: str, lines: list) -> dict:
+        sums = {k: ZERO for k in ("assets", "liabilities", "equity", "net_income", "unreconciled_difference")}
+        unknown = []
+        for account, account_type, net in lines:
+            cls = "unreconciled_difference" if account == DIFF_ACCOUNT else account_class(account_type)
+            if not cls:
+                unknown.append(f"{account} ({account_type or 'no type'})")
+            else:
+                sums[cls] += net if cls == "assets" else -net
+        proof = sums["assets"] - sums["liabilities"] - sums["equity"] - sums["net_income"] - sums["unreconciled_difference"]
+        ok = proof == 0 and not unknown
+        if not ok:
+            why = (f"account types that are neither asset, liability, equity, income nor expense: {', '.join(unknown)}" if unknown
+                   else f"assets less liabilities, equity and net income leaves {fmt(proof)}")
+            add("ACCOUNTING_EQ_CHECK", BLOCK, f"{label}: {why}.", label, None, proof)
+        return {"entity": label, **sums, "proof": proof, "status": "PROVED" if ok else "NOT PROVED"}
+
+    equation = [prove(e, [(a, v["type"], v["net"]) for (ent, a), v in sorted(cur.items()) if ent == e]) for e in entities]
+    equation.append(prove("Consolidated", [(r["account"], r["account_type"], r["consolidated"]) for r in cons_rows]))
+
+    # 6. one account, several spellings across entities
+    spellings: dict[str, dict] = defaultdict(lambda: defaultdict(set))
+    for e, a in cur:
+        spellings[name_key(a)][a].add(e)
+    for key, names in sorted(spellings.items()):
+        if len(names) > 1 and len(set().union(*names.values())) > 1:
+            listing = "; ".join(f"'{a}' in {', '.join(sorted(es))}" for a, es in sorted(names.items()))
+            add("ACCOUNT_NAME_DRIFT", WARN, f"Likely the same account under different names: {listing}. The consolidation keeps them as separate lines.",
+                " / ".join(sorted(names)))
+
+    # 7. retained earnings should not move mid-year
+    if period_end.month not in (fiscal_year_end_month, fiscal_year_end_month % 12 + 1):
+        for e, a in sorted(set(cur) | set(pri)):
+            if "retained earnings" in a.lower():
+                now = -cur[(e, a)]["net"] if (e, a) in cur else ZERO
+                before = -pri[(e, a)]["net"] if (e, a) in pri else ZERO
+                if now != before:
+                    add("PRIOR_RE_CHANGE", WARN, f"{e}: {a} moved from {fmt(before)} to {fmt(now)} outside the year-end months (fiscal year end month "
+                        f"{fiscal_year_end_month}).", f"{e} | {a}", None, now - before)
+
     found.sort(key=lambda x: (SEV_RANK[x[0].severity], -x[1], x[0].code, x[0].ref))
     return {"found": found, "bs": bs_rows, "flux": flux_rows, "ic": ic_rows, "elim": elim, "cons": cons_rows, "cons_fields": cons_fields,
-            "cons_totals": totals, "entities": entities, "elim_count": len({e["je_id"] for e in elim})}
+            "cons_totals": totals, "equation": equation, "entities": entities, "elim_count": len({e["je_id"] for e in elim})}
 
 
 # ------------------------------------------------------------------ binder
@@ -401,7 +470,12 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
     hdr = [("Account", 0)] + [(e, 1) for e in r["entities"]] + [("Combined", 1), ("Eliminations", 1), ("Consolidated", 1)]
     body = [[x["account"]] + [fmt(x[guard_formula(e)]) for e in r["entities"]] + [fmt(x["combined"]), fmt(x["eliminations"]), fmt(x["consolidated"])] for x in r["cons"]]
     tot = ["TOTAL (should be 0.00)"] + [fmt(tbs[guard_formula(e)]) for e in r["entities"]] + [fmt(tbs["combined"]), fmt(tbs["eliminations"]), fmt(tbs["consolidated"])]
-    out.append('<section id="s5"><h2>5. Consolidated trial balance (Dr+ / Cr-)</h2>' + table(hdr, body, tot) + "</section>")
+    eq_table = table(
+        [("Entity", 0), ("Assets", 1), ("Liabilities", 1), ("Equity", 1), ("Net Income", 1), ("Unreconciled IC", 1), ("Proof (0.00)", 1), ("Result", 0)],
+        [[x["entity"], *(fmt(x[k]) for k in EQ_FIELDS[1:-1]),
+          Raw(f'<span class="{"ok" if x["status"] == "PROVED" else "bad"}">{"Proved" if x["status"] == "PROVED" else "Not proved"}</span>')] for x in r["equation"]])
+    out.append('<section id="s5"><h2>5. Consolidated trial balance (Dr+ / Cr-)</h2>' + table(hdr, body, tot)
+               + "<h3>Accounting equation: assets = liabilities + equity + net income</h3>" + eq_table + "</section>")
 
     if r["found"]:
         f_rows = [[i, sev_badge(f.severity), issue_cell(f.code, f.ref), f.message, fmt(imp)] for i, (f, imp) in enumerate(r["found"], 1)]
@@ -415,6 +489,7 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
                 f_cls,
                 counts,
             )
+            + fix_guide(f.code for f, _ in r["found"])
             + "</section>"
         )
     else:
@@ -423,13 +498,14 @@ def build_html(group: str, period_end: date, pct: Decimal, amt: Decimal, r: dict
     out.append(
         '<section id="s7"><h2>7. Sign-off</h2>'
         + signoff_block()
-        + '<p class="note">Nothing in this binder has been posted. Draft entries require reviewer approval before posting.</p></section></main></body></html>'
+        + '<p class="note">Nothing in this binder has been posted. Draft entries require reviewer approval before posting.</p></section>' + footer_html(r.get("inputs", []), r.get("run_at", "")) + '</main></body></html>'
     )
     return "".join(out)
 
 
 # ------------------------------------------------------------------ entry point
-def run_close_binder(in_dir, out_dir, *, period_end, group: str, materiality_pct="15", materiality_amt="500") -> dict:
+def run_close_binder(in_dir, out_dir, *, period_end, group: str, materiality_pct="15", materiality_amt="500",
+                     fiscal_year_end_month: int = 12, inputs: list | None = None) -> dict:
     src, dst = Path(in_dir), Path(out_dir)
     if not src.is_dir():
         raise InputError(f"--in: not a folder: {src}")
@@ -442,7 +518,9 @@ def run_close_binder(in_dir, out_dir, *, period_end, group: str, materiality_pct
         raise InputError(str(exc)) from None
     if pct < 0 or amt < 0:
         raise InputError("materiality must not be negative")
-    r = run_binder(src, period_end, pct, amt)
+    r = run_binder(src, period_end, pct, amt, int(fiscal_year_end_month))
+    r["inputs"] = inputs or [csv_record(src / n) for n in ("tb_current.csv", "tb_prior.csv", "schedules.csv", "intercompany.csv")]
+    r["run_at"] = run_timestamp()
     findings = [f for f, _ in r["found"]]
     counts = summarize(findings)
 
@@ -452,6 +530,7 @@ def run_close_binder(in_dir, out_dir, *, period_end, group: str, materiality_pct
     write_csv(dst / "elimination_jes.csv", ELIM_FIELDS, r["elim"])
     write_csv(dst / "consolidated_tb.csv", r["cons_fields"], r["cons"] + [{"account": "TOTAL", "account_type": "", **r["cons_totals"]}])
     write_csv(dst / "findings.csv", FINDING_OUT_FIELDS, ({**f.as_row(), "dollar_impact": imp} for f, imp in r["found"]))
+    write_csv(dst / "accounting_equation.csv", EQ_FIELDS, r["equation"])
     (dst / "close_binder.html").write_text(build_html(group, period_end, pct, amt, r, counts), encoding="utf-8")
     summary = {
         "group": group, "period_end": period_end.isoformat(), "materiality_pct": pct, "materiality_amt": amt, "entities": r["entities"],
@@ -462,6 +541,7 @@ def run_close_binder(in_dir, out_dir, *, period_end, group: str, materiality_pct
         "elimination_je_count": r["elim_count"], "combined_total": r["cons_totals"]["combined"], "eliminations_total": r["cons_totals"]["eliminations"],
         "consolidated_total": r["cons_totals"]["consolidated"],
         "total_dollar_exposure": sum((imp for f, imp in r["found"]), ZERO),
+        "inputs": r["inputs"], "run_at_utc": r["run_at"],
     }
     write_json(dst / "summary.json", summary)
     summary["out"] = str(dst)

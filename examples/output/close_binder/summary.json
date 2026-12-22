@@ -28,9 +28,32 @@
   "group": "Northstar Holdings",
   "ic_mismatches": 1,
   "ic_pairs": 2,
+  "inputs": [
+    {
+      "file": "tb_current.csv",
+      "rows": 40,
+      "sha256": "0087d37000719e18"
+    },
+    {
+      "file": "tb_prior.csv",
+      "rows": 40,
+      "sha256": "e672f14a96353547"
+    },
+    {
+      "file": "schedules.csv",
+      "rows": 25,
+      "sha256": "407d9b1b8c14d7cb"
+    },
+    {
+      "file": "intercompany.csv",
+      "rows": 4,
+      "sha256": "0b3d9967abf15e1e"
+    }
+  ],
   "materiality_amt": "500.00",
   "materiality_pct": "15",
   "period_end": "2026-11-30",
+  "run_at_utc": "2026-12-22T00:00:00Z",
   "schedules_missing": 1,
   "total_dollar_exposure": "438610.00"
 }

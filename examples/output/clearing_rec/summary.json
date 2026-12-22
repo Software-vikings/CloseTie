@@ -20,12 +20,40 @@
     "info": 2,
     "warn": 8
   },
+  "inputs": [
+    {
+      "file": "processor_payouts.csv",
+      "rows": 10,
+      "sha256": "7c49ecc3a2952cf6"
+    },
+    {
+      "file": "bank_deposits.csv",
+      "rows": 9,
+      "sha256": "fdd2e226155290a8"
+    },
+    {
+      "file": "clearing_gl.csv",
+      "rows": 27,
+      "sha256": "455963988537485f"
+    }
+  ],
   "matched_three_way": 1,
   "payouts": 10,
   "payouts_awaiting_ledger_credit": "5299.50",
   "period_end": "2026-11-30",
   "processor": "Stripe",
+  "residual_candidates": [
+    {
+      "amount": "-75.00",
+      "cause": "Untagged ledger entry J-1 on 2026-11-24 (Stripe misc adjustment)"
+    },
+    {
+      "amount": "-8.00",
+      "cause": "Payout math discrepancy on po_1009"
+    }
+  ],
   "rows_after_period_end_ignored": 0,
+  "run_at_utc": "2026-12-22T00:00:00Z",
   "total_dollar_exposure": "9265.50",
   "unexplained_clearing": "-67.00"
 }

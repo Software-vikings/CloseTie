@@ -1,0 +1,5 @@
+entity,assets,liabilities,equity,net_income,unreconciled_difference,proof,status
+Northstar Properties,399500.00,312200.00,63600.00,23700.00,0.00,0.00,PROVED
+Northstar Services,300900.00,139600.00,105560.00,55740.00,0.00,0.00,PROVED
+Northstar Staffing,108000.00,42200.00,43900.00,21900.00,0.00,0.00,PROVED
+Consolidated,791400.00,477800.00,213060.00,101340.00,-800.00,0.00,PROVED

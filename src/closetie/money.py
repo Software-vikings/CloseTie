@@ -51,14 +51,18 @@ def to_decimal(raw) -> Decimal:
 _US = re.compile(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$")        # 1,234 / 1,234.50
 _EU = re.compile(r"^-?\d{1,3}(\.\d{3})+,\d{1,2}$")        # 1.234,50
 _EU_PLAIN = re.compile(r"^-?\d+,\d{1,2}$")                 # 529,87 / 12,5
+_IN = re.compile(r"^-?\d{1,2}(,\d{2})+,\d{3}(\.\d+)?$")      # 1,23,456.00
+_DRCR = re.compile(r"\s*(dr|cr)\.?$", re.I)
 
 
 def _separators(text: str, raw) -> str:
     """Decide what the comma means, or refuse. A comma used to be stripped everywhere, which turned the
     European "529,87" into 52987 (found on real invoices read by a model, Kaggle run 8 Dec 2026)."""
-    t = re.sub(r"[$€£\s]", "", text).replace("\u00a0", "")
+    t = re.sub(r"[$€£₹\s]", "", text).replace("\u00a0", "")
     if "," not in t:
         return t
+    if "₹" in text and _IN.match(t):                      # Indian lakh grouping, only when marked as rupees
+        return t.replace(",", "")
     if _US.match(t):
         return t.replace(",", "")
     if _EU.match(t):
@@ -85,9 +89,22 @@ def to_money(raw, *, strict: bool = True) -> Decimal:
         text = raw.strip()
         if not text:
             raise ValueError("empty amount")
+        text = text.replace("\u2212", "-")                  # typographic minus
+        credit = False
+        side = _DRCR.search(text)                           # "500.00 Cr": Dr is positive, Cr is negative
+        if side:
+            credit = side.group(1).lower() == "cr"
+            text = text[: side.start()].strip()
         negative = text.startswith("(") and text.endswith(")")
+        if not negative and re.match(r"^[$€£₹]\s*\(.*\)$", text):
+            negative, text = True, text[1:].strip()
         if negative:
             text = text[1:-1]
+        elif text.endswith("-") and len(text) > 1:           # trailing minus: 1250.00-
+            negative, text = True, text[:-1].strip()
+        if (side and negative) or ((side or negative) and "-" in text):
+            raise ValueError(f"two signs in one amount: {raw!r}")
+        negative = negative != credit
         text = _separators(text, raw)
         try:
             value = Decimal(text)
