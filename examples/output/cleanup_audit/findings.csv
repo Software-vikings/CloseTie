@@ -7,10 +7,11 @@ block,BACKDATED_POST_LOCK,BILL-4010,28,Entry dated 2026-09-15 (books locked thro
 block,AP_TIEOUT,Accounts Payable,,"Accounts Payable aging total 26,615.00 does not equal the trial balance 28,940.00: variance (2,325.00). Look for journal entries posted straight to Accounts Payable or backdated payments.",2325.00
 block,BACKDATED_POST_LOCK,JE-0912,30,Entry dated 2026-08-31 (books locked through 2026-09-30) was created on 2026-10-18: a change inside a closed period. Confirm who approved it. Not reversed automatically.,2200.00
 block,AR_TIEOUT,Accounts Receivable,,"Accounts Receivable aging total 61,605.50 does not equal the trial balance 61,430.00: variance 175.50. Look for journal entries posted straight to Accounts Receivable or backdated payments.",175.50
-block,TB_OUT_OF_BALANCE,trial_balance,,"Trial balance debits 580,360.40 and credits 580,235.40 differ by 125.00; find the one-sided or half-imported entry before anything else.",125.00
+block,TB_OUT_OF_BALANCE,trial_balance,,"Trial balance debits 580,360.40 and credits 580,235.40 differ by 125.00; find the one-sided or half-imported entry before anything else. Every general ledger transaction through the period end balances, so look for a missing or truncated account row or a corrupted opening balance in trial_balance.",125.00
 warn,SUSPENSE_BALANCE,Uncategorized Expense,30,"Uncategorized Expense holds 3,415.75 Dr: each item needs a real account. Not reclassified automatically.",3415.75
 warn,UNDEPOSITED_ITEM,PMT-2103,18,"Uncleared 2,600.00 Dr in Undeposited Funds for 41 days (Pinecrest Clinic): match it to a bank deposit or find out why it was never deposited.",2600.00
 warn,SUSPENSE_BALANCE,Suspense,7,"Suspense holds 2,300.00 Dr: each item needs a real account. Not reclassified automatically.",2300.00
+warn,DIRECT_SUBLEDGER_JE,JE-0912,31,"JE-0912 dated 2026-08-31 posts 2,200.00 Cr straight to Accounts Payable (a journal entry), so the aging cannot include it: a likely cause of the (2,325.00) tie-out variance.",2200.00
 warn,STALE_UNCLEARED,CHK-1043,23,"Business Checking: 1,875.00 Cr (Metro Office Supply) still uncleared after 92 days. Void, re-issue or find the bank record.",1875.00
 warn,CLEARING_BALANCE,Payroll Clearing,13,"Payroll Clearing should be zero but holds 1,845.00 Dr: clearing accounts only hold items in transit.",1845.00
 warn,DUPLICATE_TXN,BILL-2038,34,"BILL-2038 repeats BILL-2031 (same date, account, name and amount on every line). Draft AJE reverses BILL-2038; confirm it is not a real second purchase.",1249.00

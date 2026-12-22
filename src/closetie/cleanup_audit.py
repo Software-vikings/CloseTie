@@ -2,7 +2,7 @@
 
 `closetie cleanup-audit --in DIR --period-end D --lock-date D --company NAME --out DIR`
 
-Reads four CSV exports (trial_balance, general_ledger, ar_aging, ap_aging), runs nine forensic checks, and writes
+Reads four CSV exports (trial_balance, general_ledger, ar_aging, ap_aging), runs eleven forensic checks, and writes
 findings, draft adjusting journal entries (never posted, always balanced), a before/after trial balance, a JSON
 summary and one printable HTML report. Standard library only, deterministic, no network. Anything ambiguous is
 flagged for a person; only exact reclasses and exact reversals are drafted.
@@ -17,6 +17,8 @@ from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
+from .how_to_fix import HOW_TO_FIX
+from .provenance import csv_record, footer_html, run_timestamp
 from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
 from .money import q, to_decimal, to_money
 from .tabular import InputError, parse_date, read_csv, write_csv
@@ -44,7 +46,9 @@ POINTS = {BLOCK: to_decimal("10"), WARN: to_decimal("2"), INFO: to_decimal("0")}
 GRADE_LIMITS = (("A", 2), ("B", 8), ("C", 20), ("D", 40), ("E", 70))
 SEVERITY_RANK = {BLOCK: 0, WARN: 1, INFO: 2}
 # detail lines of an account-level finding: shown in the register, not added again to the dollar exposure
-DETAIL_CODES = {"UNDEPOSITED_ITEM"}
+DETAIL_CODES = {"UNDEPOSITED_ITEM", "DIRECT_SUBLEDGER_JE"}
+RE_JE_REF = re.compile(r"^(AJE|JE|JNL|GJ|JV)[-_ #]?\d", re.I)
+POSSIBLE_DUP_DAYS = 3
 
 
 @dataclass
@@ -188,9 +192,25 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
 
     # 1. trial balance equilibrium
     diff = tot_d - tot_c
+    by_txn: dict[str, list] = {}
+    for g in gl:
+        by_txn.setdefault(g["txn_id"], []).append(g)
+    unbalanced = {t: sum((r["net"] for r in rows), ZERO) for t, rows in by_txn.items() if sum((r["net"] for r in rows), ZERO) != 0}
+    gl_balances = bool(gl) and not unbalanced
     if diff != 0:
-        add("TB_OUT_OF_BALANCE", BLOCK, f"Trial balance debits {fmt(tot_d)} and credits {fmt(tot_c)} differ by {fmt(diff)}; "
-            "find the one-sided or half-imported entry before anything else.", "trial_balance", None, diff)
+        msg = (f"Trial balance debits {fmt(tot_d)} and credits {fmt(tot_c)} differ by {fmt(diff)}; "
+               "find the one-sided or half-imported entry before anything else.")
+        if gl_balances:
+            msg += (" Every general ledger transaction through the period end balances, so look for a missing or truncated account row "
+                    "or a corrupted opening balance in trial_balance.")
+        add("TB_OUT_OF_BALANCE", BLOCK, msg, "trial_balance", None, diff)
+
+    # 10. every general ledger transaction balances on its own
+    for txn, gap in unbalanced.items():
+        rows = by_txn[txn]
+        add("UNBALANCED_GL_TXN", BLOCK, f"{txn} dated {', '.join(sorted({str(r['date']) for r in rows}))} ({', '.join(dict.fromkeys(r['account'] for r in rows))}): "
+            f"debits {fmt(sum((r['debit'] for r in rows), ZERO))} and credits {fmt(sum((r['credit'] for r in rows), ZERO))} differ by {fmt(gap)}.",
+            txn, rows[0]["row"], gap)
 
     # 2. Opening Balance Equity
     re_name = next((n for n in accounts if RE_RE.search(n)), "Retained Earnings")
@@ -234,6 +254,22 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
         if var != 0:
             add(f"{'AR' if 'Rec' in label else 'AP'}_TIEOUT", BLOCK, f"{label} aging total {fmt(agg)} does not equal the trial balance {fmt(tbv)}: "
                 f"variance {fmt(var)}. Look for journal entries posted straight to {label} or backdated payments.", label, None, var)
+    # 11. entries posted straight to AR / AP, as likely causes of a failed tie-out
+    for label, is_side, var, sign in (("Accounts Receivable", _is_ar, ar_var, 1), ("Accounts Payable", _is_ap, ap_var, -1)):
+        if var == 0:
+            continue
+        names = {n for n, a in accounts.items() if is_side(n, a)}
+        hits: dict[str, list] = {}
+        for g in gl:
+            if (g["account"] in names or _norm_name(g["account"]) == _norm_name(label)) and (not g["name"].strip() or RE_JE_REF.match(g["txn_id"])):
+                hits.setdefault(g["txn_id"], []).append(g)
+        effect = sum((g["net"] * sign for rows in hits.values() for g in rows), ZERO)
+        severity = BLOCK if effect == -var else WARN        # block when these entries explain the variance to the cent
+        for txn, rows in hits.items():
+            net = sum((g["net"] for g in rows), ZERO)
+            add("DIRECT_SUBLEDGER_JE", severity, f"{txn} dated {rows[0]['date']} posts {side(net)} straight to {label} "
+                f"({'no customer or vendor name' if not rows[0]['name'].strip() else 'a journal entry'}), so the aging cannot include it: a likely cause of the "
+                f"{fmt(var)} tie-out variance.", txn, rows[0]["row"], net)
     for label, entries, code, fname in (("customer", ar_entries, "NEGATIVE_AR_BALANCE", "ar_aging.csv"), ("vendor", ap_entries, "NEGATIVE_AP_BALANCE", "ap_aging.csv")):
         for name, total, n in entries:
             if total < 0:
@@ -244,8 +280,22 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
         if stated is not None and stated != total:
             add("AGING_TOTAL_FOOTING", WARN, f"{fname}: the printed total {fmt(stated)} differs from the sum of its rows {fmt(total)}.", fname, None, stated - total)
 
+    # cleanly voided pairs (same date, account and name, equal and opposite) are neither duplicates nor stale items
+    voided: set[int] = set()
+    opposite: dict[tuple, list] = defaultdict(list)
+    for g in gl:
+        nm = _norm_name(g["name"])
+        if nm and g["net"] != 0:
+            waiting = opposite[(g["date"], g["account"], nm, -g["net"])]
+            if waiting:
+                voided.update((g["row"], waiting.pop(0)))
+            else:
+                opposite[(g["date"], g["account"], nm, g["net"])].append(g["row"])
+
     # 6. aged uncleared bank / credit card items
     for g in gl:
+        if g["row"] in voided:
+            continue
         a = accounts.get(g["account"])
         if (a and _is_type(a["type"], "bank", "credit card") and not RE_UF.search(g["account"]) and not g["cleared"] and g["net"] != 0
                 and (period_end - g["date"]).days > AGED_DAYS_BLOCK):
@@ -268,13 +318,10 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
             "general_ledger", None)
 
     # 8. duplicate transactions
-    by_txn: dict[str, list] = {}
-    for g in gl:
-        by_txn.setdefault(g["txn_id"], []).append(g)
     groups: dict[tuple, list] = {}
     for g in gl:
         nm = _norm_name(g["name"])
-        if nm and g["net"] != 0:
+        if nm and g["net"] != 0 and g["row"] not in voided:
             ids = groups.setdefault((g["date"], g["account"], nm, g["net"]), [])
             if g["txn_id"] not in ids:
                 ids.append(g["txn_id"])
@@ -299,6 +346,23 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
         else:
             add("DUPLICATE_TXN", WARN, f"{d} partly matches {', '.join(origins)} (same date, account, name and amount on {sum(origins.values())} line(s)). "
                 "Not drafted: a person must compare them.", d, lines[0]["row"], amount)
+
+    # 8b. near-duplicates 1 to 3 days apart: flagged only, never drafted
+    near: dict[tuple, list] = defaultdict(list)
+    for g in gl:
+        nm = _norm_name(g["name"])
+        if nm and g["net"] != 0 and g["row"] not in voided:
+            near[(g["account"], nm, g["net"])].append(g)
+    seen_pairs: set[tuple] = set()
+    for rows in near.values():
+        rows.sort(key=lambda r: (r["date"], r["row"]))
+        for first, later in zip(rows, rows[1:]):
+            gap = (later["date"] - first["date"]).days
+            pair = (first["txn_id"], later["txn_id"])
+            if 1 <= gap <= POSSIBLE_DUP_DAYS and pair[0] != pair[1] and pair not in seen_pairs and later["txn_id"] not in dup_of:
+                seen_pairs.add(pair)
+                add("POSSIBLE_DUPLICATE_TXN", WARN, f"{pair[1]} looks like {pair[0]}: same name, account and {side(later['net'])}, {gap} day(s) apart. "
+                    "Not drafted: compare the documents.", pair[1], later["row"], later["net"])
 
     # 9. clearing accounts
     for name, a in accounts.items():
@@ -331,7 +395,8 @@ def audit(tb_path: Path, gl_path: Path, ar_path: Path, ap_path: Path, period_end
     return {"exceptions": exc, "findings": findings, "ajes": ajes, "tb_rows": tb_rows, "tb_totals": totals, "counts": counts,
             "points": points, "grade": grade, "exposure": sum((e.impact for e in exc if e.finding.code not in DETAIL_CODES), ZERO),
             "tie": [("Accounts Receivable", "AR aging", ar_total, ar_tb, ar_var), ("Accounts Payable", "AP aging", ap_total, ap_tb, ap_var)],
-            "tb_debits": tot_d, "tb_credits": tot_c, "gl_ignored": gl_ignored}
+            "tb_debits": tot_d, "tb_credits": tot_c, "gl_ignored": gl_ignored,
+            "gl_excluded": [g for g in gl_all if g["date"] > period_end], "gl_balances": gl_balances}
 
 
 # ------------------------------------------------------------------ report
@@ -371,11 +436,20 @@ h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neu
 .filter-bar label:hover{background:#EEF2F6;color:#0F2942}
 .filter-wrap input.flt-all:checked ~ .filter-bar label.lbl-all,
 .filter-wrap input.flt-block:checked ~ .filter-bar label.lbl-block,
-.filter-wrap input.flt-warn:checked ~ .filter-bar label.lbl-warn{background:#0F2942;color:#fff;border-color:#0F2942}
+.filter-wrap input.flt-warn:checked ~ .filter-bar label.lbl-warn,
+.filter-wrap input.flt-info:checked ~ .filter-bar label.lbl-info{background:#0F2942;color:#fff;border-color:#0F2942}
 .filter-wrap input.flt-block:checked ~ table tbody tr.row-warn,
 .filter-wrap input.flt-block:checked ~ table tbody tr.row-info{display:none}
 .filter-wrap input.flt-warn:checked ~ table tbody tr.row-block,
 .filter-wrap input.flt-warn:checked ~ table tbody tr.row-info{display:none}
+.filter-wrap input.flt-info:checked ~ table tbody tr.row-block,
+.filter-wrap input.flt-info:checked ~ table tbody tr.row-warn{display:none}
+.fix-guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:12px;margin:10px 0 20px}
+.fix-card{border:1px solid #CBD5E1;border-radius:6px;padding:11px 14px;break-inside:avoid;background:#fff}
+.fix-card ol{margin:6px 0 0;padding-left:18px;font-size:8.8pt}
+.audit-foot{margin-top:30px}.audit-foot td{padding:6px 10px}
+details.appendix{margin:14px 0 20px}details.appendix summary{cursor:pointer;font-weight:700;color:#0F2942}
+@media print{details.appendix::details-content{content-visibility:visible;height:auto}}
 table{width:100%;border-collapse:collapse;font-size:9.3pt;line-height:1.55;margin:12px 0 22px}
 thead th{background:#F1F5F9;color:#0F2942;text-align:left;padding:11px 12px;border-top:1px solid #CBD5E1;border-bottom:2px solid #0F2942;font-weight:700;font-size:8.2pt;text-transform:uppercase;letter-spacing:.04em;vertical-align:bottom}
 td{padding:11px 12px;border-bottom:1px solid #E2E8F0;vertical-align:top;color:#1E293B;overflow-wrap:break-word}
@@ -388,11 +462,11 @@ tr.tot td{font-weight:700;border-top:1.5px solid #94A3B8;border-bottom:3px doubl
 tr.tot.tot-bad td{color:#B91C1C;background:#FEF2F2}
 tr.row-block td:first-child{border-left:4px solid #DC2626}
 tr.row-warn td:first-child{border-left:4px solid #EAB308}
-tr.row-info td:first-child{border-left:4px solid #64748B}
+tr.row-info td:first-child{border-left:4px solid #0284C7}
 .badge{display:inline-block;font-size:7.6pt;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:3px 8px;border-radius:3px;white-space:nowrap}
 .badge.block{color:#991B1B;background:#FEE2E2;border:1px solid #FCA5A5}
-.badge.warn{color:#713F12;background:#FEF9C3;border:1px solid #FACC15}
-.badge.info{color:#334155;background:#F1F5F9;border:1px solid #CBD5E1}
+.badge.warn{color:#713F12;background:#FEF9C3;border:1px solid #EAB308}
+.badge.info{color:#075985;background:#E0F2FE;border:1px solid #0284C7}
 .issue-title{font-weight:700;color:#0F172A;font-size:9.4pt;display:block;margin-bottom:4px}
 .issue-meta{font-size:8.1pt;color:#475569;display:block;line-height:1.45}
 .issue-meta code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:7.6pt;color:#475569;background:#F1F5F9;padding:1px 5px;border-radius:3px}
@@ -445,6 +519,14 @@ CODE_TITLES = {
     "DUPLICATE_TXN": "Duplicate Transaction Detected",
     "CLEARING_BALANCE": "Non-Zero Clearing Account Balance",
     "AJE_IN_LOCKED_PERIOD": "Draft Entries Dated Inside Locked Period",
+    "UNBALANCED_GL_TXN": "Unbalanced General Ledger Transaction",
+    "DIRECT_SUBLEDGER_JE": "Entry Posted Straight to AR / AP",
+    "POSSIBLE_DUPLICATE_TXN": "Possible Duplicate (Days Apart)",
+    "ACCOUNTING_EQ_CHECK": "Accounting Equation Cannot Be Proved",
+    "ACCOUNT_NAME_DRIFT": "Same Account Named Differently Across Entities",
+    "PRIOR_RE_CHANGE": "Retained Earnings Moved Mid-Year",
+    "AMBIGUOUS_BANK_MATCH": "Two Bank Deposits Fit One Payout",
+    "AMBIGUOUS_GL_MATCH": "Two Ledger Credits Fit One Payout",
     "ENTITY_TB_OUT_OF_BALANCE": "Entity Trial Balance Out of Balance",
     "SCHEDULE_MISSING": "Missing Supporting Balance Sheet Schedule",
     "SCHEDULE_VARIANCE": "Schedule Balance Differs from Trial Balance",
@@ -587,18 +669,30 @@ def filterable_findings_table(uid: str, headers: list, rows: list, row_classes: 
     total = len(rows)
     b_cnt = counts.get("block", 0)
     w_cnt = counts.get("warn", 0)
+    i_cnt = counts.get("info", 0)
     tbl = table(headers, rows, row_classes=row_classes)
     return (
         f'<div class="filter-wrap">'
         f'<input type="radio" name="flt-{uid}" id="flt-{uid}-all" class="flt-radio flt-all" checked>'
         f'<input type="radio" name="flt-{uid}" id="flt-{uid}-block" class="flt-radio flt-block">'
         f'<input type="radio" name="flt-{uid}" id="flt-{uid}-warn" class="flt-radio flt-warn">'
+        f'<input type="radio" name="flt-{uid}" id="flt-{uid}-info" class="flt-radio flt-info">'
         f'<div class="filter-bar"><span class="flt-lbl">Filter view:</span>'
         f'<label for="flt-{uid}-all" class="lbl-all">All ({total})</label>'
         f'<label for="flt-{uid}-block" class="lbl-block">Blocking ({b_cnt})</label>'
         f'<label for="flt-{uid}-warn" class="lbl-warn">Warnings ({w_cnt})</label>'
+        f'<label for="flt-{uid}-info" class="lbl-info">Info ({i_cnt})</label>'
         f'</div>{tbl}</div>'
     )
+
+
+def fix_guide(codes) -> str:
+    """One "How to fix" card per finding code present, in register order."""
+    cards = "".join(
+        f'<div class="fix-card"><span class="issue-title">{_h(code_title(c))}</span><span class="issue-meta"><code>{_h(c)}</code></span>'
+        f'<ol>{"".join(f"<li>{_h(step)}</li>" for step in HOW_TO_FIX[c])}</ol></div>'
+        for c in dict.fromkeys(codes) if c in HOW_TO_FIX)
+    return f'<h3>How to fix</h3><div class="fix-guide">{cards}</div>' if cards else ""
 
 
 def signoff_block() -> str:
@@ -697,6 +791,7 @@ def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
         )
     else:
         out.append("<p>No exceptions found.</p>")
+    out.append(fix_guide(e.finding.code for e in r["exceptions"]))
 
     out.append("<h2>4. Proposed adjusting journal entries</h2>" + status_line())
     if r["ajes"]:
@@ -733,7 +828,9 @@ def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
             f'(Total Debits {fmt(r["tb_debits"])} vs. Total Credits {fmt(r["tb_credits"])}; see Finding <code>TB_OUT_OF_BALANCE</code> above). '
             f'Because all {len(r["ajes"])} drafted AJEs are balanced double-entry journals (Debits {fmt(tot_aje_dr)} = Credits {fmt(tot_aje_dr)}, net effect <strong>0.00</strong>), '
             f'they cannot clear a one-sided source ledger error. CloseTie intentionally preserves the <strong>{fmt(tbt["adjusted_net"])}</strong> difference rather than forcing an unsupported plug; locate and correct the one-sided entry in the source ledger before posting these AJEs.</p>'
-            "</div>"
+            + ("<p>Every general ledger transaction through the period end balances, so the gap comes from a missing or truncated account row, "
+               "or a corrupted opening balance, in the trial balance.</p>" if r["gl_balances"] else "")
+            + "</div>"
         )
 
     tb_extra_footer = [
@@ -761,16 +858,23 @@ def build_html(company: str, period_end: date, lock_date: date, r: dict) -> str:
         )
     )
 
+    if r["gl_excluded"]:
+        out.append(
+            f'<details class="appendix"><summary>Appendix: {len(r["gl_excluded"])} general ledger line(s) dated after {period_end}, excluded from this audit</summary>'
+            + table([("Date", "d"), ("Txn", "i"), ("Account", 0), ("Name", 0), ("Debit", 1), ("Credit", 1)],
+                    [[g["date"], g["txn_id"], g["account"], g["name"], fmt(g["debit"]), fmt(g["credit"])] for g in r["gl_excluded"]])
+            + "</details>")
+
     out.append(
         "<h2>6. Sign-off</h2>"
         + signoff_block()
-        + '<p class="note">Partner sign-off is required for equity reclassifications. No entry above has been posted anywhere; reviewer approval is required before posting.</p></main></body></html>'
+        + '<p class="note">Partner sign-off is required for equity reclassifications. No entry above has been posted anywhere; reviewer approval is required before posting.</p>' + footer_html(r.get("inputs", []), r.get("run_at", "")) + '</main></body></html>'
     )
     return "".join(out)
 
 
 # ------------------------------------------------------------------ entry point
-def run_cleanup_audit(in_dir, out_dir, *, period_end, lock_date, company: str) -> dict:
+def run_cleanup_audit(in_dir, out_dir, *, period_end, lock_date, company: str, inputs: list | None = None) -> dict:
     src, dst = Path(in_dir), Path(out_dir)
     if not src.is_dir():
         raise InputError(f"--in: not a folder: {src}")
@@ -781,6 +885,9 @@ def run_cleanup_audit(in_dir, out_dir, *, period_end, lock_date, company: str) -
     except ValueError as exc:
         raise InputError(str(exc)) from None
     r = audit(src / "trial_balance.csv", src / "general_ledger.csv", src / "ar_aging.csv", src / "ap_aging.csv", period_end, lock_date)
+
+    r["inputs"] = inputs or [csv_record(src / n) for n in ("trial_balance.csv", "general_ledger.csv", "ar_aging.csv", "ap_aging.csv")]
+    r["run_at"] = run_timestamp()
 
     write_csv(dst / "findings.csv", FINDING_OUT_FIELDS,
               ({**e.finding.as_row(), "dollar_impact": e.impact} for e in r["exceptions"]), guard_formulas=True)
@@ -799,6 +906,7 @@ def run_cleanup_audit(in_dir, out_dir, *, period_end, lock_date, company: str) -
         "risk_points": r["points"], "tb_difference": r["tb_debits"] - r["tb_credits"],
         "tb_unadjusted_total": r["tb_totals"]["unadjusted_net"], "tb_adjusted_total": r["tb_totals"]["adjusted_net"],
         "aje_net_effect": r["tb_totals"]["aje_adjustment"], "gl_rows_after_period_end_ignored": r["gl_ignored"],
+        "inputs": r["inputs"], "run_at_utc": r["run_at"],
     }
     write_json(dst / "summary.json", summary)
     summary["out"] = str(dst)

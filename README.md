@@ -2,9 +2,27 @@
 
 Offline, deterministic month-end close, forensic cleanup, and reconciliation workpapers in Python (standard library only).
 
+## Non-Technical Quick Start (Double-Click, No Terminal)
+
+1. Install Python 3.10 or newer from python.org/downloads (once).
+2. On GitHub press **Code**, then **Download ZIP**, and unzip it.
+3. Double-click **Start CloseTie.command** (Mac) or **Start CloseTie.bat** (Windows). Your browser opens CloseTie.
+4. Press **Try Sample Pack** to see it work on fictional companies, or drag your own `.csv` or `.xlsx` exports onto the page. Check the column matches, fill in the dates, press **Run check**.
+5. Press **Download Pack (.zip)** to keep the report, CSVs and your reviewer notes. Press **Quit Server** when done: uploaded files are deleted.
+
+The first time, a Mac may refuse to open a downloaded file. Open **System Settings**, **Privacy & Security**, and press **Open Anyway**. Windows may show a blue notice: press **More info**, then **Run anyway**.
+
+The page is served only to your own computer (`127.0.0.1`), so it works in airplane mode.
+
+What your files need:
+
+- A trial balance needs an **account type** column (Bank, Accounts Receivable, Equity and so on). The QuickBooks trial balance export has none, so add one.
+- A ledger needs separate **debit** and **credit** columns and a transaction number.
+- If a date such as `04/05/2026` could be read two ways, CloseTie stops and asks you to pick the date format.
+
 ## Why Offline & Deterministic
 
-CloseTie reads CSV exports from your accounting system and writes review files. It never opens a network connection.
+CloseTie reads CSV or Excel exports from your accounting system and writes review files. It never opens an outbound network connection (`closetie ui` only listens on your own computer).
 
 - No external AI calls and no cloud ledger uploads, so client data stays on the machine. This supports strict confidentiality duties such as IRS Section 7216 and the FTC Safeguards Rule.
 - The same input always gives the same output. Money is `Decimal` with half-up rounding, never `float`.
@@ -16,11 +34,14 @@ CloseTie reads CSV exports from your accounting system and writes review files. 
 
 | Command | What it checks | Files it writes |
 |---|---|---|
+| `ui` | Opens the browser workspace for the three checks below (`--port`, `--no-browser`) | Downloads a `.zip` workpaper pack |
 | `cleanup-audit` | Trial balance equilibrium, Opening Balance Equity, Undeposited Funds aging, suspense accounts, AR and AP tie-out to aging, stale uncleared bank items, entries backdated into a locked period, duplicate transactions, clearing accounts | `findings.csv`, `draft_ajes.csv`, `before_after_tb.csv`, `summary.json`, [`cleanup_audit_pack.html`](examples/output/cleanup_audit/cleanup_audit_pack.html) |
 | `close-binder` | Balance sheet accounts against supporting schedules, month over month flux, intercompany tie-out with draft eliminations, consolidated trial balance | `bs_tieout.csv`, `flux_analysis.csv`, `ic_eliminations.csv`, `elimination_jes.csv`, `consolidated_tb.csv`, `findings.csv`, `summary.json`, [`close_binder.html`](examples/output/close_binder/close_binder.html) |
 | `clearing-rec` | Stripe or PayPal payouts against bank deposits and the clearing account: payout math, unbooked fees, refunds, disputes and reserves, settlement lag, unexplained clearing balance | `three_way_rec.csv`, `clearing_ajes.csv`, `findings.csv`, `summary.json`, [`clearing_rec_report.html`](examples/output/clearing_rec/clearing_rec_report.html) |
 
-Each command takes `--in` (folder of CSVs), `--out` (folder for results), `--period-end`, and `--strict`. With `--strict` the exit code is 1 when any finding blocks. Exit codes: 0 success, 1 blocking findings under `--strict`, 2 bad input.
+Also checked: ledger transactions that do not balance, entries posted straight to AR or AP when the aging fails to tie, possible duplicates days apart, the accounting equation per entity and consolidated, account names that drift between entities, mid-year Retained Earnings movement, and two equally likely bank or ledger matches (never picked for you). The binder also writes `accounting_equation.csv`. Every finding carries a short How to fix checklist, and every report ends with the input files' SHA-256 fingerprints and run time.
+
+The last three commands take `--in` (folder of CSVs), `--out` (folder for results), `--period-end`, and `--strict`. With `--strict` the exit code is 1 when any finding blocks. Exit codes: 0 success, 1 blocking findings under `--strict`, 2 bad input.
 
 ## Quick Start
 
@@ -62,7 +83,7 @@ pip install -e ".[dev]" && python -m pytest -q
 
 ## Limits
 
-The checks were developed and tested on synthetic data only. Treat every finding as a prompt for review, not as a conclusion.
+The checks were developed and tested on synthetic data only. The importer has not been tried on real QuickBooks, Xero, Stripe or PayPal export files, and the double-click launchers have not been tried on a real Mac or Windows computer. On the command line a slash date is still read as US `MM/DD/YYYY`; the browser app asks instead. Treat every finding as a prompt for review, not as a conclusion.
 
 ## License
 

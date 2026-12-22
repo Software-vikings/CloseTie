@@ -99,14 +99,47 @@ def write_csv(path, fieldnames: Sequence[str], rows: Iterable[dict], *, guard_fo
     return p
 
 
-def parse_date(text) -> date:
-    """Accept ISO (2026-11-30) or US (11/30/2026). Anything else is an error."""
+DATE_FORMATS = ("auto-iso", "mdy", "dmy")
+_NUMERIC_DATE = re.compile(r"(\d{1,2})([/.-])(\d{1,2})\2(\d{4})")
+_ISO_DATE = re.compile(r"(\d{4})-(\d{1,2})-(\d{1,2})")
+_WORD_DATES = ("%d %b %Y", "%d %B %Y", "%b %d, %Y", "%B %d, %Y", "%d-%b-%Y", "%d-%b-%y")
+
+
+def parse_date(text, date_format: str | None = None) -> date:
+    """Parse a date.
+
+    Without `date_format` (the command line): ISO (2026-11-30) or US (11/30/2026), as before.
+    With "auto-iso": ISO, a written month, or a numeric date that can only be read one way; 04/05/2026 is an
+    InputError because it could be 5 April or 4 May. With "mdy" or "dmy": numeric dates are read in that order.
+    """
     if isinstance(text, date):
         return text
     s = str(text).strip()
-    for fmt in ("%Y-%m-%d", "%m/%d/%Y"):
+    if date_format is None:
+        for fmt in ("%Y-%m-%d", "%m/%d/%Y"):
+            try:
+                return datetime.strptime(s, fmt).date()
+            except ValueError:
+                continue
+        raise ValueError(f"unrecognised date {s!r} (use YYYY-MM-DD or MM/DD/YYYY)")
+    if date_format not in DATE_FORMATS:
+        raise InputError(f"unknown date format {date_format!r}")
+    s = re.sub(r"[T ]\d{1,2}:\d{2}.*$", "", s)                 # drop a time of day
+    m = _ISO_DATE.fullmatch(s)
+    if m:
+        return date(int(m[1]), int(m[2]), int(m[3]))
+    for fmt in _WORD_DATES:
         try:
             return datetime.strptime(s, fmt).date()
         except ValueError:
             continue
-    raise ValueError(f"unrecognised date {s!r} (use YYYY-MM-DD or MM/DD/YYYY)")
+    m = _NUMERIC_DATE.fullmatch(s)
+    if not m:
+        raise ValueError(f"unrecognised date {s!r}")
+    a, b, year = int(m[1]), int(m[3]), int(m[4])
+    if date_format == "auto-iso":
+        if a <= 12 and b <= 12 and a != b:
+            raise InputError(f"ambiguous date {s!r}: choose MM/DD/YYYY (US) or DD/MM/YYYY (UK / India / Intl)")
+        date_format = "dmy" if a > 12 else "mdy"
+    month, day = (a, b) if date_format == "mdy" else (b, a)
+    return date(year, month, day)

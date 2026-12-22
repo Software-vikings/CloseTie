@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "closetie"
-version = "1.0.0"
+version = "2.0.0"
 description = "Offline, deterministic month-end close, forensic cleanup, and reconciliation workpapers (standard library only)."
 readme = "README.md"
 license = { text = "Proprietary - All Rights Reserved" }
@@ -19,6 +19,9 @@ closetie = "closetie.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+closetie = ["ui_assets/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

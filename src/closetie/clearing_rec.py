@@ -24,7 +24,8 @@ from datetime import date, timedelta
 from decimal import Decimal
 from pathlib import Path
 
-from .cleanup_audit import CSS, STATUS, Raw, _h, brief_box, code_cell, code_title, filterable_findings_table, fmt, issue_cell, memo_strip, render_journal_entries, side, sev_label, signoff_block, status_line, table
+from .provenance import csv_record, footer_html, run_timestamp
+from .cleanup_audit import fix_guide, CSS, STATUS, Raw, _h, brief_box, code_cell, code_title, filterable_findings_table, fmt, issue_cell, memo_strip, render_journal_entries, side, sev_label, signoff_block, status_line, table
 REC_CSS = "@page{size:letter landscape;margin:11mm}@media print{body{font-size:8.9pt}table{font-size:8.2pt}thead th{padding:7px 7px}td{padding:6px 7px}}"
 from .findings import BLOCK, FINDING_FIELDS, INFO, WARN, Finding, summarize, write_json
 from .money import q, to_money
@@ -148,13 +149,16 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
     rx = {i: re.compile(r"(?<![A-Za-z0-9])" + re.escape(i) + r"(?![A-Za-z0-9])", re.I) for i in ids}
     led = {p["id"]: {"sales": ZERO, "fees": ZERO, "refunds": ZERO, "disputes": ZERO, "reserve": ZERO, "payout": [], "other": ZERO} for p in payouts}
     untagged = []
+    nets = {p["id"]: p["net"] for p in payouts}
     for g in gl:
         pid = next((i for i in ids if rx[i].search(g["memo"])), None)
         if pid is None or pid not in led:
             untagged.append(g)
             continue
         e, amount = led[pid], abs(g["net"])
-        if g["net"] > 0:
+        if g["net"] > 0 and nets[pid] < 0 and classify_credit(g["memo"]) == "payout":
+            e["payout"].append(g)                               # clawback: the processor debited the bank
+        elif g["net"] > 0:
             if re.search(r"reserve", g["memo"], re.I):
                 e["reserve"] -= amount                          # reserve released
             else:
@@ -170,19 +174,30 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
         if not e["payout"] and p["net"] != 0:
             near = [g for g in untagged if g["net"] == -p["net"] and -UNTAGGED_BEFORE_DAYS <= (g["date"] - p["date"]).days <= UNTAGGED_AFTER_DAYS]
             hit = min(near, key=lambda g: (abs((g["date"] - p["date"]).days), g["row"]), default=None)
-            if hit:
+            tied = [g for g in near if hit and abs((g["date"] - p["date"]).days) == abs((hit["date"] - p["date"]).days)]
+            if len(tied) > 1:                                   # never pick between equals
+                p["gl_tie"] = tied
+            elif hit:
                 untagged.remove(hit)
                 e["payout"].append(hit)
 
     # bank matching
     for p in sorted(payouts, key=lambda x: (x["date"], x["id"])):
-        cands = [b for b in bank if not b["used"] and b["amount"] == p["net"]]
+        cands = [b for b in bank if not b["used"] and b["amount"] == p["net"]
+                 and (rx[p["id"]].search(b["desc"] + " " + b["ref"]) or not any(r.search(b["desc"] + " " + b["ref"]) for r in rx.values()))]
         if p["net"] == 0 or not cands:
             p["bank"] = None
             continue
         cands.sort(key=lambda b: (0 if rx[p["id"]].search(b["desc"] + " " + b["ref"]) else 1, 0 if b["date"] >= p["date"] else 1, abs((b["date"] - p["date"]).days)))
-        p["bank"] = cands[0]
-        cands[0]["used"] = True
+        first = cands[0]
+        tied = [b for b in cands if abs((b["date"] - p["date"]).days) == abs((first["date"] - p["date"]).days)]
+        if len(tied) > 1 and not any(rx[p["id"]].search(b["desc"] + " " + b["ref"]) for b in cands):
+            p["bank"], p["bank_tie"] = None, tied
+            for b in tied:
+                b["used"] = True
+            continue
+        p["bank"] = first
+        first["used"] = True
 
     rec_rows = []
     for p in payouts:
@@ -230,6 +245,11 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
                 add(code, WARN, f"{pid}: {P} deducted {fmt(want)} for {label}, but it was never booked. Draft AJE records it against clearing.", pid, p["row"], want, pid)
                 memo = f"Record {label} for {pid}"
                 new_aje(code, [(A[acct], want, ZERO, memo), (A["clearing"], ZERO, want, memo)])
+        for code, tie, what in (("AMBIGUOUS_BANK_MATCH", p.get("bank_tie"), "bank deposits"), ("AMBIGUOUS_GL_MATCH", p.get("gl_tie"), "ledger credits")):
+            if tie:
+                refs = ", ".join(str(t.get("ref") or t.get("txn")) + f" on {t['date']}" for t in tie)
+                add(code, WARN, f"{pid}: {len(tie)} {what} of {fmt(abs(p['net']))} are equally close and none names the payout ({refs}). Not matched: a person must choose.",
+                    pid, tie[0]["row"], p["net"], pid)
         # 2. bank and ledger timing
         if b is not None:
             lag = bdays(p["date"], b["date"])
@@ -237,11 +257,11 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
                 add("BANK_BEFORE_PAYOUT", WARN, f"{pid}: the bank shows {b['date']}, before the payout date {p['date']}.", pid, b["row"], p["net"], pid)
             elif lag > MAX_LAG_BDAYS:
                 add("SETTLEMENT_LAG", WARN, f"{pid}: the deposit arrived {lag} business days after the payout date; normal is 0 to {MAX_LAG_BDAYS}.", pid, b["row"], p["net"], pid)
-        elif p["net"] != 0:
+        elif p["net"] != 0 and not p.get("bank_tie"):
             age = (period_end - p["date"]).days
             sev = aged_severity(age)
             info_flag |= sev == INFO
-            add("PAYOUT_NOT_DEPOSITED", sev, f"{pid}: net {fmt(p['net'])} paid out {age} days ago and not in the bank deposits"
+            add("PAYOUT_NOT_DEPOSITED", sev, f"{pid}: net {fmt(p['net'])} {'clawback (net debit)' if p['net'] < 0 else 'paid out'} {age} days ago and not in the bank deposits"
                 f"{' (the ledger already records it)' if e['payout'] else ''}.", pid, p["row"], p["net"], pid)
         if e["payout"]:
             if gl_amt != p["net"]:
@@ -250,7 +270,7 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
                 gap = abs((gl_date - b["date"]).days)
                 add("GL_TIMING", BLOCK if gap > AGED_BLOCK_DAYS else WARN, f"{pid}: the ledger records the payout on {gl_date}, the bank on {b['date']} ({gap} days apart).",
                     pid, e["payout"][0]["row"], p["net"], pid)
-        elif b is not None:
+        elif b is not None and not p.get("gl_tie"):
             age = (period_end - b["date"]).days
             sev = aged_severity(age)
             info_flag |= sev == INFO
@@ -288,7 +308,18 @@ def audit(src: Path, processor: str, period_end: date) -> dict:
         add("CLEARING_BALANCE", INFO, f"{A['clearing']} is {fmt(balance)}: fully explained by drafted entries and payouts awaiting a ledger credit.", A["clearing"])
 
     found.sort(key=lambda x: (SEV_RANK[x[0].severity], -x[1], x[0].code, x[0].ref))
-    return {"found": found, "ajes": ajes, "rec": rec_rows, "payouts": payouts, "led": led, "processor": P, "accounts": A, "ignored": ignored,
+    causes = []
+    if unexplained != 0:
+        for g in untagged:
+            causes.append((f"Untagged ledger entry {g['txn']} on {g['date']} ({g['memo'] or 'no memo'})", g["net"]))
+        for p in payouts:
+            gap = p["net"] - (p["gross"] - p["fees"] - p["refunds"] - p["disputes"] - p["reserve"])
+            if gap:
+                causes.append((f"Payout math discrepancy on {p['id']}", gap))
+        for f, impact in found:
+            if f.code.endswith("_MISMATCH") or f.code in ("SALES_NOT_IN_GL", "AMBIGUOUS_GL_MATCH"):
+                causes.append((f"{code_title(f.code)}: {f.ref}", impact))
+    return {"found": found, "causes": causes, "ajes": ajes, "rec": rec_rows, "payouts": payouts, "led": led, "processor": P, "accounts": A, "ignored": ignored,
             "walk": {"balance": balance, "aje_effect": aje_effect, "awaiting": awaiting, "unexplained": unexplained}}
 
 
@@ -404,6 +435,7 @@ def build_html(period_end: date, r: dict, counts: dict) -> str:
         )
     else:
         out.append("<h2>3. Findings register</h2><p>No findings.</p>")
+    out.append(fix_guide(f.code for f, _ in r["found"]))
 
     out.append("<h2>4. Proposed adjusting journal entries</h2>" + status_line())
     if r["ajes"]:
@@ -436,16 +468,19 @@ def build_html(period_end: date, r: dict, counts: dict) -> str:
             extra_footer_rows=[(["Unexplained (should be 0.00)", fmt(w["unexplained"])], "tot tot-bad" if w["unexplained"] != 0 else "tot")],
         )
     )
+    if r["causes"]:
+        out.append("<h3>Candidate causes of the unexplained residual</h3>"
+                   + table([("Candidate cause (check each; they need not add up to the residual)", 0), ("Amount", 1)], [[t, fmt(v)] for t, v in r["causes"]]))
     out.append(
         '<p class="note">Booking model: sales debit clearing at gross; processing fees, refunds, disputes, and reserves credit clearing; bank payouts credit clearing for net cash received. Ledger lines tie to payouts via the payout ID in the memo.</p>'
         "<h2>6. Sign-off</h2>"
         + signoff_block()
-        + '<p class="note">Nothing here has been posted. Draft entries require reviewer approval before posting.</p></main></body></html>'
+        + '<p class="note">Nothing here has been posted. Draft entries require reviewer approval before posting.</p>' + footer_html(r.get("inputs", []), r.get("run_at", "")) + '</main></body></html>'
     )
     return "".join(out)
 
 
-def run_clearing_rec(in_dir, out_dir, *, processor: str, period_end) -> dict:
+def run_clearing_rec(in_dir, out_dir, *, processor: str, period_end, inputs: list | None = None) -> dict:
     src, dst = Path(in_dir), Path(out_dir)
     if not src.is_dir():
         raise InputError(f"--in: not a folder: {src}")
@@ -457,6 +492,8 @@ def run_clearing_rec(in_dir, out_dir, *, processor: str, period_end) -> dict:
     except ValueError as exc:
         raise InputError(str(exc)) from None
     r = audit(src, processor, period_end)
+    r["inputs"] = inputs or [csv_record(src / n) for n in ("processor_payouts.csv", "bank_deposits.csv", "clearing_gl.csv")]
+    r["run_at"] = run_timestamp()
     counts = summarize([f for f, _ in r["found"]])
     write_csv(dst / "three_way_rec.csv", REC_FIELDS, r["rec"])
     write_csv(dst / "clearing_ajes.csv", AJE_FIELDS, ({"aje_id": a.aje_id, "date": period_end, "account": acct, "debit": d if d else "", "credit": c if c else "",
@@ -468,7 +505,8 @@ def run_clearing_rec(in_dir, out_dir, *, processor: str, period_end) -> dict:
                "matched_three_way": sum(x["status"] == "MATCHED" for x in r["rec"]), "counts": counts, "aje_count": len(r["ajes"]),
                "clearing_balance": w["balance"], "aje_effect_on_clearing": w["aje_effect"], "payouts_awaiting_ledger_credit": w["awaiting"],
                "unexplained_clearing": w["unexplained"], "total_dollar_exposure": sum((imp for f, imp in r["found"] if f.severity != INFO), ZERO),
-               "rows_after_period_end_ignored": r["ignored"]}
+               "rows_after_period_end_ignored": r["ignored"], "inputs": r["inputs"], "run_at_utc": r["run_at"],
+               "residual_candidates": [{"cause": t, "amount": v} for t, v in r["causes"]]}
     write_json(dst / "summary.json", summary)
     summary["out"] = str(dst)
     return summary

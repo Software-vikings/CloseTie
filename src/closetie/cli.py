@@ -45,12 +45,19 @@ def _build_parser() -> argparse.ArgumentParser:
     cr.add_argument("--period-end", required=True, help="YYYY-MM-DD; ages are counted to this day")
     cr.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
     cr.add_argument("--out", required=True)
+
+    ui = sub.add_parser("ui", help="open the local browser workspace (127.0.0.1 only, no internet)")
+    ui.add_argument("--port", type=int, default=8765)
+    ui.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     args = _build_parser().parse_args(argv)
     try:
+        if args.command == "ui":
+            from .webapp import serve
+            return serve(args.port, open_browser=not args.no_browser)
         if args.command == "cleanup-audit":
             from .cleanup_audit import run_cleanup_audit
             summary = run_cleanup_audit(args.in_dir, args.out, period_end=args.period_end, lock_date=args.lock_date, company=args.company)
