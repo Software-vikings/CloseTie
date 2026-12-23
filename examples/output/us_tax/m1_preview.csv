@@ -1,0 +1,8 @@
+account,deductible_pct,reason,book_expense,tax_deductible,m1_add_back
+Business Meals,50,Business meals,860.00,430.00,430.00
+Computer Equipment,100,Ordinary business expense,4800.00,4800.00,0.00
+Entertainment,0,Client entertainment,640.00,0.00,640.00
+Events,100,Company-wide social event,3100.00,3100.00,0.00
+Fines and Penalties,0,Government fines and penalties,275.00,0.00,275.00
+Meals & Entertainment,review,Mixes meals (50%) and entertainment (0%): split the account,1200.00,,
+Office Supplies,100,Ordinary business expense,210.40,210.40,0.00

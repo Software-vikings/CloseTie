@@ -1,0 +1,7 @@
+vendor,entity_type,reportable,card_or_app_excluded,status
+Bluepeak Consulting Inc,c_corp,9000.00,0.00,EXEMPT_CORPORATION
+Cedar Office Supply,llc,0.00,4200.00,BELOW_THRESHOLD
+Dana Whitfield Design,individual,2300.00,0.00,1099_NEC_REQUIRED
+Harbor Legal Law PC,c_corp,2600.00,0.00,1099_NEC_REQUIRED
+Maple Street Properties,partnership,24000.00,0.00,REVIEW_1099_MISC
+R. Osei Photography,not given,2300.00,0.00,REVIEW_ENTITY_TYPE

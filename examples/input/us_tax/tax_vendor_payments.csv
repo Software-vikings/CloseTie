@@ -1,0 +1,8 @@
+date,vendor,amount,method,entity_type,category
+2026-03-31,Dana Whitfield Design,1400.00,ach,individual,services
+2026-08-31,Dana Whitfield Design,900.00,check,individual,services
+2026-05-15,Harbor Legal Law PC,2600.00,ach,c_corp,attorney
+2026-06-01,Bluepeak Consulting Inc,9000.00,ach,c_corp,services
+2026-07-09,Cedar Office Supply,4200.00,card,llc,services
+2026-09-20,R. Osei Photography,2300.00,zelle,,services
+2026-02-01,Maple Street Properties,24000.00,check,partnership,rent

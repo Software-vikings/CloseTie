@@ -1,0 +1,4 @@
+date,vendor,vendor_state,ship_to_state,amount,tax_paid,item_type,account
+2026-07-18,Summit Fixtures,OR,TX,3800.00,0.00,goods,Office Equipment
+2026-09-04,Ledgerly Cloud,MT,TX,2400.00,0.00,saas,Software Subscriptions
+2026-10-22,Parkway Print,TX,TX,640.00,52.80,goods,Marketing

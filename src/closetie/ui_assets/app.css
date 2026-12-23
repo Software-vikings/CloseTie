@@ -181,3 +181,17 @@ table.stmt tr.grand td{font-weight:700;border-bottom:3px double var(--edge)}
 .row.between{justify-content:space-between}
 @media (max-width:1100px){.split{grid-template-columns:minmax(0,1fr)}}
 #side .tb-card th,#side .tb-card td{padding-left:6px;padding-right:6px;font-size:12px}
+
+#nav a{display:flex;align-items:center;gap:11px;color:#A3A098;font-size:13px;font-weight:500;padding:8px 10px;border-radius:7px;text-decoration:none}
+#nav a:hover{color:#ECEAE4;background:rgba(255,255,255,.04)}
+#nav .group{font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:#6F6C66;padding:12px 10px 4px}
+.slots{display:grid;gap:10px;margin:12px 0}
+.slots label{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+#nav button,#nav a{padding-top:5px;padding-bottom:5px}#nav .group{padding-top:8px}#nav hr{margin:6px}
+textarea[data-form="text"]{width:100%;min-height:120px;margin:4px 0 12px;font:12.5px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--edge);border-radius:8px;padding:10px}
+.full>.card,.full>section{margin-bottom:14px}
+.badge{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 8px;white-space:nowrap}
+.badge.good{background:#E7F4EC;color:var(--green)}.badge.watch{background:#FDF3CF;color:#7A5B00}.badge.bad{background:#FDE8E7;color:var(--red)}.badge.info{background:#E4F2FB;color:#05639A}
+table.queue select{max-width:260px;width:100%}table.queue td,table.ratios td{vertical-align:top}table.queue td:first-child{max-width:260px;overflow-wrap:anywhere}
+.events{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin-top:10px}.events button{text-align:left}
+.register .toolbar{flex-wrap:wrap}

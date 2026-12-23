@@ -1,0 +1,2 @@
+Pyodide 314.0.8 (https://github.com/pyodide/pyodide), Mozilla Public License 2.0, shipped unchanged.
+Licence text: https://www.mozilla.org/en-US/MPL/2.0/

@@ -1,0 +1,270 @@
+[
+  {
+    "event_id": "UK_EVT_001",
+    "domain": "UK VAT",
+    "title": "Quarterly MTD VAT Return & Settlement (Boxes 1\u20139)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "2230",
+        "account": "VAT Control Account (Output VAT)",
+        "amount": "Box 3 Total Output VAT"
+      },
+      {
+        "side": "Cr",
+        "code": "2230",
+        "account": "VAT Control Account (Input VAT)",
+        "amount": "Box 4 Reclaimable Input VAT"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Business Bank Account (if Box 5 payable)",
+        "amount": "Box 5 Net VAT Paid to HMRC"
+      }
+    ],
+    "rules": "File digitally via MTD-compatible software and pay by 1 calendar month + 7 days after VAT quarter end. Never post HMRC VAT payment to P&L.",
+    "common_mistakes": [
+      "Reclaiming input VAT on client entertaining (100% blocked) or Insurance Premium Tax (IPT is NOT VAT)."
+    ]
+  },
+  {
+    "event_id": "UK_EVT_002",
+    "domain": "UK VAT",
+    "title": "Reverse Charge on Imported B2B Software / Services (US/EU SaaS)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6100",
+        "account": "Software & Subscriptions",
+        "amount": "Net Overseas Invoice"
+      },
+      {
+        "side": "Dr",
+        "code": "2230",
+        "account": "VAT Control (Input VAT - Box 4)",
+        "amount": "20% Notional VAT"
+      },
+      {
+        "side": "Cr",
+        "code": "2230",
+        "account": "VAT Control (Output VAT - Box 1)",
+        "amount": "20% Notional VAT"
+      },
+      {
+        "side": "Cr",
+        "code": "2000",
+        "account": "Accounts Payable / Bank",
+        "amount": "Net Overseas Invoice"
+      }
+    ],
+    "rules": "For VAT-registered UK buyers receiving B2B services from overseas suppliers charging 0% VAT, declare 20% in Box 1 & reclaim in Box 4 (net \u00a30 cash impact if fully taxable), and include net amount in BOTH Box 6 and Box 7.",
+    "common_mistakes": [
+      "Coding overseas SaaS as 'No VAT / Outside Scope' \u2014 omits Box 1/4/6/7 and misses the fact that reverse-charge services count toward the \u00a390,000 registration threshold!"
+    ]
+  },
+  {
+    "event_id": "UK_EVT_003",
+    "domain": "UK CIS & VAT",
+    "title": "CIS Subcontractor Bill with 20%/30% Deduction & Domestic Reverse Charge VAT",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "5010",
+        "account": "CIS Subcontractor Labour",
+        "amount": "Labour Net"
+      },
+      {
+        "side": "Dr",
+        "code": "5000",
+        "account": "CIS Materials (Excluded from CIS Deduction)",
+        "amount": "Direct Materials Net"
+      },
+      {
+        "side": "Dr",
+        "code": "2230",
+        "account": "VAT Control (Box 4 Input VAT - Domestic Reverse Charge)",
+        "amount": "20% of Total Net"
+      },
+      {
+        "side": "Cr",
+        "code": "2230",
+        "account": "VAT Control (Box 1 Output VAT - Domestic Reverse Charge)",
+        "amount": "20% of Total Net"
+      },
+      {
+        "side": "Cr",
+        "code": "2225",
+        "account": "CIS Deductions Payable to HMRC",
+        "amount": "20% (or 30% unverified) x Labour Net ONLY"
+      },
+      {
+        "side": "Cr",
+        "code": "2000",
+        "account": "Accounts Payable (Net Payable to Subcontractor)",
+        "amount": "Total Net less CIS Deduction"
+      }
+    ],
+    "rules": "Verify subcontractor with HMRC first (20% verified, 30% unverified, 0% gross). Never deduct CIS from direct materials or VAT. File CIS300 return and give deduction statement by 19th of following month (nil-filing penalties reinstated April 2026).",
+    "common_mistakes": [
+      "Paying 20% VAT to a VAT-registered CIS subcontractor instead of applying Domestic Reverse Charge \u2014 HMRC will disallow your input VAT claim!"
+    ]
+  },
+  {
+    "event_id": "UK_EVT_004",
+    "domain": "UK Corporation Tax",
+    "title": "Overdrawn Director's Loan Account (DLA) \u2014 Section 455 @ 35.75% (From 6 Apr 2026) & BiK",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1355",
+        "account": "Director's Loan Account (Current Asset when Overdrawn)",
+        "amount": "Personal drawings / unapproved advances"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Business Bank Account",
+        "amount": "Amount drawn"
+      },
+      {
+        "side": "Dr",
+        "code": "1358",
+        "account": "S455 Tax Recoverable Asset (or Tax Provision Note)",
+        "amount": "35.75% x Unpaid Post-6-Apr-2026 Loan"
+      },
+      {
+        "side": "Cr",
+        "code": "2240",
+        "account": "Corporation Tax Payable (CT600A)",
+        "amount": "35.75% x Unpaid Post-6-Apr-2026 Loan"
+      }
+    ],
+    "rules": "Loans made ON OR AFTER 6 April 2026 unpaid 9 months + 1 day after year-end trigger 35.75% s.455 CT charge (33.75% for loans made 6 Apr 2022\u20135 Apr 2026). If DLA exceeds \u00a310,000 at any point and interest < 3.75% HMRC Official Rate, report P11D BiK + pay 15% Class 1A NIC.",
+    "common_mistakes": [
+      "Using the old 33.75% rate on loans drawn after 6 April 2026, or falling into the 30-day \u00a35,000 bed-and-breakfasting trap."
+    ]
+  },
+  {
+    "event_id": "UK_EVT_005",
+    "domain": "UK Payroll",
+    "title": "UK Monthly Payroll Run (2026/27: 15% Employer NIC, \u00a35,000 Threshold, \u00a310,500 Employment Allowance & Pension)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6000",
+        "account": "Gross Salaries & Wages",
+        "amount": "Gross Pay"
+      },
+      {
+        "side": "Dr",
+        "code": "6010",
+        "account": "Employer's National Insurance (15% > \u00a3417/mo less EA)",
+        "amount": "Net Employer NIC"
+      },
+      {
+        "side": "Dr",
+        "code": "6020",
+        "account": "Employer Pension Contributions (min 3% qualifying)",
+        "amount": "Employer Pension"
+      },
+      {
+        "side": "Cr",
+        "code": "2210",
+        "account": "Net Wages Payable",
+        "amount": "Net Cash to Employees"
+      },
+      {
+        "side": "Cr",
+        "code": "2220",
+        "account": "PAYE & NIC Payable (Income Tax + EE NIC + ER NIC + Student Loans)",
+        "amount": "Net HMRC Liability"
+      },
+      {
+        "side": "Cr",
+        "code": "2225",
+        "account": "Pension Contributions Payable (EE + ER)",
+        "amount": "Total to Pension Provider"
+      }
+    ],
+    "rules": "File RTI FPS on or before payday. Pay HMRC by 22nd of following month. Remember SSP from 6 April 2026 is Day 1 (no waiting days, no LEL) at lower of \u00a3123.25/wk or 80% AWE. Check April 2026 NLW \u00a312.71/hr (21+).",
+    "common_mistakes": [
+      "Claiming the \u00a310,500 Employment Allowance in a single-director-only company (ineligible!), or forgetting Scottish Income Tax bands for Scottish-resident staff."
+    ]
+  },
+  {
+    "event_id": "UK_EVT_006",
+    "domain": "UK Corporation Tax",
+    "title": "Corporation Tax Computation: Marginal Relief (19%/25%), CT600 Add-Backs & 2026/27 Capital Allowances",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "8000",
+        "account": "Corporation Tax Expense",
+        "amount": "Computed CT Liability"
+      },
+      {
+        "side": "Cr",
+        "code": "2240",
+        "account": "Corporation Tax Payable",
+        "amount": "Computed CT Liability"
+      }
+    ],
+    "rules": "Start from Accounting Profit -> Add back disallowables (Depreciation, Client Entertaining, Fines, Political) -> Deduct Capital Allowances (100% Full Expensing / \u00a31m AIA / 40% FYA in 2026 [50% in 2027] / 14% Main WDA from Apr 2026 [12% from Apr 2027] / 6% Special WDA) -> Apply 19% (<=\u00a350k), Marginal Relief 3/200 (\u00a350k\u2013\u00a3250k), or 25% (>\u00a3250k), dividing limits by (1 + associated companies).",
+    "common_mistakes": [
+      "Forgetting to divide the \u00a350k/\u00a3250k thresholds by associated companies, or still using the old 18% WDA rate after 1 April 2026."
+    ]
+  },
+  {
+    "event_id": "UK_EVT_007",
+    "domain": "UK Expenses & BiK",
+    "title": "Staff Annual Party (\u00a3150 Cliff-Edge), Trivial Benefits (\u00a350/\u00a3300) & Client Entertaining (0%)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6192",
+        "account": "Staff Entertaining (100% CT Allowable + Input VAT OK)",
+        "amount": "Staff-only event cost"
+      },
+      {
+        "side": "Dr",
+        "code": "6195",
+        "account": "Client Entertaining (0% CT Disallowable + VAT Blocked)",
+        "amount": "Gross client meal (incl. unrecoverable VAT!)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Bank / Corporate Card",
+        "amount": "Total Paid"
+      }
+    ],
+    "rules": "Staff annual event open to all staff is BiK-exempt up to \u00a3150/head VAT-inclusive (cliff-edge: \u00a3151 makes the ENTIRE cost taxable on P11D + 15% Class 1A NIC). Trivial benefits exempt <= \u00a350 each (\u00a3300/yr cap for close company directors). Client entertaining MUST be posted gross (no VAT reclaim) and added back on CT600.",
+    "common_mistakes": [
+      "Reclaiming VAT on client entertaining or splitting a \u00a3160/head Christmas party as '\u00a3150 exempt + \u00a310 taxable' (not allowed \u2014 it's an all-or-nothing cliff edge!)."
+    ]
+  },
+  {
+    "event_id": "UK_EVT_008",
+    "domain": "UK Dividends",
+    "title": "Declaring & Paying Interim/Final Dividend (2026/27 Rates: 10.75% / 35.75% / 39.35%)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "3020",
+        "account": "Dividends Paid (Equity \u2014 NOT P&L Expense!)",
+        "amount": "Dividend Declared"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Business Bank Account (or 1355 Director's Loan Account)",
+        "amount": "Dividend Paid"
+      }
+    ],
+    "rules": "Verify sufficient post-tax distributable reserves (Retained Earnings) BEFORE declaring! Prepare Board Minutes + Dividend Voucher. Not deductible for Corporation Tax; shareholder taxed personally above \u00a3500 allowance at 10.75% / 35.75% / 39.35% from 6 April 2026.",
+    "common_mistakes": [
+      "Declaring dividends when Retained Earnings are negative (unlawful / ultra vires dividend \u2014 must be reclassified to overdrawn Director's Loan Account, triggering s.455 at 35.75%!)."
+    ]
+  }
+]

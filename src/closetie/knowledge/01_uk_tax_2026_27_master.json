@@ -1,0 +1,325 @@
+{
+  "jurisdiction": "United Kingdom",
+  "tax_year": "2026-27",
+  "period": "2026-04-06 to 2027-04-05 (Corporation Tax FY2026: 2026-04-01 to 2027-03-31)",
+  "verified_date": "2026-12-23",
+  "official_sources": [
+    "https://www.gov.uk/government/publications/rates-and-allowances-travel-mileage-and-fuel-allowances/travel-mileage-and-fuel-rates-and-allowances",
+    "https://www.gov.uk/how-vat-works/vat-thresholds",
+    "https://www.gov.uk/vat-flat-rate-scheme/how-much-you-pay",
+    "https://www.gov.uk/government/publications/rates-and-allowances-corporation-tax/rates-and-allowances-corporation-tax",
+    "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+    "https://www.gov.uk/government/publications/rates-and-allowances-national-insurance-contributions/rates-and-allowances-national-insurance-contributions",
+    "https://www.gov.uk/tax-on-dividends",
+    "https://www.legislation.gov.uk/ukpga/2026/11/part/1/crossheading/income-tax-charge-rates-and-allowances",
+    "https://www.gov.uk/scottish-income-tax",
+    "https://www.gov.uk/national-minimum-wage-rates",
+    "https://www.gov.uk/claim-employment-allowance",
+    "https://www.gov.uk/government/publications/reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance/capital-allowances-reduce-the-main-rate-writing-down-allowance-and-increase-the-main-rate-first-year-allowance",
+    "https://www.gov.uk/government/collections/making-tax-digital-for-income-tax",
+    "https://www.gov.uk/government/publications/employer-bulletin-april-2026/april-2026-issue-of-the-employer-bulletin",
+    "https://www.gov.uk/what-you-must-do-as-a-cis-contractor/make-deductions-and-pay-subcontractors",
+    "https://www.gov.uk/government/publications/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627/review-of-the-automatic-enrolment-earnings-trigger-and-qualifying-earnings-band-for-202627"
+  ],
+  "vat": {
+    "standard_rate_pct": "20.00",
+    "reduced_rate_pct": "5.00",
+    "zero_rate_pct": "0.00",
+    "registration_threshold_gbp": "90000.00",
+    "registration_test": "Trailing 12-month taxable turnover > \u00a390,000 OR expected > \u00a390,000 in next 30 days alone",
+    "deregistration_threshold_gbp": "88000.00",
+    "ni_eu_acquisition_threshold_gbp": "90000.00",
+    "ni_eu_distance_selling_threshold_gbp": "8818.00",
+    "schemes": {
+      "flat_rate_join_max_gbp": "150000.00",
+      "flat_rate_leave_over_gbp": "230000.00",
+      "flat_rate_limited_cost_trader_pct": "16.50",
+      "flat_rate_limited_cost_test": "Relevant goods < 2% of VAT-inclusive turnover OR < \u00a31,000/yr (\u00a3250/quarter)",
+      "flat_rate_first_year_discount_pct": "1.00",
+      "cash_accounting_join_max_gbp": "1350000.00",
+      "cash_accounting_leave_over_gbp": "1600000.00",
+      "annual_accounting_join_max_gbp": "1350000.00",
+      "annual_accounting_leave_over_gbp": "1600000.00"
+    },
+    "blocked_input_vat_categories": [
+      "Business / client entertaining (100% blocked; staff-only entertaining recoverable)",
+      "Purchase of passenger cars with any private use (100% blocked; car lease 50% blocked)",
+      "Exempt business activities (partial exemption de minimis: <= \u00a3625/month average AND <= 50% of total input tax)"
+    ],
+    "reverse_charge_rules": {
+      "imported_b2b_services": "UK VAT-registered buyer accounts for Output VAT (Box 1) AND recovers Input VAT (Box 4) subject to normal rules; net value in Box 6 & Box 7. Counts toward \u00a390,000 registration threshold!",
+      "cis_domestic_reverse_charge": "Applies to standard (20%) and reduced (5%) rated CIS construction services between VAT-registered contractors/subcontractors (not end users). Supplier charges 0% VAT with reverse-charge wording; customer puts Output VAT in Box 1 and Input VAT in Box 4 (net in Box 7 only, NOT Box 6)."
+    },
+    "bad_debt_relief_wait_months": 6,
+    "filing_and_payment_deadline": "1 calendar month + 7 days after VAT period end (via MTD-compatible software)",
+    "vat_return_boxes": {
+      "box_1": "VAT due on sales and other outputs (incl. reverse charge output VAT)",
+      "box_2": "VAT due on acquisitions from EU member states (Northern Ireland only)",
+      "box_3": "Total VAT due (Box 1 + Box 2)",
+      "box_4": "VAT reclaimed on purchases and other inputs (incl. reverse charge & PVA input VAT)",
+      "box_5": "Net VAT to pay HMRC or reclaim (Box 3 - Box 4)",
+      "box_6": "Total value of sales and all other outputs excluding VAT",
+      "box_7": "Total value of purchases and all other inputs excluding VAT",
+      "box_8": "Total value of dispatches of goods to EU (Northern Ireland only)",
+      "box_9": "Total value of acquisitions of goods from EU (Northern Ireland only)"
+    }
+  },
+  "corporation_tax": {
+    "financial_year_2026": "2026-04-01 to 2027-03-31",
+    "financial_year_2027": "2027-04-01 to 2028-03-31 (enacted same rates in Finance Act 2026)",
+    "small_profits_rate_pct": "19.00",
+    "main_rate_pct": "25.00",
+    "lower_limit_gbp": "50000.00",
+    "upper_limit_gbp": "250000.00",
+    "marginal_relief_fraction_num": 3,
+    "marginal_relief_fraction_den": 200,
+    "effective_marginal_rate_band_pct": "26.50",
+    "marginal_relief_formula": "MR = (3/200) * (UpperLimit_adj - AugmentedProfits) * (TaxableProfits / AugmentedProfits)",
+    "associated_companies_rule": "Divide \u00a350,000 and \u00a3250,000 limits by (1 + number_of_associated_companies) and prorate for short accounting periods (< 12 months).",
+    "close_investment_holding_company_rate_pct": "25.00",
+    "payment_deadline_small_medium": "9 months and 1 day after accounting period end",
+    "filing_deadline_ct600": "12 months after accounting period end",
+    "qips_large_threshold_gbp": "1500000.00",
+    "qips_very_large_threshold_gbp": "20000000.00",
+    "capital_allowances": {
+      "aia_annual_investment_allowance_gbp": "1000000.00",
+      "full_expensing_main_rate_pct": "100.00",
+      "full_expensing_special_rate_pct": "50.00",
+      "main_rate_fya_2026_pct": "40.00",
+      "main_rate_fya_2026_effective": "2026-01-01",
+      "main_rate_fya_2027_pct": "50.00",
+      "main_rate_fya_2027_effective": "2027-01-01",
+      "main_pool_wda_2026_pct": "14.00",
+      "main_pool_wda_2026_effective_ct": "2026-04-01",
+      "main_pool_wda_2026_effective_it": "2026-04-06",
+      "main_pool_wda_2027_pct": "12.00",
+      "main_pool_wda_2027_effective_ct": "2027-04-01",
+      "main_pool_wda_2027_effective_it": "2027-04-06",
+      "status_2027_changes": "Announced; to be legislated in Finance Bill 2026-27",
+      "special_rate_pool_wda_pct": "6.00",
+      "structures_and_buildings_allowance_pct": "3.00"
+    },
+    "rd_merged_scheme": {
+      "merged_rdec_credit_rate_pct": "20.00",
+      "loss_maker_notional_tax_rate_pct": "19.00",
+      "net_benefit_main_rate_25pct": "15.00",
+      "net_benefit_small_or_loss_19pct": "16.20",
+      "eris_intensive_sme_threshold_pct": "30.00"
+    }
+  },
+  "directors_loans_and_dividends_2026_27": {
+    "dividend_allowance_gbp": "500.00",
+    "dividend_basic_rate_pct": "10.75",
+    "dividend_higher_rate_pct": "35.75",
+    "dividend_additional_rate_pct": "39.35",
+    "section_455_rate_pre_2026_04_06_pct": "33.75",
+    "section_455_rate_from_2026_04_06_pct": "35.75",
+    "section_455_statutory_basis": "CTA 2010 s.455 ties rate to dividend upper rate (raised to 35.75% by Finance Act 2026 from 6 April 2026).",
+    "section_455_repayment_deadline": "9 months and 1 day after accounting period end (reclaimable under s.458 / Form L2P once repaid).",
+    "section_455_bed_and_breakfast_rule": "30-day rule (\u00a35,000+ repaid & re-borrowed within 30 days) and arrangements rule (\u00a315,000+ balance).",
+    "beneficial_loan_bik_threshold_gbp": "10000.00",
+    "hmrc_official_rate_of_interest_2026_27_pct": "3.75",
+    "ori_quarterly_review_dates": [
+      "2026-04-06",
+      "2026-07-06",
+      "2026-10-06",
+      "2027-01-06"
+    ],
+    "upcoming_2027_28_savings_and_property_rates_pct": {
+      "basic": "22.00",
+      "higher": "42.00",
+      "additional": "47.00",
+      "effective": "2027-04-06"
+    }
+  },
+  "paye_nic_and_employment_2026_27": {
+    "personal_allowance_annual_gbp": "12570.00",
+    "personal_allowance_taper_start_gbp": "100000.00",
+    "personal_allowance_zero_at_gbp": "125140.00",
+    "income_tax_england_wales_ni": [
+      {
+        "band": "Personal Allowance",
+        "from_gbp": "0.00",
+        "to_gbp": "12570.00",
+        "rate_pct": "0.00"
+      },
+      {
+        "band": "Basic Rate",
+        "from_gbp": "12570.01",
+        "to_gbp": "50270.00",
+        "rate_pct": "20.00"
+      },
+      {
+        "band": "Higher Rate",
+        "from_gbp": "50270.01",
+        "to_gbp": "125140.00",
+        "rate_pct": "40.00"
+      },
+      {
+        "band": "Additional Rate",
+        "from_gbp": "125140.01",
+        "to_gbp": null,
+        "rate_pct": "45.00"
+      }
+    ],
+    "income_tax_scotland_2026_27": [
+      {
+        "band": "Personal Allowance",
+        "from_gbp": "0.00",
+        "to_gbp": "12570.00",
+        "rate_pct": "0.00"
+      },
+      {
+        "band": "Starter Rate",
+        "from_gbp": "12570.01",
+        "to_gbp": "16537.00",
+        "rate_pct": "19.00"
+      },
+      {
+        "band": "Basic Rate",
+        "from_gbp": "16537.01",
+        "to_gbp": "29526.00",
+        "rate_pct": "20.00"
+      },
+      {
+        "band": "Intermediate Rate",
+        "from_gbp": "29526.01",
+        "to_gbp": "43662.00",
+        "rate_pct": "21.00"
+      },
+      {
+        "band": "Higher Rate",
+        "from_gbp": "43662.01",
+        "to_gbp": "75000.00",
+        "rate_pct": "42.00"
+      },
+      {
+        "band": "Advanced Rate",
+        "from_gbp": "75000.01",
+        "to_gbp": "125140.00",
+        "rate_pct": "45.00"
+      },
+      {
+        "band": "Top Rate",
+        "from_gbp": "125140.01",
+        "to_gbp": null,
+        "rate_pct": "48.00"
+      }
+    ],
+    "class_1_nic": {
+      "lower_earnings_limit_weekly_gbp": "129.00",
+      "lower_earnings_limit_annual_gbp": "6708.00",
+      "primary_threshold_weekly_gbp": "242.00",
+      "primary_threshold_monthly_gbp": "1048.00",
+      "primary_threshold_annual_gbp": "12570.00",
+      "secondary_threshold_weekly_gbp": "96.00",
+      "secondary_threshold_monthly_gbp": "417.00",
+      "secondary_threshold_annual_gbp": "5000.00",
+      "upper_earnings_limit_weekly_gbp": "967.00",
+      "upper_earnings_limit_monthly_gbp": "4189.00",
+      "upper_earnings_limit_annual_gbp": "50270.00",
+      "employee_main_rate_cat_a_pct": "8.00",
+      "employee_upper_rate_cat_a_pct": "2.00",
+      "employer_rate_cat_a_pct": "15.00",
+      "employer_under21_apprentice_veteran_zero_up_to_gbp": "50270.00",
+      "class_1a_bik_rate_pct": "15.00",
+      "class_1b_psa_rate_pct": "15.00",
+      "employment_allowance_gbp": "10500.00",
+      "employment_allowance_100k_cap_removed": true,
+      "employment_allowance_single_director_ineligible": true,
+      "apprenticeship_levy_rate_pct": "0.50",
+      "apprenticeship_levy_paybill_threshold_gbp": "3000000.00",
+      "apprenticeship_levy_allowance_gbp": "15000.00"
+    },
+    "self_employed_nic": {
+      "class_2_small_profits_threshold_gbp": "7105.00",
+      "class_2_voluntary_weekly_gbp": "3.65",
+      "class_4_lower_profits_limit_gbp": "12570.00",
+      "class_4_upper_profits_limit_gbp": "50270.00",
+      "class_4_main_rate_pct": "6.00",
+      "class_4_upper_rate_pct": "2.00"
+    },
+    "auto_enrolment_pension": {
+      "earnings_trigger_gbp": "10000.00",
+      "qualifying_earnings_lower_gbp": "6240.00",
+      "qualifying_earnings_upper_gbp": "50270.00",
+      "employer_minimum_pct": "3.00",
+      "total_minimum_pct": "8.00"
+    },
+    "national_minimum_wage_april_2026_gbp_per_hr": {
+      "nlw_21_and_over": "12.71",
+      "age_18_to_20": "10.85",
+      "under_18": "8.00",
+      "apprentice": "8.00",
+      "upcoming_april_2027_nlw_21_and_over": "13.21"
+    },
+    "statutory_pay_2026_27": {
+      "ssp_weekly_flat_gbp": "123.25",
+      "ssp_pct_of_awe_cap": "80.00",
+      "ssp_day_1_payable_no_waiting_days": true,
+      "ssp_lel_removed": true,
+      "smp_spp_sap_shpp_spbp_sncp_weekly_gbp": "194.32",
+      "small_employer_relief_threshold_prior_nic_gbp": "45000.00",
+      "small_employer_recovery_pct": "109.00",
+      "standard_employer_recovery_pct": "92.00"
+    },
+    "student_loans_from_2026_04_06": {
+      "plan_1_threshold_gbp": "26900.00",
+      "plan_2_threshold_gbp": "29385.00",
+      "plan_4_threshold_gbp": "33795.00",
+      "plan_5_threshold_gbp": "25000.00",
+      "undergraduate_rate_pct": "9.00",
+      "postgraduate_threshold_gbp": "21000.00",
+      "postgraduate_rate_pct": "6.00"
+    },
+    "paye_deadlines": {
+      "rti_fps": "On or before employee payday",
+      "rti_eps": "By 19th of following tax month",
+      "paye_nic_electronic_payment": "22nd of following month (19th by post)",
+      "p11d_and_p11db_filing": "6 July following tax year",
+      "class_1a_nic_payment": "22 July following tax year (electronic)"
+    }
+  },
+  "cis_construction_industry_scheme": {
+    "verified_subcontractor_rate_pct": "20.00",
+    "unverified_subcontractor_rate_pct": "30.00",
+    "gross_payment_status_rate_pct": "0.00",
+    "deduction_base": "Invoice gross less VAT, direct materials, consumable stores, plant hire, fuel (excl. travel)",
+    "monthly_return_cis300_deadline": "19th of following month (tax month runs 6th to 5th); nil-filing penalty regime reinstated April 2026 (\u00a3100 initial, \u00a3200 at 2 months)",
+    "payment_and_deduction_statement": "Give subcontractor within 14 days of end of tax month (by 19th)"
+  },
+  "allowable_expenses_and_ct600_addbacks": {
+    "client_business_entertaining_ct_allowable_pct": "0.00",
+    "client_business_entertaining_vat_recoverable": false,
+    "staff_entertaining_ct_allowable_pct": "100.00",
+    "staff_annual_event_bik_exemption_per_head_gbp": "150.00",
+    "staff_annual_event_cliff_edge_rule": "If total annual all-staff events exceed \u00a3150/head by even \u00a31, the ENTIRE amount becomes taxable BiK + 15% Class 1A NIC.",
+    "trivial_benefits_limit_per_item_gbp": "50.00",
+    "trivial_benefits_close_company_director_annual_cap_gbp": "300.00",
+    "business_gifts_max_per_recipient_per_year_gbp": "50.00",
+    "business_gifts_conditions": "Must carry conspicuous advert for business; NO food, drink, tobacco, or exchangeable vouchers.",
+    "hmrc_amap_mileage_gbp_per_mile": {
+      "car_van_first_10000": "0.55",
+        "car_van_first_10000_before_2026_04_06": "0.45",
+      "car_van_over_10000": "0.25",
+      "motorcycle": "0.24",
+      "bicycle": "0.20"
+    },
+    "depreciation_ct_allowable_pct": "0.00",
+    "fines_penalties_ct_allowable_pct": "0.00",
+    "political_donations_ct_allowable_pct": "0.00",
+    "qualifying_uk_charity_donations": "Deductible from Total Profits (cannot create/augment a trading loss)"
+  },
+  "mtd_for_income_tax_itsa": {
+    "phase_1_effective": "2026-04-06",
+    "phase_1_threshold_gbp": "50000.00",
+    "phase_1_basis_year": "2024-25 qualifying self-employment + property gross income",
+    "phase_2_effective": "2027-04-06",
+    "phase_2_threshold_gbp": "30000.00",
+    "phase_2_basis_year": "2025-26 qualifying income",
+    "phase_3_effective": "2028-04-06",
+    "phase_3_threshold_gbp": "20000.00",
+    "phase_3_basis_year": "2026-27 qualifying income",
+    "penalty_note_2026_27": "No penalty points for late quarterly updates in 2026-27 only (points still apply to late final tax return due 31 Jan 2028; full points system applies from 2027-28)."
+  }
+}

@@ -594,12 +594,58 @@ CODE_TITLES = {
 }
 
 
+CODE_TITLES.update({
+    'NEXUS_EXCEEDED': 'Sales Tax Nexus Reached',
+    'NEXUS_APPROACHING_80PCT': 'Near a Sales Tax Threshold',
+    'UPCOMING_2027_SAAS_TAX': 'SaaS Becomes Taxable in 2027',
+    'SAAS_TAXABILITY_REVIEW': 'SaaS Taxability Needs a Decision',
+    'SALES_TAX_UNDER_COLLECTED': 'Sales Tax Under-Collected',
+    'VERIFY_LOCAL_ZIP_RATE': 'Check the Local Rate',
+    'USE_TAX_ACCRUAL': 'Use Tax to Accrue',
+    'USE_TAX_REVIEW': 'Use Tax Needs a Decision',
+    'UNKNOWN_STATE': 'State Not Recognised',
+    '1099_NEC_REQUIRED': 'Form 1099-NEC Due',
+    '1099_MISC_REVIEW': 'Form 1099-MISC to Consider',
+    '1099_REVIEW': '1099 Needs More Information',
+    '1099_ATTORNEY_PAYMENT': 'Attorney Payment',
+    'M1_REVIEW': 'Deductibility Needs a Decision',
+    'M1_NON_DEDUCTIBLE': 'Not Deductible',
+    'CAPEX_REVIEW': 'Possible Fixed Asset',
+    'OASDI_OVER_CAP': 'Social Security Over the Cap',
+    'OASDI_MISMATCH': 'Social Security Does Not Match Wages',
+    'FUTA_MISMATCH': 'FUTA Does Not Match',
+    'MILEAGE_OVER_RATE': 'Mileage Above the IRS Rate',
+    'MILEAGE_REVIEW': 'Mileage Date Outside 2026',
+})
+
+
 class Raw(str):
     """Markup that is already safe: not escaped again."""
 
 
 def _h(x) -> str:
     return str(x) if isinstance(x, Raw) else html.escape(str(x), quote=True)
+
+
+CODE_TITLES.update({
+    "BLOCKED_INPUT_VAT": "Blocked input VAT", "EXEMPT_IPT_NOT_VAT": "Insurance tax claimed as VAT",
+    "ZERO_RATED_VAT_ERROR": "VAT claimed on zero-rated travel", "MISSING_REVERSE_CHARGE_VAT": "Reverse charge VAT missing",
+    "CIS_DOMESTIC_REVERSE_CHARGE_ERROR": "VAT charged on a CIS reverse charge supply", "VAT_ON_EXEMPT_SUPPLY": "VAT on an exempt supply",
+    "VAT_RECEIPT_REVIEW": "VAT receipt to check", "VAT_REGISTRATION_REQUIRED": "VAT registration required",
+    "VAT_THRESHOLD_APPROACHING": "VAT threshold approaching", "VAT_DEREGISTRATION_AVAILABLE": "VAT deregistration available",
+    "FRS_MUST_LEAVE": "Must leave the Flat Rate Scheme", "FRS_NOT_ELIGIBLE_TO_JOIN": "Flat Rate Scheme eligibility",
+    "FRS_LIMITED_COST_TRADER": "Limited cost rate applies", "AIA_LIMIT_EXCEEDED": "Annual Investment Allowance limit",
+    "CT_TRADING_LOSS": "Trading loss", "CT_2027_RATES_ANNOUNCED": "Announced 2027 rates used", "CT_LIABILITY": "Corporation Tax liability",
+    "S455_CHARGE": "Section 455 charge", "S455_EARLIER_PERIOD": "Loan from an earlier period",
+    "S455_REPAY_AND_REBORROW": "Repaid and borrowed again", "BENEFICIAL_LOAN_BIK": "Beneficial loan benefit",
+    "STAFF_EVENT_OVER_150": "Staff event over £150 a head", "TRIVIAL_BENEFIT_OVER_LIMIT": "Trivial benefit over £50",
+    "TRIVIAL_DIRECTOR_CAP": "Director's trivial benefit cap", "MILEAGE_OVER_AMAP": "Mileage above the approved rate",
+    "NLW_UNDERPAID": "Below the minimum wage", "SSP_UNDERPAID": "Sick pay underpaid", "SCOTTISH_TAX_CODE": "Scottish tax code",
+    "EMPLOYER_NIC_MISMATCH": "Employer NIC differs", "PAYE_MISMATCH": "Income tax differs",
+    "EMPLOYMENT_ALLOWANCE_INELIGIBLE": "Employment Allowance not available",
+    "EMPLOYMENT_ALLOWANCE_UNCLAIMED": "Employment Allowance not claimed", "CIS_DEDUCTION_MISMATCH": "CIS deduction wrong",
+    "MTD_ITSA_REQUIRED": "Making Tax Digital applies",
+})
 
 
 def code_title(code: str) -> str:

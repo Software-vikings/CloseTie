@@ -1,0 +1,8 @@
+date,net_amount,vat_amount,treatment,customer
+2025-12-15,18000.00,3600.00,standard,Harbour Dental Ltd
+2026-02-12,21000.00,4200.00,standard,Kestrel Lettings
+2026-04-20,19500.00,3900.00,standard,Harbour Dental Ltd
+2026-07-08,22000.00,4400.00,standard,Meadow Foods Ltd
+2026-09-10,24000.00,4800.00,standard,Kestrel Lettings
+2026-10-14,6500.00,0.00,zero,Dublin Export Order
+2026-11-05,18500.00,3700.00,standard,Meadow Foods Ltd

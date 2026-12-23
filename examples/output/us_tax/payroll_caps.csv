@@ -1,0 +1,4 @@
+employee,wages,ss_withheld,ss_expected,futa_tax,futa_expected,status
+Priya Raman,96000.00,5952.00,5952.00,42.00,42.00,OK
+Marcus Bell,201000.00,12462.00,11439.00,42.00,42.00,OVER_CAP
+Lena Ortiz,5200.00,322.40,322.40,31.20,31.20,OK

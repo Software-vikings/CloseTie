@@ -1,0 +1,5 @@
+date,benefit_type,person,amount,heads,miles,rate_paid,director,vehicle
+2026-12-11,annual_event,Winter party,1930.00,12,,,,
+2026-10-02,trivial,Priya Shah,45.00,,,,yes,
+2026-11-20,trivial,Tom Reid,65.00,,,,no,
+2026-09-14,mileage,Tom Reid,0,,420,0.60,no,car

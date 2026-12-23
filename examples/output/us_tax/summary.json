@@ -1,0 +1,72 @@
+{
+  "as_of": "2026-12-15",
+  "company": "Northstar Services LLC",
+  "counts": {
+    "block": 3,
+    "by_code": {
+      "1099_MISC_REVIEW": 1,
+      "1099_NEC_REQUIRED": 2,
+      "1099_REVIEW": 1,
+      "CAPEX_REVIEW": 1,
+      "M1_NON_DEDUCTIBLE": 2,
+      "M1_REVIEW": 1,
+      "MILEAGE_OVER_RATE": 1,
+      "NEXUS_APPROACHING_80PCT": 2,
+      "NEXUS_EXCEEDED": 2,
+      "OASDI_OVER_CAP": 1,
+      "SAAS_TAXABILITY_REVIEW": 2,
+      "SALES_TAX_UNDER_COLLECTED": 1,
+      "UPCOMING_2027_SAAS_TAX": 2,
+      "USE_TAX_ACCRUAL": 2,
+      "VERIFY_LOCAL_ZIP_RATE": 2
+    },
+    "info": 2,
+    "warn": 18
+  },
+  "inputs": [
+    {
+      "file": "tax_sales.csv",
+      "rows": 9,
+      "sha256": "f15ff398a18c44cf"
+    },
+    {
+      "file": "tax_vendor_payments.csv",
+      "rows": 7,
+      "sha256": "0c8b7ea89f56780c"
+    },
+    {
+      "file": "tax_expenses.csv",
+      "rows": 7,
+      "sha256": "435adaf97de5621b"
+    },
+    {
+      "file": "tax_purchases.csv",
+      "rows": 3,
+      "sha256": "1a7fe7891c8a0664"
+    },
+    {
+      "file": "tax_payroll.csv",
+      "rows": 3,
+      "sha256": "a7fe2f152d2f57cf"
+    },
+    {
+      "file": "tax_mileage.csv",
+      "rows": 3,
+      "sha256": "7c5bc9decf625a0c"
+    }
+  ],
+  "m1_add_back": "1345.00",
+  "nexus_approaching": [
+    "CA",
+    "WA"
+  ],
+  "nexus_exceeded": [
+    "IL",
+    "TX"
+  ],
+  "run_at_utc": "2026-12-23T00:34:34Z",
+  "states_sold_to": 8,
+  "total_dollar_exposure": "1818500.40",
+  "use_tax_accrual": "357.50",
+  "vendors_needing_1099": 2
+}

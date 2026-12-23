@@ -1,0 +1,6 @@
+Loan Statement
+Lender: First Harbor Bank
+Payment Date: 2026-11-05
+Principal: 1,842.17
+Interest: 557.83
+Payment Amount: 2,400.00

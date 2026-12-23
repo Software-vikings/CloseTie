@@ -1,12 +1,14 @@
 <p align="center"><img src="docs/assets/hero-banner.svg" alt="CloseTie: offline, deterministic accounting close and forensic cleanup" width="100%"></p>
 
-<p align="center"><img src="docs/assets/pills.svg" alt="Python 3.10+, zero dependencies, 142 tests passing, 100% offline, proprietary license"></p>
+<p align="center"><img src="docs/assets/pills.svg" alt="Python 3.10+, zero dependencies, 304 tests passing, 100% offline, proprietary license"></p>
 
 # CloseTie
 
 A full-cycle, deterministic accounting intelligence workbench.
 
-Offline, deterministic month-end close, forensic cleanup, and reconciliation workpapers in Python (standard library only). Drop in your CSV or Excel exports, review what is broken, and download a workpaper pack for sign-off.
+**[Launch Live Offline Web App (No Install, Airplane Mode Safe)](https://software-vikings.github.io/CloseTie/app/index.html)**
+
+Offline, deterministic month-end close, forensic cleanup, reconciliation and tax review workpapers in Python (standard library only). Drop in your CSV or Excel exports, review what is broken, and download a workpaper pack for sign-off.
 
 ![Forensic Cleanup Audit: summary cards, exception register, draft journal entries and trial balance before and after](docs/assets/screen-cleanup-audit.png)
 
@@ -21,6 +23,20 @@ Open real CloseTie output in your browser:
 - [3-Way Clearing Reconciliation](https://software-vikings.github.io/CloseTie/demo/clearing_rec_report.html)
 - [Bank Feed & AI-Blunder Audit](https://software-vikings.github.io/CloseTie/demo/bank_audit_report.html)
 - [Forensic Diff & Anomalies](https://software-vikings.github.io/CloseTie/demo/forensic_diff_report.html)
+- [US Tax & Nexus (2026)](https://software-vikings.github.io/CloseTie/demo/us_tax_report.html)
+- [UK Tax 2026/27](https://software-vikings.github.io/CloseTie/demo/uk_tax_report.html)
+
+## Live Offline Web App
+
+**[Launch Live Offline Web App (No Install, Airplane Mode Safe)](https://software-vikings.github.io/CloseTie/app/index.html)**
+
+The whole workbench runs inside your browser. Open it once, and after that it works in airplane mode. Files are read on your device and are never uploaded.
+
+- **US 2026 and UK 2026/27 tax reviews:** state economic nexus, SaaS sales and use tax, 1099-NEC, Schedule M-1; VAT boxes, Corporation Tax, director's loans, payroll and CIS.
+- **Categorizer review queue:** suggested accounts for bank lines from client history, 166 merchant category codes and US and UK merchant rules. It remembers the vendors you approve, per client.
+- **Document reader and entry advisor:** reads checks, bills, payroll summaries and statements, including PDFs and photos, and shows what to enter, from 48 playbooks.
+- **Exports:** files for QuickBooks, Xero, NetSuite and Tally.
+- **Statements:** Profit & Loss beside Balance Sheet, indirect cash flow and 20 ratios.
 
 ## Why Deterministic Controls Matter Alongside AI Agents
 
@@ -66,7 +82,7 @@ Python 3.10 or newer. No runtime dependencies.
 pip install -e .
 ```
 
-The bundled data in `examples/input/` is synthetic: invented QuickBooks Online, Xero and Stripe style exports for a fictional group called Northstar, included for demonstration only.
+The bundled data in `examples/input/` shows QuickBooks Online, Xero and Stripe style exports for a fictional group called Northstar, included for demonstration.
 
 ```bash
 closetie cleanup-audit --in examples/input/cleanup_audit --period-end 2026-11-30 --lock-date 2026-09-30 --company "Northstar Services LLC" --out out/cleanup_audit
@@ -86,6 +102,14 @@ closetie bank-audit --in examples/input/bank_audit --company "Northstar Services
 
 ```bash
 closetie forensic-diff --in examples/input/forensic_diff --company "Northstar Services LLC" --lock-date 2026-09-30 --out out/forensic_diff
+```
+
+```bash
+closetie us-tax --in examples/input/us_tax --company "Northstar Services LLC" --as-of 2026-12-15 --out out/us_tax
+```
+
+```bash
+closetie uk-tax --in examples/input/uk_tax --company "Northstar UK Ltd" --as-of 2026-11-30 --out out/uk_tax
 ```
 
 Open the `.html` file in each output folder to see the printable report. To run the tests:
@@ -113,6 +137,10 @@ pip install -e ".[dev]" && python -m pytest -q
 
 ![Bank feed audit with exception register and lump-sum match candidates](docs/assets/screen-bank-audit.png)
 
+| US Tax & Nexus (2026) | UK Tax 2026/27 |
+|---|---|
+| ![US tax review with nexus, 1099 and Schedule M-1 findings](docs/assets/screen-us-tax.png) | ![UK tax review with VAT, Corporation Tax and director's loan findings](docs/assets/screen-uk-tax.png) |
+
 **Forensic Diff & Anomalies:** what changed between two snapshots of the books.
 
 ![Forensic diff with locked-period changes and accounts that moved](docs/assets/screen-forensic-diff.png)
@@ -125,7 +153,9 @@ pip install -e ".[dev]" && python -m pytest -q
 
 | Command | What it checks | Files it writes |
 |---|---|---|
-| `ui` | Opens the browser workspace for the five checks below (`--port`, `--no-browser`) | Downloads a `.zip` workpaper pack |
+| `ui` | Opens the browser workspace for every check and tool (`--port`, `--no-browser`) | Downloads a `.zip` workpaper pack |
+| `us-tax` | 2026 state economic nexus, SaaS sales and use tax, 1099-NEC, Schedule M-1, payroll caps, mileage (`--as-of`) | `findings.csv`, schedules as CSV, `us_tax_report.html` |
+| `uk-tax` | UK 2026/27 VAT, Corporation Tax, director's loans, staff benefits, payroll, CIS, Making Tax Digital (`--as-of`) | `findings.csv`, schedules as CSV, `uk_tax_report.html` |
 | `cleanup-audit` | Trial balance equilibrium, Opening Balance Equity, Undeposited Funds aging, suspense accounts, AR and AP tie-out to aging, stale uncleared bank items, entries backdated into a locked period, duplicate transactions, clearing accounts | `findings.csv`, `draft_ajes.csv`, `before_after_tb.csv`, `summary.json`, [`cleanup_audit_pack.html`](examples/output/cleanup_audit/cleanup_audit_pack.html) |
 | `close-binder` | Balance sheet accounts against supporting schedules, month over month flux, intercompany tie-out with draft eliminations, consolidated trial balance | `bs_tieout.csv`, `flux_analysis.csv`, `ic_eliminations.csv`, `elimination_jes.csv`, `consolidated_tb.csv`, `findings.csv`, `summary.json`, [`close_binder.html`](examples/output/close_binder/close_binder.html) |
 | `clearing-rec` | Stripe or PayPal payouts against bank deposits and the clearing account: payout math, unbooked fees, refunds, disputes and reserves, settlement lag, unexplained clearing balance | `three_way_rec.csv`, `clearing_ajes.csv`, `findings.csv`, `summary.json`, [`clearing_rec_report.html`](examples/output/clearing_rec/clearing_rec_report.html) |
@@ -143,7 +173,7 @@ Every check takes `--in` (folder of CSVs), `--out` (folder for results) and `--s
 - **Exact `Decimal` math.** Binary floating point cannot hold cents exactly. Money is `Decimal` with half-up rounding, never `float`.
 - **No auto-plug.** A difference is reported, never forced to balance. A plug hides the error that has to be found.
 - **No posting without sign-off.** Entries are drafts, and nothing is written to any accounting system.
-- **Client data stays local.** No cloud upload, no AI call, no telemetry. This supports strict confidentiality duties such as IRS Section 7216 and the FTC Safeguards Rule.
+- **Client data stays local.** No cloud upload, no AI call, no telemetry. Vendors you approve are remembered on your own device (`closetie ui` keeps them in `~/.closetie/`). This supports strict confidentiality duties such as IRS Section 7216 and the FTC Safeguards Rule.
 
 **What is built in**
 
@@ -168,3 +198,5 @@ Every check takes `--in` (folder of CSVs), `--out` (folder for results) and `--s
 
 Copyright (c) 2026 Simran Tanwar. All rights reserved. Provided for portfolio review and non-commercial evaluation only. 
 See [LICENSE](LICENSE).
+
+The offline web app in `docs/app/` includes Pyodide (Mozilla Public License 2.0), PDF.js and Tesseract.js (Apache License 2.0), shipped unchanged with their own licence files.

@@ -1,0 +1,6 @@
+Business Checking Statement
+Statement Date: 2026-11-30
+Beginning Balance: $172,758.43
+Deposits and Additions: $28,914.77
+Withdrawals: $28,364.11
+Ending Balance: $173,309.09

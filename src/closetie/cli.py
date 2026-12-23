@@ -63,6 +63,20 @@ def _build_parser() -> argparse.ArgumentParser:
     fd.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
     fd.add_argument("--out", required=True)
 
+    tax = sub.add_parser("us-tax", help="2026 US tax review: state economic nexus, SaaS sales and use tax, 1099-NEC, Schedule M-1, payroll caps, mileage")
+    tax.add_argument("--in", dest="in_dir", required=True, help="folder with any of tax_sales.csv, tax_vendor_payments.csv, tax_expenses.csv, tax_purchases.csv, tax_payroll.csv, tax_mileage.csv")
+    tax.add_argument("--company", required=True)
+    tax.add_argument("--as-of", required=True, help="YYYY-MM-DD; sales are counted up to this day")
+    tax.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
+    tax.add_argument("--out", required=True)
+
+    uk = sub.add_parser("uk-tax", help="UK 2026/27 tax review: VAT boxes, Corporation Tax, director's loans, staff benefits, payroll, CIS, MTD")
+    uk.add_argument("--in", dest="in_dir", required=True, help="folder with any of uk_sales.csv, uk_purchases.csv, uk_ct.csv, uk_dla.csv, uk_staff.csv, uk_payroll.csv, uk_mtd.csv, plus uk_company.csv")
+    uk.add_argument("--company", required=True)
+    uk.add_argument("--as-of", required=True, help="YYYY-MM-DD")
+    uk.add_argument("--strict", action="store_true", help="exit 1 if any blocking finding")
+    uk.add_argument("--out", required=True)
+
     ui = sub.add_parser("ui", help="open the local browser workspace (127.0.0.1 only, no internet)")
     ui.add_argument("--port", type=int, default=8765)
     ui.add_argument("--no-browser", action="store_true", help="do not open a browser window")
@@ -92,6 +106,12 @@ def main(argv: list[str] | None = None) -> int:
             from .forensic_diff import run_forensic_diff
             summary = run_forensic_diff(args.in_dir, args.out, company=args.company, lock_date=args.lock_date,
                                         approval_threshold=args.approval_threshold, weekend_materiality=args.weekend_materiality)
+        elif args.command == "us-tax":
+            from .us_tax import run_us_tax
+            summary = run_us_tax(args.in_dir, args.out, company=args.company, as_of=args.as_of)
+        elif args.command == "uk-tax":
+            from .uk_tax import run_uk_tax
+            summary = run_uk_tax(args.in_dir, args.out, company=args.company, as_of=args.as_of)
         else:  # pragma: no cover
             raise AssertionError(args.command)
     except InputError as exc:

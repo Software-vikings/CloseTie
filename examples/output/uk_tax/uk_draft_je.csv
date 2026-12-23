@@ -1,0 +1,13 @@
+je_id,date,account,debit,credit,memo,finding_code,status
+VAT-01,2026-09-04,Entertaining / Subsistence Review,40.00,,"Remove input VAT claimed on Dishmoom, 2026-09-04",BLOCKED_INPUT_VAT,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-01,2026-09-04,VAT Control Account (input),,40.00,"Remove input VAT claimed on Dishmoom, 2026-09-04",BLOCKED_INPUT_VAT,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-02,2026-09-09,Business Insurance,144.00,,"Remove input VAT claimed on Hiscox UK, 2026-09-09",EXEMPT_IPT_NOT_VAT,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-02,2026-09-09,VAT Control Account (input),,144.00,"Remove input VAT claimed on Hiscox UK, 2026-09-09",EXEMPT_IPT_NOT_VAT,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-03,2026-09-18,Travel - UK Rail,30.00,,"Remove input VAT claimed on Trainline, 2026-09-18",ZERO_RATED_VAT_ERROR,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-03,2026-09-18,VAT Control Account (input),,30.00,"Remove input VAT claimed on Trainline, 2026-09-18",ZERO_RATED_VAT_ERROR,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-04,2026-10-02,VAT Control Account (input),60.00,,"Reverse charge on Figma, 2026-10-02",MISSING_REVERSE_CHARGE_VAT,DRAFT - REQUIRES REVIEWER APPROVAL
+VAT-04,2026-10-02,VAT Control Account (output),,60.00,"Reverse charge on Figma, 2026-10-02",MISSING_REVERSE_CHARGE_VAT,DRAFT - REQUIRES REVIEWER APPROVAL
+CT-01,2027-03-31,Corporation Tax Expense,22332.75,,Corporation Tax for the period to 2027-03-31,CT_LIABILITY,DRAFT - REQUIRES REVIEWER APPROVAL
+CT-01,2027-03-31,Corporation Tax Payable,,22332.75,Corporation Tax for the period to 2027-03-31,CT_LIABILITY,DRAFT - REQUIRES REVIEWER APPROVAL
+S455-01,2027-03-31,S455 Tax Recoverable,4230.00,,Section 455 on Priya Shah's loan account,S455_CHARGE,DRAFT - REQUIRES REVIEWER APPROVAL
+S455-01,2027-03-31,Corporation Tax Payable,,4230.00,Section 455 on Priya Shah's loan account,S455_CHARGE,DRAFT - REQUIRES REVIEWER APPROVAL

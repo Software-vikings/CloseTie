@@ -1,0 +1,9 @@
+setting,value
+vat_registered,yes
+vat_period_start,2026-09-01
+vat_period_end,2026-11-30
+period_start,2026-04-01
+period_end,2027-03-31
+associated_companies,1
+single_director_only,no
+employment_allowance_claimed,yes

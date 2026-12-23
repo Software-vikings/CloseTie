@@ -1,0 +1,8 @@
+Payroll Summary
+Pay Date: 2026-11-13
+Gross Pay: 18,450.00
+Taxes Withheld: 3,690.00
+Employee Deductions: 410.00
+Net Pay: 14,350.00
+Employer Taxes: 1,411.43
+Employer Benefits: 600.00

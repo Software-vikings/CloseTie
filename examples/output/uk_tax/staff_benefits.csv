@@ -1,0 +1,5 @@
+date,benefit_type,person,amount,taxable,class_1a_nic,note
+2026-09-14,mileage,Tom Reid,252.00,21.00,0.00,Approved amount £231.00
+2026-10-02,trivial,Priya Shah,45.00,0.00,0.00,Exempt trivial benefit
+2026-11-20,trivial,Tom Reid,65.00,65.00,9.75,Above £50.00: the whole amount is taxable
+2026-12-11,annual_event,Winter party,1930.00,1930.00,289.50,£160.83 a head: the whole cost is taxable

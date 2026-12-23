@@ -1,0 +1,18 @@
+severity,code,ref,row,message,dollar_impact
+block,S455_CHARGE,Priya Shah,,"Priya Shah: £12,000.00 still owed to the company. Section 455 tax of £4,230.00 is due unless repaid by 2028-01-01 (£3,000.00 at 33.75%, £9,000.00 at 35.75%).",4230.00
+block,STAFF_EVENT_OVER_150,Winter party,2,"Winter party (2026-27): £160.83 a head is not covered by the £150.00 exemption, so the whole £1,930.00 is a taxable benefit. Class 1A NIC £289.50.",1930.00
+block,CIS_DOMESTIC_REVERSE_CHARGE_ERROR,Northgate Joinery,6,"Northgate Joinery: £1,000.00 VAT charged on construction services that fall under the domestic reverse charge. Do not pay or reclaim it: ask for a corrected invoice with reverse charge wording.",1000.00
+block,CIS_DEDUCTION_MISMATCH,Northgate Joinery,6,"Northgate Joinery: CIS deduction should be £700.00 (20.00% of £3,500.00 labour, excluding materials and VAT); £1,000.00 recorded.",300.00
+block,EXEMPT_IPT_NOT_VAT,Hiscox UK,3,"Hiscox UK: £144.00 of VAT claimed. Insurance is VAT exempt; the tax on the premium is Insurance Premium Tax, which cannot be reclaimed.",144.00
+block,BLOCKED_INPUT_VAT,Dishmoom,2,Dishmoom: £40.00 of VAT claimed. VAT on client entertaining cannot be reclaimed.,40.00
+block,ZERO_RATED_VAT_ERROR,Trainline,4,Trainline: £30.00 of VAT claimed. UK passenger transport is zero-rated: there is no VAT to reclaim.,30.00
+block,SSP_UNDERPAID,Tom Reid,3,Tom Reid: £100.00 sick pay a week; £123.25 is due from the first day of sickness.,23.25
+block,NLW_UNDERPAID,Tom Reid,3,Tom Reid: £12.40 an hour is below the £12.71 minimum for age 22.,0.31
+warn,MTD_ITSA_REQUIRED,Priya Shah,,"Priya Shah: qualifying income of £54,500.00 in 2024-25 is above £50,000.00. Making Tax Digital for Income Tax applies from 2026-04-06.",54500.00
+warn,S455_EARLIER_PERIOD,Priya Shah,,"Priya Shah: £3,000.00 of this was advanced before the accounting period began on 2026-04-01. It belongs to the earlier year, with an earlier repayment date.",3000.00
+warn,PAYE_MISMATCH,Aileen Kerr,2,"Aileen Kerr: £6,486.00 tax deducted; the Scottish bands give £6,882.05 on a standard allowance.",396.05
+warn,BENEFICIAL_LOAN_BIK,Priya Shah,,"Priya Shah: the loan reached £13,000.00, above £10,000.00, with interest below the 3.75% official rate. Benefit to 2026-11-30: £276.78; Class 1A NIC £41.52. Report it on form P11D.",276.78
+warn,TRIVIAL_BENEFIT_OVER_LIMIT,Tom Reid,4,Tom Reid: £65.00 is above the £50.00 trivial benefit limit; the whole amount is taxable.,65.00
+warn,MISSING_REVERSE_CHARGE_VAT,Figma,5,Figma: £300.00 of services from abroad with no VAT charged. Account for £60.00 of reverse charge VAT in Box 1 and reclaim it in Box 4; put the net value in Box 6 and Box 7.,60.00
+warn,MILEAGE_OVER_AMAP,Tom Reid,5,Tom Reid: paid £252.00 for 420 miles; the approved amount is £231.00. £21.00 is taxable pay.,21.00
+warn,SCOTTISH_TAX_CODE,Aileen Kerr,2,Aileen Kerr: tax code 1257L does not match the home region (scotland). Scottish residents need an S code.,0.00

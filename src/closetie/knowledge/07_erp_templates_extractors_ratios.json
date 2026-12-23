@@ -1,0 +1,823 @@
+{
+  "erp_import_templates": {
+    "quickbooks_online": {
+      "platform": "QuickBooks Online (QBO)",
+      "date_format": "MM/DD/YYYY (US) or DD/MM/YYYY (Global — selected during upload)",
+      "notes": [
+        "Turn OFF account numbers before importing Journal Entries, or match exact 'Parent Account:Sub-Account' colon syntax.",
+        "Every line hitting Accounts Receivable or Accounts Payable MUST populate the Name column with an existing Customer or Vendor.",
+        "Bills and Invoices require unique Bill no. / InvoiceNo per transaction; repeat the number on multi-line rows."
+      ],
+      "templates": {
+        "journal_entries": {
+          "columns": [
+            "JournalNo",
+            "JournalDate",
+            "Currency",
+            "AccountName",
+            "Debits",
+            "Credits",
+            "Description",
+            "Name",
+            "Class",
+            "Location"
+          ],
+          "sample_rows": [
+            [
+              "AJE-001",
+              "11/30/2026",
+              "USD",
+              "Opening Balance Equity",
+              "18750.00",
+              "",
+              "Reclass OBE to Retained Earnings - Partner Approved",
+              "",
+              "",
+              ""
+            ],
+            [
+              "AJE-001",
+              "11/30/2026",
+              "USD",
+              "Retained Earnings",
+              "",
+              "18750.00",
+              "Reclass OBE to Retained Earnings - Partner Approved",
+              "",
+              "",
+              ""
+            ]
+          ]
+        },
+        "bills": {
+          "columns": [
+            "Bill no.",
+            "Supplier",
+            "Bill Date",
+            "Due Date",
+            "Terms",
+            "Memo",
+            "Account",
+            "Line Description",
+            "Line Amount",
+            "Line Tax Code"
+          ],
+          "sample_rows": [
+            [
+              "INV-8821",
+              "Blue Cross Blue Shield",
+              "11/01/2026",
+              "12/01/2026",
+              "Net 30",
+              "Nov 2026 Group Health",
+              "Employee Benefits & Health Insurance",
+              "November health plan",
+              "6225.24",
+              "NON"
+            ]
+          ]
+        },
+        "invoices": {
+          "columns": [
+            "InvoiceNo",
+            "Customer",
+            "InvoiceDate",
+            "DueDate",
+            "Terms",
+            "Item(Product/Service)",
+            "ItemDescription",
+            "ItemQuantity",
+            "ItemRate",
+            "ItemAmount",
+            "TaxCode"
+          ],
+          "sample_rows": [
+            [
+              "INV-2026-101",
+              "ABC Corp",
+              "11/15/2026",
+              "12/15/2026",
+              "Net 30",
+              "Consulting Services",
+              "Monthly IT Advisory - Nov 2026",
+              "1",
+              "7000.00",
+              "7000.00",
+              "NON"
+            ]
+          ]
+        },
+        "bank_statement_csv": {
+          "columns": [
+            "Date",
+            "Description",
+            "Amount"
+          ],
+          "sign_rule": "Deposits positive (+), Withdrawals/Checks negative (-). Verify credit card polarity!",
+          "sample_rows": [
+            [
+              "11/12/2026",
+              "MICROSOFT*OFFICE 365 CARD 4173",
+              "-149.00"
+            ],
+            [
+              "11/14/2026",
+              "STRIPE TRANSFER PO_1QX89A",
+              "12450.00"
+            ]
+          ]
+        }
+      }
+    },
+    "xero": {
+      "platform": "Xero",
+      "date_format": "DD/MM/YYYY or DD MMM YYYY (e.g., 30/11/2026 or 30 Nov 2026)",
+      "notes": [
+        "Do NOT rename or delete any template header column in Xero CSV imports.",
+        "In Manual Journals CSV, put Narration and Date on the FIRST row of each journal, then leave Narration & Date blank on subsequent lines of the same journal.",
+        "Use exact AccountCode (e.g., '200', '485') — NOT the account name — and exact TaxType string from Xero Tax Settings.",
+        "Max 500 items per CSV upload; all imported bills, invoices, and journals arrive safely in Draft status."
+      ],
+      "templates": {
+        "manual_journals": {
+          "columns": [
+            "*Narration",
+            "*Date",
+            "Description",
+            "*AccountCode",
+            "*TaxRate",
+            "*Amount",
+            "TrackingName1",
+            "TrackingOption1",
+            "TrackingName2",
+            "TrackingOption2"
+          ],
+          "sign_rule": "Debits are POSITIVE (+), Credits are NEGATIVE (-). Lines in each journal must sum to 0.00.",
+          "sample_rows": [
+            [
+              "Reclass OBE to Retained Earnings",
+              "30/11/2026",
+              "Clear verified migration OBE",
+              "999",
+              "Tax Exempt (0%)",
+              "18750.00",
+              "",
+              "",
+              "",
+              ""
+            ],
+            [
+              "",
+              "",
+              "Reclass to Retained Earnings",
+              "960",
+              "Tax Exempt (0%)",
+              "-18750.00",
+              "",
+              "",
+              "",
+              ""
+            ]
+          ]
+        },
+        "bills": {
+          "columns": [
+            "*ContactName",
+            "EmailAddress",
+            "POAddressLine1",
+            "POCity",
+            "POPostalCode",
+            "POCountry",
+            "*InvoiceNumber",
+            "*InvoiceDate",
+            "*DueDate",
+            "InventoryItemCode",
+            "*Description",
+            "*Quantity",
+            "*UnitAmount",
+            "*AccountCode",
+            "*TaxType",
+            "TrackingName1",
+            "TrackingOption1",
+            "Currency"
+          ],
+          "sample_rows": [
+            [
+              "Blue Cross Blue Shield",
+              "",
+              "",
+              "",
+              "",
+              "",
+              "INV-8821",
+              "01/11/2026",
+              "01/12/2026",
+              "",
+              "Nov 2026 Group Health",
+              "1",
+              "6225.24",
+              "479",
+              "Tax Exempt (0%)",
+              "",
+              "",
+              "USD"
+            ]
+          ]
+        },
+        "invoices": {
+          "columns": [
+            "*ContactName",
+            "EmailAddress",
+            "*InvoiceNumber",
+            "Reference",
+            "*InvoiceDate",
+            "*DueDate",
+            "InventoryItemCode",
+            "*Description",
+            "*Quantity",
+            "*UnitAmount",
+            "Discount",
+            "*AccountCode",
+            "*TaxType",
+            "TrackingName1",
+            "TrackingOption1",
+            "Currency"
+          ],
+          "sample_rows": [
+            [
+              "ABC Corp",
+              "",
+              "INV-2026-101",
+              "PO-991",
+              "15/11/2026",
+              "15/12/2026",
+              "",
+              "Monthly IT Advisory",
+              "1",
+              "7000.00",
+              "",
+              "200",
+              "Tax Exempt (0%)",
+              "",
+              "",
+              "USD"
+            ]
+          ]
+        },
+        "bank_statement_csv": {
+          "columns": [
+            "*Date",
+            "*Amount",
+            "Payee",
+            "Description",
+            "Reference",
+            "Check Number"
+          ],
+          "sign_rule": "Money In positive (+), Money Out negative (-). For Credit Cards, payments positive (+), purchases negative (-).",
+          "sample_rows": [
+            [
+              "12/11/2026",
+              "-149.00",
+              "Microsoft",
+              "Office 365 Subscription",
+              "CARD 4173",
+              ""
+            ]
+          ]
+        }
+      }
+    },
+    "netsuite": {
+      "platform": "Oracle NetSuite",
+      "date_format": "MM/DD/YYYY (matches user preferences) + Posting Period (e.g., 'Nov 2026')",
+      "notes": [
+        "Every standard Journal Entry belongs to ONE Subsidiary; multi-subsidiary entries require Advanced Intercompany Journal Entry (minimum 4 lines).",
+        "Provide a unique External ID or Entry No. to group multi-line journals cleanly in Import Assistant.",
+        "Best practice: map Subsidiary, Account, Department, Class, and Location by Internal ID when available; always include Name on AR/AP lines."
+      ],
+      "templates": {
+        "journal_entries": {
+          "columns": [
+            "External ID",
+            "Entry No.",
+            "Subsidiary",
+            "Date",
+            "Posting Period",
+            "Currency",
+            "Exchange Rate",
+            "Reversal Date",
+            "Memo (Main)",
+            "Account",
+            "Debit",
+            "Credit",
+            "Line Memo",
+            "Name",
+            "Department",
+            "Class",
+            "Location"
+          ],
+          "sample_rows": [
+            [
+              "AJE-202611-001",
+              "AJE-001",
+              "Northstar Services LLC",
+              "11/30/2026",
+              "Nov 2026",
+              "USD",
+              "1.00",
+              "",
+              "Month-end accrual",
+              "6170 Legal & Accounting Fees",
+              "3500.00",
+              "",
+              "Nov unbilled audit fee",
+              "Smith & Co CPA",
+              "G&A",
+              "General",
+              "HQ"
+            ],
+            [
+              "AJE-202611-001",
+              "AJE-001",
+              "Northstar Services LLC",
+              "11/30/2026",
+              "Nov 2026",
+              "USD",
+              "1.00",
+              "12/01/2026",
+              "Month-end accrual",
+              "2200 Accrued Expenses",
+              "",
+              "3500.00",
+              "Nov unbilled audit fee",
+              "Smith & Co CPA",
+              "G&A",
+              "General",
+              "HQ"
+            ]
+          ]
+        },
+        "vendor_bills": {
+          "columns": [
+            "External ID",
+            "Vendor",
+            "Subsidiary",
+            "Reference No.",
+            "Date",
+            "Due Date",
+            "Posting Period",
+            "Currency",
+            "Memo",
+            "Expense Account",
+            "Expense Amount",
+            "Expense Memo",
+            "Department",
+            "Class",
+            "Location"
+          ],
+          "sample_rows": [
+            [
+              "BILL-8821",
+              "Blue Cross Blue Shield",
+              "Northstar Services LLC",
+              "INV-8821",
+              "11/01/2026",
+              "12/01/2026",
+              "Nov 2026",
+              "USD",
+              "Nov Group Health",
+              "6020 Employee Benefits",
+              "6225.24",
+              "November health plan",
+              "HR",
+              "General",
+              "HQ"
+            ]
+          ]
+        }
+      }
+    },
+    "tallyprime": {
+      "platform": "TallyPrime (4.0+ Native Excel Import)",
+      "date_format": "DD-MM-YYYY or Excel Date (e.g., 30-11-2026)",
+      "notes": [
+        "TallyPrime requires .xlsx/.xls (not CSV) for native Excel Import (Alt+O > Import > Transactions).",
+        "Four mandatory fields on every Accounting Voucher: Voucher Date, Voucher Type Name, Ledger Name, Ledger Amount (plus Dr/Cr indicator).",
+        "Every Ledger Name, Party Name, and Stock Item MUST already exist in Tally Masters before importing, or Tally throws 'Referenced master is missing'.",
+        "Use exact Voucher Type Names: Payment, Receipt, Contra, Journal, Sales, Purchase, Credit Note, Debit Note."
+      ],
+      "templates": {
+        "accounting_vouchers_multi_row": {
+          "columns": [
+            "Voucher Date",
+            "Voucher Type Name",
+            "Voucher Number",
+            "Ledger Name",
+            "Ledger Amount",
+            "Ledger Amount Dr/Cr",
+            "Bill Name (Ref)",
+            "Instrument/Cheque No.",
+            "Narration"
+          ],
+          "sample_rows": [
+            [
+              "30-11-2026",
+              "Journal",
+              "JV-001",
+              "Accrued Legal Fees",
+              "3500.00",
+              "Dr",
+              "",
+              "",
+              "Being Nov 2026 legal fees accrued"
+            ],
+            [
+              "30-11-2026",
+              "Journal",
+              "JV-001",
+              "Accrued Expenses",
+              "3500.00",
+              "Cr",
+              "",
+              "",
+              "Being Nov 2026 legal fees accrued"
+            ],
+            [
+              "15-11-2026",
+              "Payment",
+              "PMT-042",
+              "Blue Cross Blue Shield",
+              "6225.24",
+              "Dr",
+              "INV-8821",
+              "1052",
+              "Being Nov health insurance paid via cheque 1052"
+            ],
+            [
+              "15-11-2026",
+              "Payment",
+              "PMT-042",
+              "HDFC Bank Checking",
+              "6225.24",
+              "Cr",
+              "",
+              "1052",
+              "Being Nov health insurance paid via cheque 1052"
+            ]
+          ]
+        }
+      }
+    }
+  },
+  "source_document_extraction_patterns": {
+    "description": "Deterministic offline regex & keyword extraction schemas (inspired by invoice2data) for PDFs, pasted text, and OCR text — zero cloud LLM required.",
+    "documents": {
+      "check_image_or_text": {
+        "document_type": "check",
+        "detect_keywords": [
+          "PAY TO THE ORDER OF",
+          "DOLLARS",
+          "MEMO",
+          "VOID AFTER",
+          "ROUTING",
+          "CHECK NO"
+        ],
+        "fields": {
+          "check_number": [
+            "(?:CHECK\\s*(?:NO\\.?|#)\\s*[:#]?\\s*)(\\d{3,8})",
+            "(?:^|\\s)#?(\\d{4,6})(?:\\s*$)"
+          ],
+          "date": [
+            "(?:DATE\\s*[:]?\\s*)(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\w+\\s+\\d{1,2},?\\s+\\d{4})"
+          ],
+          "payee": [
+            "(?:PAY\\s+TO\\s+THE\\s+ORDER\\s+OF\\s*[:]?\\s*)([A-Za-z0-9&.,' -]{2,80})"
+          ],
+          "numeric_amount": [
+            "\\$\\s*\\*?([\\d,]+\\.\\d{2})"
+          ],
+          "memo": [
+            "(?:MEMO|FOR)\\s*[:]?\\s*([A-Za-z0-9#&.,'/\\- ]{2,80})"
+          ]
+        },
+        "cross_checks": [
+          "Verify numeric amount matches written words amount (flag LEGAL_AMOUNT_MISMATCH if they differ — legal words prevail under UCC).",
+          "Check if Date is before Lock Date (flag BACKDATED_CHECK_PRIOR_PERIOD).",
+          "Determine Direction (Incoming Customer Check -> EVT_002 Undeposited Funds vs. Outgoing Vendor Check -> EVT_008 Check/Bill Payment)."
+        ]
+      },
+      "vendor_bill_or_invoice": {
+        "document_type": "invoice_or_bill",
+        "detect_keywords": [
+          "INVOICE",
+          "BILL TO",
+          "DUE DATE",
+          "SUBTOTAL",
+          "TOTAL DUE",
+          "BALANCE DUE",
+          "REMIT TO",
+          "GSTIN",
+          "VAT"
+        ],
+        "fields": {
+          "invoice_number": [
+            "(?:INVOICE\\s*(?:NO\\.?|NUMBER|#)|BILL\\s*(?:NO\\.?|#))\\s*[:#]?\\s*([A-Za-z0-9\\-_/]{2,32})"
+          ],
+          "invoice_date": [
+            "(?:INVOICE\\s*DATE|BILL\\s*DATE|DATE\\s*ISSUED)\\s*[:]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\w+\\s+\\d{1,2},?\\s+\\d{4})"
+          ],
+          "due_date": [
+            "(?:DUE\\s*DATE|PAYMENT\\s*DUE)\\s*[:]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2}|\\w+\\s+\\d{1,2},?\\s+\\d{4})"
+          ],
+          "po_number": [
+            "(?:P\\.?O\\.?\\s*(?:NO\\.?|NUMBER|#))\\s*[:#]?\\s*([A-Za-z0-9\\-_/]{2,24})"
+          ],
+          "subtotal": [
+            "(?:SUB\\s*-?\\s*TOTAL)\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "tax_amount": [
+            "(?:SALES\\s*TAX|TAX|VAT|GST|IGST|CGST|SGST)\\s*(?:\\([^)]*\\))?\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "total_amount": [
+            "(?:TOTAL\\s*DUE|AMOUNT\\s*DUE|BALANCE\\s*DUE|GRAND\\s*TOTAL|INVOICE\\s*TOTAL)\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ]
+        },
+        "cross_checks": [
+          "Verify Subtotal + Tax == Total Amount (exact Decimal check; flag INVOICE_MATH_ERROR if unequal).",
+          "Run Merchant Rules Taxonomy on extracted Vendor Name to suggest Account Code, 1099 flag, and Capitalization (>= $2,500) or Prepaid (12-month term keywords) treatment."
+        ]
+      },
+      "payroll_summary_report": {
+        "document_type": "payroll_summary",
+        "detect_keywords": [
+          "GROSS PAY",
+          "NET PAY",
+          "EMPLOYER TAXES",
+          "FICA",
+          "WITHHOLDING",
+          "PAY PERIOD",
+          "CHECK DATE"
+        ],
+        "fields": {
+          "pay_date": [
+            "(?:CHECK\\s*DATE|PAY\\s*DATE)\\s*[:]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\d{4}-\\d{2}-\\d{2})"
+          ],
+          "gross_wages": [
+            "(?:TOTAL\\s*)?GROSS\\s*(?:PAY|WAGES)\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "employer_taxes": [
+            "(?:TOTAL\\s*)?EMPLOYER\\s*TAXES?\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "employee_withholdings": [
+            "(?:TOTAL\\s*)?(?:EMPLOYEE\\s*TAXES?|WITHHOLDINGS?)\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "employer_benefits": [
+            "(?:EMPLOYER\\s*BENEFITS?|COMPANY\\s*BENEFITS?)\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "net_pay": [
+            "(?:TOTAL\\s*)?NET\\s*PAY\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ]
+        },
+        "cross_checks": [
+          "Verify Gross Wages - Employee Withholdings - Employee Deductions == Net Pay.",
+          "Auto-generate balanced Gross-to-Net Payroll Journal Entry (EVT_016) across 6000, 6010, 6020, 2220, and 2350."
+        ]
+      },
+      "bank_statement_summary": {
+        "document_type": "bank_statement",
+        "detect_keywords": [
+          "BEGINNING BALANCE",
+          "ENDING BALANCE",
+          "STATEMENT PERIOD",
+          "DEPOSITS AND ADDITIONS",
+          "WITHDRAWALS"
+        ],
+        "fields": {
+          "statement_end_date": [
+            "(?:THROUGH|ENDING|STATEMENT\\s*DATE)\\s*[:]?\\s*(\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4}|\\w+\\s+\\d{1,2},?\\s+\\d{4})"
+          ],
+          "beginning_balance": [
+            "(?:BEGINNING|OPENING)\\s*BALANCE\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "total_deposits": [
+            "(?:DEPOSITS\\s*(?:AND\\s*ADDITIONS|&\\s*CREDITS)?)\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "total_withdrawals": [
+            "(?:WITHDRAWALS|CHECKS\\s*(?:AND\\s*DEBITS)?|SUBTRACTIONS)\\s*[:]?\\s*-?[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ],
+          "ending_balance": [
+            "(?:ENDING|CLOSING)\\s*BALANCE\\s*[:]?\\s*[$£€₹]?\\s*([\\d,]+\\.\\d{2})"
+          ]
+        },
+        "cross_checks": [
+          "Verify Beginning Balance + Total Deposits - Total Withdrawals == Ending Balance (exact Decimal).",
+          "Compare Ending Balance against CloseTie Cash GL + Deposits in Transit - Outstanding Checks."
+        ]
+      }
+    }
+  },
+  "financial_ratios_and_cash_flow_spec": {
+    "indirect_cash_flow_mapping": {
+      "operating_activities": [
+        "Start with Net Income (from P&L)",
+        "Add back Non-Cash Expenses: Depreciation & Amortization (6210), Unrealized FX Loss (7120), Loss on Asset Disposal (7130)",
+        "Subtract Non-Cash Gains: Gain on Asset Disposal (7130), Unrealized FX Gain (7120)",
+        "Working Capital Deltas (Prior -> Current): Decrease/(Increase) in AR (1100), Inventory (1200), Prepaids (1300-1320)",
+        "Working Capital Deltas (Prior -> Current): Increase/(Decrease) in AP (2000), Credit Cards (2100), Accrued Expenses (2200-2240), Deferred Revenue (2300)"
+      ],
+      "investing_activities": [
+        "Capital Expenditures: Decrease/(Increase) in Gross Fixed Assets (1500-1530) adjusted for disposals",
+        "Proceeds from Sale of Fixed Assets",
+        "Change in Long-Term Security Deposits (1400)"
+      ],
+      "financing_activities": [
+        "Net Borrowings/(Repayments) of Short-Term & Long-Term Debt (2400, 2500)",
+        "Owner Capital Contributions / Stock Issuance (3000, 3010)",
+        "Owner Draws / Distributions / Dividends Paid (3020)"
+      ],
+      "tie_out_invariant": "Beginning Cash (1000+1010+1020+1050) + Operating CF + Investing CF + Financing CF MUST EQUAL Ending Cash to the exact cent."
+    },
+    "financial_ratios": [
+      {
+        "id": "CURRENT_RATIO",
+        "category": "Liquidity",
+        "name": "Current Ratio",
+        "formula": "Current Assets / Current Liabilities",
+        "unit": "x",
+        "healthy": ">= 1.50x",
+        "warning": "< 1.00x (short-term liquidity strain)"
+      },
+      {
+        "id": "QUICK_RATIO",
+        "category": "Liquidity",
+        "name": "Quick Ratio (Acid-Test)",
+        "formula": "(Cash + Accounts Receivable) / Current Liabilities",
+        "unit": "x",
+        "healthy": ">= 1.00x",
+        "warning": "< 0.80x"
+      },
+      {
+        "id": "CASH_RATIO",
+        "category": "Liquidity",
+        "name": "Cash Ratio",
+        "formula": "Cash & Equivalents / Current Liabilities",
+        "unit": "x",
+        "healthy": ">= 0.50x",
+        "warning": "< 0.20x"
+      },
+      {
+        "id": "WORKING_CAPITAL",
+        "category": "Liquidity",
+        "name": "Net Working Capital",
+        "formula": "Current Assets - Current Liabilities",
+        "unit": "currency",
+        "healthy": "> 0",
+        "warning": "< 0 (negative working capital)"
+      },
+      {
+        "id": "GROSS_MARGIN",
+        "category": "Profitability",
+        "name": "Gross Profit Margin",
+        "formula": "(Net Revenue - COGS) / Net Revenue",
+        "unit": "%",
+        "healthy": "Industry-dependent (SaaS >= 70%, Services >= 50%)",
+        "warning": "Sudden MoM drop > 5 pts"
+      },
+      {
+        "id": "OPERATING_MARGIN",
+        "category": "Profitability",
+        "name": "Operating Margin (EBIT %)",
+        "formula": "Operating Income / Net Revenue",
+        "unit": "%",
+        "healthy": ">= 15%",
+        "warning": "< 0%"
+      },
+      {
+        "id": "EBITDA_MARGIN",
+        "category": "Profitability",
+        "name": "EBITDA Margin",
+        "formula": "(Operating Income + Depreciation & Amortization) / Net Revenue",
+        "unit": "%",
+        "healthy": ">= 20%",
+        "warning": "< 0%"
+      },
+      {
+        "id": "NET_MARGIN",
+        "category": "Profitability",
+        "name": "Net Profit Margin",
+        "formula": "Net Income / Net Revenue",
+        "unit": "%",
+        "healthy": ">= 10%",
+        "warning": "< 0%"
+      },
+      {
+        "id": "ROA",
+        "category": "Profitability",
+        "name": "Return on Assets (ROA)",
+        "formula": "Annualized Net Income / Average Total Assets",
+        "unit": "%",
+        "healthy": ">= 5%",
+        "warning": "< 0%"
+      },
+      {
+        "id": "ROE",
+        "category": "Profitability",
+        "name": "Return on Equity (ROE)",
+        "formula": "Annualized Net Income / Average Total Equity",
+        "unit": "%",
+        "healthy": ">= 15%",
+        "warning": "< 0% or Negative Equity"
+      },
+      {
+        "id": "DEBT_TO_EQUITY",
+        "category": "Leverage",
+        "name": "Debt-to-Equity Ratio",
+        "formula": "Total Liabilities / Total Equity",
+        "unit": "x",
+        "healthy": "<= 2.00x",
+        "warning": "> 3.00x or Negative Equity"
+      },
+      {
+        "id": "DEBT_TO_ASSETS",
+        "category": "Leverage",
+        "name": "Debt-to-Assets Ratio",
+        "formula": "Total Liabilities / Total Assets",
+        "unit": "%",
+        "healthy": "<= 60%",
+        "warning": "> 80%"
+      },
+      {
+        "id": "INTEREST_COVERAGE",
+        "category": "Leverage",
+        "name": "Interest Coverage Ratio",
+        "formula": "Operating Income (EBIT) / Interest Expense",
+        "unit": "x",
+        "healthy": ">= 3.00x",
+        "warning": "< 1.50x"
+      },
+      {
+        "id": "DSO",
+        "category": "Efficiency",
+        "name": "Days Sales Outstanding (DSO)",
+        "formula": "(Ending AR / Period Credit Revenue) * Days in Period",
+        "unit": "days",
+        "healthy": "<= 45 days",
+        "warning": "> 60 days (slow collections)"
+      },
+      {
+        "id": "DPO",
+        "category": "Efficiency",
+        "name": "Days Payable Outstanding (DPO)",
+        "formula": "(Ending AP / Period COGS & OpEx Purchases) * Days in Period",
+        "unit": "days",
+        "healthy": "30-45 days",
+        "warning": "> 60 days (overdue vendor risk)"
+      },
+      {
+        "id": "DIO",
+        "category": "Efficiency",
+        "name": "Days Inventory Outstanding (DIO)",
+        "formula": "(Ending Inventory / Period COGS) * Days in Period",
+        "unit": "days",
+        "healthy": "Industry-dependent",
+        "warning": "Rising sharply while sales flat"
+      },
+      {
+        "id": "CCC",
+        "category": "Efficiency",
+        "name": "Cash Conversion Cycle (CCC)",
+        "formula": "DSO + DIO - DPO",
+        "unit": "days",
+        "healthy": "Lower is better (< 45 days)",
+        "warning": "Trending upward MoM"
+      },
+      {
+        "id": "AR_TO_REVENUE",
+        "category": "Quality of Earnings",
+        "name": "AR as % of Monthly Revenue",
+        "formula": "Ending AR / Monthly Revenue",
+        "unit": "%",
+        "healthy": "<= 120%",
+        "warning": "> 200% (possible uncollected or fictitious AR)"
+      },
+      {
+        "id": "NET_BURN",
+        "category": "Cash & Runway",
+        "name": "Monthly Net Cash Burn",
+        "formula": "Cash Outflows - Cash Inflows (when negative Operating CF)",
+        "unit": "currency/mo",
+        "healthy": "Cash Flow Positive",
+        "warning": "Increasing burn MoM"
+      },
+      {
+        "id": "RUNWAY_MONTHS",
+        "category": "Cash & Runway",
+        "name": "Cash Runway",
+        "formula": "Ending Unrestricted Cash / Monthly Net Cash Burn",
+        "unit": "months",
+        "healthy": ">= 12 months",
+        "warning": "< 6 months (critical liquidity warning)"
+      }
+    ]
+  }
+}

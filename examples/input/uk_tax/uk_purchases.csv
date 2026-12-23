@@ -1,0 +1,8 @@
+date,supplier,description,net_amount,vat_amount,category,supplier_country,goods,reverse_charge_done,supplier_vat_registered,end_user,cis_status,materials,cis_deducted
+2026-09-04,Dishmoom,Client lunch with Meadow Foods,200.00,40.00,,GB,,,,,,,
+2026-09-09,Hiscox UK,Annual business insurance,1200.00,144.00,,GB,,,,,,,
+2026-09-18,Trainline,Return to Manchester,150.00,30.00,,GB,,,,,,,
+2026-10-02,Figma,Design software subscription,300.00,0.00,,US,,no,,,,,
+2026-10-20,Northgate Joinery,Office fit-out labour and timber,5000.00,1000.00,cis,GB,,,yes,no,verified,1500.00,1000.00
+2026-10-28,Screwfix,Fixings and tools,640.00,128.00,,GB,yes,,,,,,
+2026-11-12,BT Business,Broadband,90.00,18.00,,GB,,,,,,,

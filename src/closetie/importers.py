@@ -16,7 +16,7 @@ from decimal import Context, Decimal, InvalidOperation
 from pathlib import Path
 
 from .money import to_money
-from .tabular import InputError, norm_header, parse_date
+from .tabular import InputError, norm_header, parse_date, write_csv
 
 MAX_XLSX_UNCOMPRESSED = 120 * 1024 * 1024
 MAX_ROWS = 200_000
@@ -234,7 +234,7 @@ KINDS: dict[str, Kind] = {
                               {c: "" for c in ("gross_sales", "processing_fees", "refunds", "disputes_chargebacks", "reserve_hold", "net_payout")}),
     "bank_deposits": Kind("Bank Deposits", ("bank_date", "amount"), ("bank_ref", "description"), ("bank_date",), {"amount": ""}),
     "clearing_gl": Kind("Clearing Account Ledger", ("gl_date", "txn_id", "memo", "debit", "credit"), dates=("gl_date",), amounts=_DC),
-    "bank_feed": Kind("Bank / Card Feed", ("date", "description", "amount"), ("account", "account_type"), ("date",), {"amount": ""}),
+    "bank_feed": Kind("Bank / Card Feed", ("date", "description", "amount"), ("account", "account_type", "mcc"), ("date",), {"amount": ""}),
     "posted_gl": Kind("Posted General Ledger", ("date", "txn_id", "account", "debit", "credit"), ("name", "memo", "account_type"), ("date",), _DC),
     "open_ar_ap": Kind("Open Invoices & Bills", ("item_type", "doc_id", "party", "date", "amount"), dates=("date",), amounts={"amount": ""}),
     "vendor_rules": Kind("Vendor Rules", ("pattern", "account"), ("payee", "direction")),
@@ -242,6 +242,30 @@ KINDS: dict[str, Kind] = {
     "gl_after": Kind("Ledger: later snapshot", ("date", "txn_id", "account", "debit", "credit"), ("name", "memo"), ("date",), _DC),
     "tb_before": Kind("Trial Balance: earlier snapshot", ("account", "account_type", "debit", "credit"), amounts=_DC),
     "tb_after": Kind("Trial Balance: later snapshot", ("account", "account_type", "debit", "credit"), amounts=_DC),
+    "tax_sales": Kind("Sales by ship-to state", ("date", "state", "amount"), ("item_type", "customer_type", "tax_collected"), ("date",),
+                      {"amount": "", "tax_collected": ""}),
+    "tax_vendor_payments": Kind("Vendor Payments", ("date", "vendor", "amount", "method"), ("entity_type", "category"), ("date",), {"amount": ""}),
+    "tax_expenses": Kind("Expense Ledger", ("date", "account", "amount"), ("vendor", "memo"), ("date",), {"amount": ""}),
+    "tax_purchases": Kind("Purchases for use tax", ("date", "vendor", "ship_to_state", "amount", "tax_paid"), ("vendor_state", "item_type", "account"),
+                          ("date",), {"amount": "", "tax_paid": ""}),
+    "tax_payroll": Kind("Payroll year to date", ("employee", "wages", "ss_withheld"), ("futa_tax",), amounts={"wages": "", "ss_withheld": "", "futa_tax": ""}),
+    "tax_mileage": Kind("Mileage log", ("date", "miles", "rate"), ("traveler",), ("date",)),
+    "uk_company": Kind("UK company settings", ("setting", "value")),
+    "uk_sales": Kind("UK sales", ("date", "net_amount", "vat_amount"), ("treatment", "customer"), ("date",), {"net_amount": "", "vat_amount": ""}),
+    "uk_purchases": Kind("UK purchases", ("date", "supplier", "net_amount", "vat_amount"),
+                         ("description", "category", "supplier_country", "goods", "reverse_charge_done", "supplier_vat_registered",
+                          "end_user", "cis_status", "materials", "cis_deducted"), ("date",),
+                         {"net_amount": "", "vat_amount": "", "materials": "", "cis_deducted": ""}),
+    "uk_ct": Kind("Corporation Tax figures", ("ct_item", "amount"), ("date",), ("date",), {"amount": ""}),
+    "uk_dla": Kind("Director's loan account", ("date", "director", "amount"), ("interest_rate_pct",), ("date",), {"amount": ""}),
+    "uk_staff": Kind("Staff benefits and mileage", ("date", "benefit_type", "amount"),
+                     ("person", "heads", "miles", "rate_paid", "director", "vehicle"), ("date",), {"amount": ""}),
+    "uk_payroll": Kind("UK payroll", ("employee", "annual_salary"),
+                       ("age", "hourly_rate", "apprentice", "region", "tax_code", "tax_deducted", "employer_nic", "awe_weekly",
+                        "ssp_paid_weekly"), amounts={c: "" for c in ("annual_salary", "tax_deducted", "employer_nic", "awe_weekly",
+                                                                       "ssp_paid_weekly")}),
+    "uk_mtd": Kind("Self-employment and property income", ("name", "trader_type", "basis_year", "qualifying_income"),
+                   amounts={"qualifying_income": ""}),
 }
 MODULE_KINDS = {
     "cleanup": ("trial_balance", "general_ledger", "ar_aging", "ap_aging"),
@@ -249,11 +273,14 @@ MODULE_KINDS = {
     "clearing": ("processor_payouts", "bank_deposits", "clearing_gl"),
     "bank": ("bank_feed", "posted_gl", "open_ar_ap", "vendor_rules"),
     "forensic": ("gl_before", "gl_after", "tb_before", "tb_after"),
+    "uk_tax": ("uk_company", "uk_sales", "uk_purchases", "uk_ct", "uk_dla", "uk_staff", "uk_payroll", "uk_mtd"),
+    "tax": ("tax_sales", "tax_vendor_payments", "tax_expenses", "tax_purchases", "tax_payroll", "tax_mileage"),
 }
-OPTIONAL_KINDS = ("open_ar_ap", "vendor_rules")
+OPTIONAL_KINDS = ("open_ar_ap", "vendor_rules") + MODULE_KINDS["tax"] + MODULE_KINDS["uk_tax"]   # the tax reviews run on whichever files are given
 
 # header aliases (normalised), best first
 ALIASES: dict[str, tuple] = {
+    "mcc": ("mcc", "merchant_category_code", "merchant_category"),
     "account": ("account", "account_name", "full_name", "account_full_name"),
     "account_type": ("account_type", "type"),
     "debit": ("debit", "debit_amount", "debits", "debit_usd"),
@@ -293,6 +320,21 @@ ALIASES: dict[str, tuple] = {
     "amount": ("amount", "gross", "deposit", "credit"),
     "gl_date": ("gl_date", "date", "transaction_date"),
     "item_type": ("item_type", "type", "ar_ap"),
+    "state": ("state", "ship_to_state", "ship_state", "shipping_state", "ship_to"),
+    "ship_to_state": ("ship_to_state", "ship_state", "shipping_state", "state"),
+    "tax_collected": ("tax_collected", "sales_tax", "tax"),
+    "customer_type": ("customer_type", "b2b_b2c"),
+    "entity_type": ("entity_type", "tax_classification", "business_type"),
+    "method": ("method", "payment_method", "pay_method"),
+    "tax_paid": ("tax_paid", "sales_tax_paid", "sales_tax", "tax"),
+    "vendor_state": ("vendor_state", "seller_state"),
+    "employee": ("employee", "employee_name", "name"),
+    "wages": ("wages", "gross_wages", "ytd_wages", "gross_pay"),
+    "ss_withheld": ("ss_withheld", "social_security", "social_security_withheld", "oasdi"),
+    "futa_tax": ("futa_tax", "futa"),
+    "miles": ("miles", "business_miles", "distance"),
+    "rate": ("rate", "rate_paid", "rate_per_mile", "mileage_rate"),
+    "traveler": ("traveler", "driver", "employee"),
     "doc_id": ("doc_id", "num", "invoice_no", "bill_no", "doc_number"),
     "party": ("party", "customer", "vendor", "name"),
 }
@@ -356,7 +398,11 @@ def detect_kind(rows: list, filename: str = "") -> str:
              "schedules": ("schedule",), "intercompany": ("intercompany",), "processor_payouts": ("payout", "stripe", "paypal"),
              "bank_deposits": ("bank", "deposit"), "clearing_gl": ("clearing",), "bank_feed": ("bank_feed", "card_feed"),
              "posted_gl": ("posted_gl", "posted"), "open_ar_ap": ("open_ar_ap", "open_items"), "vendor_rules": ("vendor_rules", "rules"),
-             "gl_before": ("gl_before",), "gl_after": ("gl_after",), "tb_before": ("tb_before",), "tb_after": ("tb_after",)}
+             "gl_before": ("gl_before",), "gl_after": ("gl_after",), "tb_before": ("tb_before",), "tb_after": ("tb_after",),
+             "tax_sales": ("tax_sales", "sales_by_state"), "tax_vendor_payments": ("tax_vendor", "vendor_payments"),
+             "tax_expenses": ("tax_expenses", "expense"), "tax_purchases": ("tax_purchases", "purchases"),
+             "tax_payroll": ("tax_payroll", "payroll"), "tax_mileage": ("mileage",),
+             **{k: (k,) for k in MODULE_KINDS["uk_tax"]}}
 
     def score(kind):
         try:
@@ -495,17 +541,12 @@ def normalise(table: Table, *, date_format: str = "auto-iso", is_xlsx: bool = Fa
 
 
 def write_canonical(path, columns: list[str], records: list) -> Path:
-    """Write the normalised CSV, keeping each record on its original line number (blank lines fill the gaps)."""
-    p = Path(path)
-    p.parent.mkdir(parents=True, exist_ok=True)
-    with p.open("w", newline="", encoding="utf-8") as fh:
-        writer = csv.writer(fh)
-        writer.writerow(columns)
-        line = 1
-        for number, rec in records:
-            while line + 1 < number:
-                writer.writerow([])
-                line += 1
-            writer.writerow([rec.get(c, "") for c in columns])
+    """Write the normalised CSV, keeping each record on its original line number (empty rows fill the gaps)."""
+    rows, line = [], 1
+    for number, rec in records:
+        while line + 1 < number:
+            rows.append({})
             line += 1
-    return p
+        rows.append(rec)
+        line += 1
+    return write_csv(path, columns, rows)

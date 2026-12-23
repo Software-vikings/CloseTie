@@ -1,0 +1,173 @@
+merchant_name,regex_pattern,gl_code,gl_account,sub_category,default_class,irs_deductibility_pct,action,check_1099,capex_2500_check,memo_guidance
+AWS,AMAZON WEB SERVICES|AWS EMEA|AWS CLOUD,5020,Cloud Hosting & Production Infrastructure,Cloud Infrastructure,Engineering / COGS,100,CATEGORIZE,No,No,Monthly cloud infrastructure - AWS
+Google Cloud,GOOGLE CLOUD|GCP|GOOGLE\*CLOUD,5020,Cloud Hosting & Production Infrastructure,Cloud Infrastructure,Engineering / COGS,100,CATEGORIZE,No,No,Monthly cloud infrastructure - Google Cloud
+Microsoft Azure,MSFT AZURE|MICROSOFT AZURE,5020,Cloud Hosting & Production Infrastructure,Cloud Infrastructure,Engineering / COGS,100,CATEGORIZE,No,No,Monthly cloud infrastructure - Azure
+Vercel,VERCEL INC|VERCEL\.COM,5020,Cloud Hosting & Production Infrastructure,Web Hosting,Engineering / COGS,100,CATEGORIZE,No,No,Web hosting & deployment - Vercel
+Netlify,NETLIFY,5020,Cloud Hosting & Production Infrastructure,Web Hosting,Engineering / COGS,100,CATEGORIZE,No,No,Web hosting & deployment - Netlify
+Cloudflare,CLOUDFLARE,5020,Cloud Hosting & Production Infrastructure,CDN & Security,Engineering / COGS,100,CATEGORIZE,No,No,"CDN, DNS & WAF security - Cloudflare"
+DigitalOcean,DIGITALOCEAN,5020,Cloud Hosting & Production Infrastructure,Cloud Servers,Engineering / COGS,100,CATEGORIZE,No,No,Cloud servers - DigitalOcean
+Render,RENDER\.COM|RENDER SERVICES,5020,Cloud Hosting & Production Infrastructure,Cloud Hosting,Engineering / COGS,100,CATEGORIZE,No,No,Cloud hosting - Render
+Railway,RAILWAY\.APP|RAILWAY CORP,5020,Cloud Hosting & Production Infrastructure,Cloud Hosting,Engineering / COGS,100,CATEGORIZE,No,No,Cloud hosting - Railway
+Fly.io,FLY\.IO|FLYIO,5020,Cloud Hosting & Production Infrastructure,Cloud Hosting,Engineering / COGS,100,CATEGORIZE,No,No,Cloud hosting - Fly.io
+Heroku,HEROKU,5020,Cloud Hosting & Production Infrastructure,Cloud Hosting,Engineering / COGS,100,CATEGORIZE,No,No,App hosting - Heroku
+Supabase,SUPABASE,5020,Cloud Hosting & Production Infrastructure,Managed Database,Engineering / COGS,100,CATEGORIZE,No,No,Database hosting - Supabase
+MongoDB Atlas,MONGODB,5020,Cloud Hosting & Production Infrastructure,Managed Database,Engineering / COGS,100,CATEGORIZE,No,No,Database hosting - MongoDB
+Snowflake,SNOWFLAKE COMPUTING|SNOWFLAKE INC,5020,Cloud Hosting & Production Infrastructure,Data Warehouse,Engineering / COGS,100,CATEGORIZE,No,No,Data warehouse usage - Snowflake
+Datadog,DATADOG,5020,Cloud Hosting & Production Infrastructure,Observability,Engineering / COGS,100,CATEGORIZE,No,No,Infrastructure monitoring - Datadog
+Sentry,SENTRY\.IO|FUNCTIONAL SOFTWARE,5020,Cloud Hosting & Production Infrastructure,Error Monitoring,Engineering / COGS,100,CATEGORIZE,No,No,Application monitoring - Sentry
+Twilio,TWILIO,5020,Cloud Hosting & Production Infrastructure,Communications API,Engineering / COGS,100,CATEGORIZE,No,No,SMS/Voice API - Twilio
+SendGrid,SENDGRID,5020,Cloud Hosting & Production Infrastructure,Email API,Engineering / COGS,100,CATEGORIZE,No,No,Transactional email API - SendGrid
+Postmark / Resend,POSTMARK|RESEND\.COM|WILD BIT,5020,Cloud Hosting & Production Infrastructure,Email API,Engineering / COGS,100,CATEGORIZE,No,No,Transactional email API
+Plaid,PLAID INC|PLAID TECHNOLOGIES,5020,Cloud Hosting & Production Infrastructure,Banking API,Engineering / COGS,100,CATEGORIZE,No,No,Banking API usage - Plaid
+OpenAI API,OPENAI \*API|OPENAI API,5020,Cloud Hosting & Production Infrastructure,AI Model API,Engineering / COGS,100,CATEGORIZE,No,No,Production API usage - OpenAI
+Anthropic API,ANTHROPIC API,5020,Cloud Hosting & Production Infrastructure,AI Model API,Engineering / COGS,100,CATEGORIZE,No,No,Production API usage - Anthropic
+Groq API,GROQ INC|GROQ CLOUD,5020,Cloud Hosting & Production Infrastructure,AI Model API,Engineering / COGS,100,CATEGORIZE,No,No,Production API usage - Groq
+Microsoft 365,MICROSOFT\*OFFICE|MSFT \*E0|MICROSOFT 365|OFFICE 365,6100,Software & Subscriptions,Productivity Suite,G&A,100,CATEGORIZE,No,No,Productivity suite - Microsoft 365
+Google Workspace,GOOGLE\*GSUITE|GOOGLE WORKSPACE|GOOGLE\*WORKSPACE,6100,Software & Subscriptions,Productivity Suite,G&A,100,CATEGORIZE,No,No,Email & collaboration - Google Workspace
+Slack,SLACK TECHNOLOG|SLACK\.COM|SLACK\*,6100,Software & Subscriptions,Team Messaging,G&A,100,CATEGORIZE,No,No,Team messaging - Slack
+Zoom,ZOOM\.US|ZOOM VIDEO,6100,Software & Subscriptions,Video Conferencing,G&A,100,CATEGORIZE,No,No,Video conferencing - Zoom
+Adobe Creative Cloud,ADOBE \*CREATIVE|ADOBE SYSTEMS|ADOBE INC|ADOBE ACROPRO,6100,Software & Subscriptions,Design & PDF,G&A,100,CATEGORIZE,No,No,Software subscription - Adobe
+Figma,FIGMA INC|FIGMA\.COM,6100,Software & Subscriptions,Design Software,Product,100,CATEGORIZE,No,No,UI/UX design - Figma
+Canva,CANVA\*|CANVA PTY,6100,Software & Subscriptions,Design Software,Marketing,100,CATEGORIZE,No,No,Design subscription - Canva
+GitHub,GITHUB INC|GITHUB\.COM,6100,Software & Subscriptions,Developer Tools,Engineering,100,CATEGORIZE,No,No,Code repository & CI - GitHub
+GitLab,GITLAB,6100,Software & Subscriptions,Developer Tools,Engineering,100,CATEGORIZE,No,No,DevOps platform - GitLab
+Atlassian,ATLASSIAN|JIRA|CONFLUENCE|TRELLO,6100,Software & Subscriptions,Project Management,Engineering,100,CATEGORIZE,No,No,Project tracking - Atlassian
+Linear,LINEAR\.APP|LINEAR ORBIT,6100,Software & Subscriptions,Project Management,Engineering,100,CATEGORIZE,No,No,Issue tracking - Linear
+Notion,NOTION LABS|NOTION\.SO,6100,Software & Subscriptions,Knowledge Base,G&A,100,CATEGORIZE,No,No,Docs & workspace - Notion
+Asana,ASANA\.COM|ASANA INC,6100,Software & Subscriptions,Project Management,Operations,100,CATEGORIZE,No,No,Project management - Asana
+Monday.com,MONDAY\.COM,6100,Software & Subscriptions,Project Management,Operations,100,CATEGORIZE,No,No,Work management - Monday.com
+ClickUp,CLICKUP,6100,Software & Subscriptions,Project Management,Operations,100,CATEGORIZE,No,No,Project management - ClickUp
+Dropbox,DROPBOX,6100,Software & Subscriptions,Cloud Storage,G&A,100,CATEGORIZE,No,No,Cloud storage - Dropbox
+Box,BOX\.COM|BOX INC,6100,Software & Subscriptions,Cloud Storage,G&A,100,CATEGORIZE,No,No,Enterprise storage - Box
+DocuSign,DOCUSIGN,6100,Software & Subscriptions,E-Signature,G&A,100,CATEGORIZE,No,No,E-signature platform - DocuSign
+PandaDoc,PANDADOC,6100,Software & Subscriptions,Proposal & E-Sign,Sales,100,CATEGORIZE,No,No,Proposals & e-sign - PandaDoc
+HubSpot,HUBSPOT,6100,Software & Subscriptions,CRM Software,Sales & Marketing,100,CATEGORIZE,No,No,CRM platform - HubSpot
+Salesforce,SALESFORCE,6100,Software & Subscriptions,CRM Software,Sales,100,CATEGORIZE,No,No,CRM platform - Salesforce
+Pipedrive,PIPEDRIVE,6100,Software & Subscriptions,CRM Software,Sales,100,CATEGORIZE,No,No,CRM software - Pipedrive
+Zendesk,ZENDESK,6100,Software & Subscriptions,Customer Support,Support,100,CATEGORIZE,No,No,Support ticketing - Zendesk
+Intercom,INTERCOM,6100,Software & Subscriptions,Customer Support,Support,100,CATEGORIZE,No,No,Customer messaging - Intercom
+Freshworks,FRESHWORKS|FRESHDESK,6100,Software & Subscriptions,Customer Support,Support,100,CATEGORIZE,No,No,Support software - Freshworks
+Intuit QuickBooks,INTUIT \*QBOOKS|QUICKBOOKS ONLINE|INTUIT QB,6100,Software & Subscriptions,Accounting Software,Finance,100,CATEGORIZE,No,No,Accounting software - QuickBooks Online
+Xero,XERO US|XERO AU|XERO UK|XERO\.COM,6100,Software & Subscriptions,Accounting Software,Finance,100,CATEGORIZE,No,No,Accounting software - Xero
+Oracle NetSuite,NETSUITE|ORACLE AMERICA,6100,Software & Subscriptions,ERP Software,Finance,100,REVIEW_RECEIPT,No,No,ERP license - check 1320 Prepaid if annual contract
+Avalara,AVALARA,6100,Software & Subscriptions,Tax Compliance SaaS,Finance,100,CATEGORIZE,No,No,Sales tax automation - Avalara
+TaxJar,TAXJAR,6100,Software & Subscriptions,Tax Compliance SaaS,Finance,100,CATEGORIZE,No,No,Sales tax automation - TaxJar
+Carta,CARTA INC|ESHARES,6100,Software & Subscriptions,Cap Table SaaS,Finance,100,CATEGORIZE,No,No,Cap table & 409A software - Carta
+Expensify,EXPENSIFY,6100,Software & Subscriptions,Expense Mgmt SaaS,Finance,100,CATEGORIZE,No,No,Expense management - Expensify
+Dext / Hubdoc,DEXT COMMERCE|RECEIPT BANK|HUBDOC,6100,Software & Subscriptions,Bookkeeping SaaS,Finance,100,CATEGORIZE,No,No,Document capture SaaS
+BILL.com,BILL\.COM|BILLCOM,6100,Software & Subscriptions,AP Software vs Clearing,Finance,100,REVIEW_RECEIPT,No,No,CRITICAL: Verify BILL.com SaaS fee (6100) vs AP vendor payment clearing (2000/1065)
+1Password,1PASSWORD|AGILEBITS,6100,Software & Subscriptions,Security SaaS,IT / Security,100,CATEGORIZE,No,No,Password manager - 1Password
+Okta,OKTA INC,6100,Software & Subscriptions,Identity Security,IT / Security,100,CATEGORIZE,No,No,SSO & identity security - Okta
+Vanta / Drata,VANTA INC|DRATA INC,6100,Software & Subscriptions,Compliance SaaS,IT / Security,100,REVIEW_RECEIPT,No,No,SOC 2 compliance platform (check 1320 Prepaid if annual)
+Calendly,CALENDLY,6100,Software & Subscriptions,Scheduling,Sales,100,CATEGORIZE,No,No,Scheduling software - Calendly
+Loom,LOOM INC|LOOM\.COM,6100,Software & Subscriptions,Video Messaging,G&A,100,CATEGORIZE,No,No,Async video - Loom
+Zapier,ZAPIER,6100,Software & Subscriptions,Automation SaaS,Operations,100,CATEGORIZE,No,No,Workflow automation - Zapier
+Make.com,MAKE\.COM|INTEGROMAT,6100,Software & Subscriptions,Automation SaaS,Operations,100,CATEGORIZE,No,No,Workflow automation - Make
+Airtable,AIRTABLE,6100,Software & Subscriptions,Database SaaS,Operations,100,CATEGORIZE,No,No,Database workspace - Airtable
+Miro,MIRO\.COM|REALTIMEBOARD,6100,Software & Subscriptions,Collaboration,Product,100,CATEGORIZE,No,No,Whiteboard software - Miro
+Shopify,SHOPIFY\*,6100,Software & Subscriptions,E-Commerce Platform,Sales,100,CATEGORIZE,No,No,E-commerce platform fee - Shopify
+Cursor AI,CURSOR|ANYSPHERE,6100,Software & Subscriptions,Developer IDE,Engineering,100,CATEGORIZE,No,No,IDE subscription - Cursor
+Claude Pro,CLAUDE\.AI|ANTHROPIC SUB,6100,Software & Subscriptions,AI Productivity,G&A,100,CATEGORIZE,No,No,AI subscription - Claude
+ChatGPT,OPENAI \*CHATGPT|CHATGPT SUBSCR,6100,Software & Subscriptions,AI Productivity,G&A,100,CATEGORIZE,No,No,AI subscription - ChatGPT
+GoDaddy,GODADDY|DNH\*GODADDY,6100,Software & Subscriptions,Domains & DNS,IT / Tech,100,CATEGORIZE,No,No,Domain renewal - GoDaddy
+Namecheap,NAMECHEAP,6100,Software & Subscriptions,Domains & DNS,IT / Tech,100,CATEGORIZE,No,No,Domain renewal - Namecheap
+Zoho,ZOHO CORP|ZOHO BOOKS|ZOHO CRM,6100,Software & Subscriptions,Business SaaS,G&A,100,CATEGORIZE,No,No,Business software - Zoho
+Tally Solutions,TALLY SOLUTIONS|TALLYPRIME,6100,Software & Subscriptions,Accounting Software,Finance,100,CATEGORIZE,No,No,Accounting license - TallyPrime
+Google Ads,GOOGLE \*ADS|GOOGLE ADS|ADWORDS,6110,Advertising & Digital Marketing,Search Ads,Marketing,100,CATEGORIZE,No,No,Paid search ads - Google Ads
+Meta Ads,FACEBK \*|META PLATFORMS|FACEBOOK ADS|INSTAGRAM ADS,6110,Advertising & Digital Marketing,Social Ads,Marketing,100,CATEGORIZE,No,No,Paid social ads - Meta
+LinkedIn Ads,LINKEDIN ADS|LNKD\*ADS|LINKEDIN MARKETING,6110,Advertising & Digital Marketing,B2B Ads,Marketing,100,CATEGORIZE,No,No,B2B paid ads - LinkedIn
+TikTok Ads,TIKTOK ADS|BYTEDANCE ADS,6110,Advertising & Digital Marketing,Social Ads,Marketing,100,CATEGORIZE,No,No,Social ads - TikTok
+Reddit Ads,REDDIT INC|REDDIT ADS,6110,Advertising & Digital Marketing,Social Ads,Marketing,100,CATEGORIZE,No,No,Social ads - Reddit
+X / Twitter Ads,TWITTER ADS|X CORP ADS,6110,Advertising & Digital Marketing,Social Ads,Marketing,100,CATEGORIZE,No,No,Social ads - X
+Mailchimp,MAILCHIMP|INTUIT MAILCHIMP,6110,Advertising & Digital Marketing,Email Marketing,Marketing,100,CATEGORIZE,No,No,Email marketing - Mailchimp
+Klaviyo,KLAVIYO,6110,Advertising & Digital Marketing,Email/SMS Marketing,Marketing,100,CATEGORIZE,No,No,Email/SMS marketing - Klaviyo
+ConvertKit / Kit,CONVERTKIT|KIT\.COM,6110,Advertising & Digital Marketing,Email Marketing,Marketing,100,CATEGORIZE,No,No,Email marketing - Kit
+Squarespace,SQUARESPACE,6110,Advertising & Digital Marketing,Marketing Website,Marketing,100,CATEGORIZE,No,No,Marketing website - Squarespace
+Webflow,WEBFLOW,6110,Advertising & Digital Marketing,Marketing Website,Marketing,100,CATEGORIZE,No,No,Marketing website - Webflow
+Wix,WIX\.COM,6110,Advertising & Digital Marketing,Marketing Website,Marketing,100,CATEGORIZE,No,No,Marketing website - Wix
+Semrush,SEMRUSH,6110,Advertising & Digital Marketing,SEO Tools,Marketing,100,CATEGORIZE,No,No,SEO software - Semrush
+Ahrefs,AHREFS,6110,Advertising & Digital Marketing,SEO Tools,Marketing,100,CATEGORIZE,No,No,SEO software - Ahrefs
+Vistaprint,VISTAPRINT,6110,Advertising & Digital Marketing,Print Collateral,Marketing,100,CATEGORIZE,No,No,Printed marketing collateral
+American Express Payment,AMEX EPAYMENT|AMERICAN EXPRESS ACH|AMEX AUTOPAY|AMEX PMT,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to AMEX Liability — NEVER expense to P&L
+Chase Card Payment,CHASE CREDIT CRD|CHASE CARD SERV|JPMORGAN CHASE CARD PMT,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Chase Card Liability — NEVER expense to P&L
+Capital One Card Payment,CAPITAL ONE CRCARDPMT|CAPITAL ONE AUTOPAY,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Capital One Card Liability
+Citi Card Payment,CITI CARD ONLINE|CITIBANK CARD PMT,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Citi Card Liability
+Bank of America Card Payment,BANK OF AMERICA.*CARD PMT|BOFA CREDIT CARD,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to BofA Card Liability
+Wells Fargo Card Payment,WELLS FARGO CARD|WF CREDIT CARD,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Wells Fargo Card Liability
+Discover Card Payment,DISCOVER E-PAYMENT|DISCOVER CARD PMT,2100,Credit Card Payable (Corporate Card),Card Liability Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Discover Card Liability
+Brex Payment,BREX INC|BREX AUTOPAY,2100,Credit Card Payable (Corporate Card),Corporate Card Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Brex Card Liability
+Ramp Payment,RAMP BUSINESS|RAMP CARD PMT,2100,Credit Card Payable (Corporate Card),Corporate Card Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Ramp Card Liability
+Mercury Credit Payment,MERCURY.*CREDIT|IO CARD PMT,2100,Credit Card Payable (Corporate Card),Corporate Card Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Mercury IO Card Liability
+Divvy / BILL Spend Payment,DIVVY PAY|BILL SPEND,2100,Credit Card Payable (Corporate Card),Corporate Card Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Divvy/BILL Card Liability
+Indian Corp Card Payment,HDFC BANK CREDIT CARD|ICICI CARD PMT|SBI CARD PMT|AXIS CARD PMT,2100,Credit Card Payable (Corporate Card),Corporate Card Transfer,Treasury / BS,0,TRANSFER,No,No,BS Transfer to Corporate Card Liability
+ADP Payroll,ADP PAYROLL|ADP WAGE PAY|ADP TAX,2350,Payroll Clearing Account,Gross-to-Net Split,Payroll,100,SPLIT_REQUIRED,No,No,Match against Gross-to-Net Payroll JE (separate ADP fees to 6030)
+ADP Fees,ADP PAYROLL FEES|ADP PROCESSING FEE,6030,Payroll Processing Fees,Payroll Admin Fee,G&A,100,CATEGORIZE,No,No,Payroll service fee - ADP
+Gusto Payroll,GUSTO PAY|GUSTO NET|GUSTO TAX,2350,Payroll Clearing Account,Gross-to-Net Split,Payroll,100,SPLIT_REQUIRED,No,No,Match against Gross-to-Net Payroll JE (separate Gusto fees to 6030)
+Gusto Fee,GUSTO FEE|GUSTO SUBSCRIPTION,6030,Payroll Processing Fees,Payroll Admin Fee,G&A,100,CATEGORIZE,No,No,Payroll service fee - Gusto
+Paychex,PAYCHEX|PAYCHEX-TPS|PAYCHEX EIB,2350,Payroll Clearing Account,Gross-to-Net Split,Payroll,100,SPLIT_REQUIRED,No,No,Match against Gross-to-Net Payroll JE
+Rippling,RIPPLING PAYROLL|RIPPLING TAX,2350,Payroll Clearing Account,Gross-to-Net Split,Payroll,100,SPLIT_REQUIRED,No,No,Match against Gross-to-Net Payroll JE
+Justworks,JUSTWORKS,2350,Payroll Clearing Account,PEO Payroll Split,Payroll,100,SPLIT_REQUIRED,No,No,"Split PEO Gross Wages, ER Taxes, Benefits & Admin Fees"
+TriNet,TRINET,2350,Payroll Clearing Account,PEO Payroll Split,Payroll,100,SPLIT_REQUIRED,No,No,"Split PEO Gross Wages, ER Taxes, Benefits & Admin Fees"
+Paylocity / Paycom,PAYLOCITY|PAYCOM,2350,Payroll Clearing Account,Gross-to-Net Split,Payroll,100,SPLIT_REQUIRED,No,No,Match against Gross-to-Net Payroll JE
+Intuit Payroll,INTUIT PAYROLL|QB PAYROLL,2350,Payroll Clearing Account,Gross-to-Net Split,Payroll,100,SPLIT_REQUIRED,No,No,Match against Gross-to-Net Payroll JE
+Deel,DEEL INC|LETSDEEL,5010,Direct Subcontractors / Global Payroll,Global Payroll / Contractors,Payroll / COGS,100,SPLIT_REQUIRED,No,No,Split Contractor Payouts vs EOR Payroll vs Platform Fees
+Remote.com,REMOTE TECHNOLOGY|REMOTE\.COM,2350,Payroll Clearing Account,Global EOR Payroll,Payroll,100,SPLIT_REQUIRED,No,No,Split EOR Payroll & Fees
+RazorpayX Payroll,RAZORPAYX PAYROLL|OPFIN,2350,Payroll Clearing Account,India Payroll Split,Payroll,100,SPLIT_REQUIRED,No,No,"Match against India Gross-to-Net Salary, PF, ESI & TDS JE"
+Stripe Payout,STRIPE TRANSFER|STRIPE PAYOUT|ST-[A-Z0-9]+,1060,Payment Processor Clearing (Stripe / PayPal),3-Way Clearing Transfer,Treasury / BS,0,TRANSFER,No,No,Transfer from 1060 Stripe Clearing — tie Gross/Fees/Refunds
+PayPal Transfer,PAYPAL TRANSFER|PAYPAL INST XFER|PAYPAL DES:TRANSFER,1060,Payment Processor Clearing (Stripe / PayPal),3-Way Clearing Transfer,Treasury / BS,0,TRANSFER,No,No,Transfer from 1060 PayPal Clearing (verify not an expense)
+Square Payout,SQ \*DEPOSIT|SQUARE INC.*DEPOSIT,1060,Payment Processor Clearing (Stripe / PayPal),3-Way Clearing Transfer,Treasury / BS,0,TRANSFER,No,No,Transfer from 1060 Square Clearing
+Shopify Payout,SHOPIFY PAYOUT|SHOPIFY PAYMENTS,1060,Payment Processor Clearing (Stripe / PayPal),3-Way Clearing Transfer,Treasury / BS,0,TRANSFER,No,No,Transfer from 1060 Shopify Clearing
+Braintree / Adyen,BRAINTREE|ADYEN,1060,Payment Processor Clearing (Stripe / PayPal),3-Way Clearing Transfer,Treasury / BS,0,TRANSFER,No,No,Transfer from 1060 Processor Clearing
+Wise / Payoneer,WISE US INC|TRANSFERWISE|PAYONEER,1060,Payment Processor Clearing (Stripe / PayPal),FX / Multi-Currency Clearing,Treasury / BS,0,REVIEW_RECEIPT,No,No,Verify FX transfer vs foreign contractor/vendor payment
+Razorpay Settlement,RAZORPAY SOFTWARE|RAZORPAY SETTLEMENT,1060,Payment Processor Clearing (Stripe / PayPal),3-Way Clearing Transfer,Treasury / BS,0,TRANSFER,No,No,Transfer from 1060 Razorpay Clearing
+Amazon,AMZN MKTP|AMAZON\.COM|AMAZON RETAIL|AMZN DIGITAL,6140,Office Supplies & Stationery,Mixed Merchant,G&A,100,REVIEW_RECEIPT,No,Yes,"Inspect receipt: Supplies vs Fixed Asset (>=$2,500) vs Personal Draw"
+Apple Store,APPLE\.COM/BILL|APPLE STORE|APL\*APPLE,6100,Software & Subscriptions,Mixed Software / Hardware,IT / Tech,100,REVIEW_RECEIPT,No,Yes,"Small recurring = 6100 Software; MacBook/hardware >=$2,500 = 1500 Fixed Asset"
+Dell / Lenovo / HP,DELL MARKETING|DELL\.COM|LENOVO|HP\.COM,1500,Computer & Office Equipment,Computer Hardware,IT / CapEx,100,REVIEW_RECEIPT,No,Yes,"If >=$2,500 capitalize to 1500 Fixed Asset; if <$2,500 expense to 6140"
+CDW / B&H Photo,CDW DIRECT|B&H PHOTO,6140,Office Supplies & Stationery,IT Hardware & Gear,IT / Tech,100,REVIEW_RECEIPT,No,Yes,"Check $2,500 capitalization threshold"
+Costco,COSTCO WHSE|COSTCO\.COM,6140,Office Supplies & Stationery,Mixed Warehouse,G&A,100,REVIEW_RECEIPT,No,Yes,Inspect receipt: Supplies vs Office Snacks vs Personal Draw
+Walmart,WAL-MART|WALMART\.COM|WM SUPERCENTER,6140,Office Supplies & Stationery,Mixed Retail,G&A,100,REVIEW_RECEIPT,No,No,Inspect receipt before posting
+Target,TARGET\s+T-|TARGET\.COM,6140,Office Supplies & Stationery,Mixed Retail,G&A,100,REVIEW_RECEIPT,No,No,Inspect receipt before posting
+Best Buy,BEST BUY|BESTBUY\.COM,6140,Office Supplies & Stationery,Electronics,IT / Tech,100,REVIEW_RECEIPT,No,Yes,"Check $2,500 capitalization threshold"
+Home Depot,THE HOME DEPOT|HOMEDEPOT,6150,Repairs & Maintenance,Building & Maintenance,Facilities,100,REVIEW_RECEIPT,No,Yes,Check: Repairs vs COGS Materials vs Leasehold Improvement
+Lowes,LOWES #|LOWE'S,6150,Repairs & Maintenance,Building & Maintenance,Facilities,100,REVIEW_RECEIPT,No,Yes,Check: Repairs vs COGS Materials vs Leasehold Improvement
+IKEA,IKEA,1510,Furniture & Fixtures,Office Furniture,Facilities,100,REVIEW_RECEIPT,No,Yes,"If >=$2,500 capitalize to 1510 Furniture; if <$2,500 expense to 6140"
+Staples,STAPLES,6140,Office Supplies & Stationery,Office Supplies,G&A,100,CATEGORIZE,No,No,Office supplies - Staples
+Office Depot,OFFICE DEPOT|OFFICEMAX,6140,Office Supplies & Stationery,Office Supplies,G&A,100,CATEGORIZE,No,No,Office supplies - Office Depot
+Uline,ULINE,5040,Freight & Shipping - Inbound/Outbound,Packaging & Shipping,Operations / COGS,100,CATEGORIZE,No,No,Packaging & warehouse supplies - Uline
+FedEx,FEDEX|FEDERAL EXPRESS,6240,"Postage, Courier & Delivery",Courier,Operations,100,CATEGORIZE,No,No,Courier & shipping - FedEx
+UPS,UPS\s|UNITED PARCEL,6240,"Postage, Courier & Delivery",Courier,Operations,100,CATEGORIZE,No,No,Courier & shipping - UPS
+USPS / Stamps.com,USPS PO|USPS\.COM|STAMPS\.COM|PIRATE SHIP,6240,"Postage, Courier & Delivery",Postage,Operations,100,CATEGORIZE,No,No,Postage & shipping
+DHL,DHL EXPRESS|DHL WORLDWIDE,6240,"Postage, Courier & Delivery",International Courier,Operations,100,CATEGORIZE,No,No,International courier - DHL
+Delta Air Lines,DELTA AIR,6180,"Travel - Airfare, Lodging & Car Rental",Airfare,Travel,100,CATEGORIZE,No,No,Business airfare - Delta
+United Airlines,UNITED AIR|UNITED 016,6180,"Travel - Airfare, Lodging & Car Rental",Airfare,Travel,100,CATEGORIZE,No,No,Business airfare - United
+American Airlines,AMERICAN AIR|AA\.COM,6180,"Travel - Airfare, Lodging & Car Rental",Airfare,Travel,100,CATEGORIZE,No,No,Business airfare - American Airlines
+Southwest Airlines,SOUTHWEST AIR|SOUTHWES,6180,"Travel - Airfare, Lodging & Car Rental",Airfare,Travel,100,CATEGORIZE,No,No,Business airfare - Southwest
+JetBlue / Alaska Air,JETBLUE|ALASKA AIR,6180,"Travel - Airfare, Lodging & Car Rental",Airfare,Travel,100,CATEGORIZE,No,No,Business airfare
+Avis Car Rental,AVIS RENT|AVIS CAR,6180,"Travel - Airfare, Lodging & Car Rental",Vehicle Rental,Travel,100,CATEGORIZE,No,No,"Business car rental - Avis (Travel, NOT Equipment Rental)"
+Hertz,HERTZ RENT|HERTZ CAR,6180,"Travel - Airfare, Lodging & Car Rental",Vehicle Rental,Travel,100,CATEGORIZE,No,No,Business car rental - Hertz
+Enterprise / National,ENTERPRISE RENT|NATIONAL CAR|BUDGET RENT|SIXT,6180,"Travel - Airfare, Lodging & Car Rental",Vehicle Rental,Travel,100,CATEGORIZE,No,No,Business car rental
+Marriott,MARRIOTT|COURTYARD BY|RESIDENCE INN|WESTIN|SHERATON,6180,"Travel - Airfare, Lodging & Car Rental",Lodging,Travel,100,CATEGORIZE,No,No,Business lodging - Marriott
+Hilton,HILTON|HAMPTON INN|DOUBLETREE|HOMEWOOD SUITES,6180,"Travel - Airfare, Lodging & Car Rental",Lodging,Travel,100,CATEGORIZE,No,No,Business lodging - Hilton
+Hyatt / IHG,HYATT|INTERCONTINENTAL|HOLIDAY INN|CROWNE PLAZA,6180,"Travel - Airfare, Lodging & Car Rental",Lodging,Travel,100,CATEGORIZE,No,No,Business lodging
+Airbnb,AIRBNB,6180,"Travel - Airfare, Lodging & Car Rental",Lodging,Travel,100,REVIEW_RECEIPT,No,No,Business lodging - confirm trip purpose
+Uber / Lyft,UBER\s+\*TRIP|UBER TRIP|LYFT\s+\*RIDE|LYFT\.COM,6180,"Travel - Airfare, Lodging & Car Rental",Rideshare,Travel,100,CATEGORIZE,No,No,Business ground transport
+Starbucks,STARBUCKS,6190,Business Meals (50% Deductible US),Coffee / Client Meeting,Meals,50,CATEGORIZE,No,No,50% deductible business meal - note attendees
+Chipotle / Panera / Sweetgreen,CHIPOTLE|PANERA BREAD|SWEETGREEN|CHICK-FIL-A,6190,Business Meals (50% Deductible US),Business Meal,Meals,50,CATEGORIZE,No,No,50% deductible business meal - note attendees
+Uber Eats / DoorDash,UBER\s+\*EATS|DOORDASH|GRUBHUB|CAVIAR|SWIGGY|ZOMATO,6190,Business Meals (50% Deductible US),Delivered Meal,Meals,50,REVIEW_RECEIPT,No,No,Verify business meal (50%) vs personal draw (0%)
+AT&T,AT&T|ATT\*BILL,6130,Utilities & Internet,Telecom,Facilities,100,CATEGORIZE,No,No,Business phone & internet - AT&T
+Verizon,VERIZON|VZWRLSS,6130,Utilities & Internet,Telecom,Facilities,100,CATEGORIZE,No,No,Business mobile & fiber - Verizon
+T-Mobile,T-MOBILE,6130,Utilities & Internet,Telecom,Facilities,100,CATEGORIZE,No,No,Business mobile - T-Mobile
+Comcast / Spectrum / Cox,COMCAST|XFINITY|SPECTRUM|COX COMM,6130,Utilities & Internet,Office Internet,Facilities,100,CATEGORIZE,No,No,Office internet
+Electric & Gas Utility,CON EDISON|PG&E|FPL DIRECT|DUKE ENERGY|SO CAL EDISON|NATIONAL GRID,6130,Utilities & Internet,Electric & Gas,Facilities,100,CATEGORIZE,No,No,Office electricity & gas
+WeWork / Regus / Industrious,WEWORK|REGUS|IWG|INDUSTRIOUS,6120,Rent & Office Lease Expense,Coworking Rent,Facilities,100,CATEGORIZE,No,No,Office coworking rent
+Blue Cross / UHC / Aetna / Cigna,BLUE CROSS|BCBS|UNITEDHEALTH|AETNA|CIGNA|KAISER PERM,6020,Employee Benefits & Health Insurance,Group Health,HR / Benefits,100,MATCH_INVOICE_OR_BILL,No,No,Group health insurance premium
+Hiscox / Hartford / Chubb / Next,HISCOX|THE HARTFORD|NEXT INSURANCE|CHUBB|TRAVELERS|VOUCH INS|EMBROKER,6160,Business Insurance (General / E&O),Liability / E&O Insurance,G&A,100,REVIEW_RECEIPT,No,No,If 12-month policy -> book 1310 Prepaid Insurance & amortize monthly
+Bank Service / Wire / NSF Fee,MONTHLY SERVICE FEE|ANALYSIS FEE|WIRE FEE|ACH FEE|OVERDRAFT|RETURN ITEM FEE|NSF FEE,6200,Bank Charges & Wire Fees,Bank Fees,Finance,100,CATEGORIZE,No,No,Bank service / wire / NSF fee
+Bank Interest Earned,INTEREST PAYMENT|INTEREST CREDIT|INT EARNED|APY INTEREST,7000,Interest Income,Interest Income,Treasury,100,CATEGORIZE,No,No,Bank interest earned
+SBA / Business Loan Payment,SBA LOAN|US SMALL BUS ADMIN|LENDINGCLUB|BLUEVINE|ONDECK|FUNDING CIRCLE|CHASE BUSINESS LOAN,2500,Notes Payable / Long-Term Loan,Principal & Interest Split,Financing / BS,0,SPLIT_REQUIRED,No,No,SPLIT: Principal -> 2500 Liability (non-expense); Interest -> 7100 Interest Expense (100% ded.)
+IRS / EFTPS Tax Payment,IRS USATAXPYMT|EFTPS|US TREASURY,2220,Payroll Taxes & Withholdings Payable,Federal Tax Remittance,Tax / BS,0,REVIEW_RECEIPT,No,No,Verify Form 941 Payroll Tax (2220) vs Federal Corp Income Tax (2240) — NOT P&L OpEx
+US State Tax Agency,DEPT OF REVENUE|FRANCHISE TAX BOARD|FTB|CDTFA|NYS DTF|TX COMPTROLLER|FL DEPT OF REV|COMPTROLLER OF MD|PA DEPT OF REV,2230,Sales Tax / Output GST / VAT Payable,State Tax Remittance,Tax / BS,0,REVIEW_RECEIPT,No,No,Verify Sales Tax Payable (2230) vs State Income/Franchise Tax (2240) vs SUTA (2220)
+LegalZoom / Stripe Atlas / Registered Agent,LEGALZOOM|NORTHWEST REGISTERED|STRIPE ATLAS|CLERKY|CSC GLOBAL|CT CORP,6170,Legal & Professional Fees (CPA / Attorneys),Entity Compliance,Legal,100,CATEGORIZE,No,No,Corporate filing & registered agent
+Upwork / Fiverr,UPWORK|FIVERR,5010,Direct Subcontractors / Freelancers (1099),Freelance Platform,COGS / Ops,100,CATEGORIZE,No,No,Platform handles 1099-K; keep invoice backup
+Zelle / Venmo / Cash App Out,ZELLE PAYMENT TO|VENMO PAYMENT|CASH APP\*,6990,Uncategorized Expense / Ask My Accountant,Unverified P2P Transfer,Review,0,REVIEW_RECEIPT,Yes,No,"Identify payee, check W-9 & 2026 $2,000 1099-NEC threshold, confirm Business vs Owner Draw"
+ATM Cash Withdrawal,ATM WITHDRAWAL|CASH WITHDRAWAL,1020,Petty Cash,Cash Withdrawal,Treasury / BS,0,REVIEW_RECEIPT,No,No,Verify: Petty Cash funding (1020 Transfer) vs Owner Draw (3020 Equity)

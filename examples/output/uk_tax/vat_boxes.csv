@@ -1,0 +1,10 @@
+box,meaning,amount
+Box 1,VAT due on sales and other outputs (incl. reverse charge output VAT),9560.00
+Box 2,VAT due on acquisitions from EU member states (Northern Ireland only),0.00
+Box 3,Total VAT due (Box 1 + Box 2),9560.00
+Box 4,VAT reclaimed on purchases and other inputs (incl. reverse charge & PVA input VAT),1206.00
+Box 5,Net VAT to pay HMRC or reclaim (Box 3 - Box 4),8354.00
+Box 6,Total value of sales and all other outputs excluding VAT,49300.00
+Box 7,Total value of purchases and all other inputs excluding VAT,7580.00
+Box 8,Total value of dispatches of goods to EU (Northern Ireland only),0.00
+Box 9,Total value of acquisitions of goods from EU (Northern Ireland only),0.00

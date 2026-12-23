@@ -1,0 +1,9 @@
+state,state_name,window,sales,transactions,threshold,status
+CA,California,trailing 12 months,420000.00,1,"$500,000.00",APPROACHING
+CO,Colorado,trailing 12 months,45000.00,1,"$100,000.00",BELOW
+CT,Connecticut,trailing 12 months,30000.00,1,"$100,000.00 and 200 transactions",BELOW
+IL,Illinois,trailing 12 months,104000.00,1,"$100,000.00",EXCEEDED
+NY,New York,trailing 12 months,520000.00,1,"$500,000.00 and 100 transactions",BELOW
+OH,Ohio,trailing 12 months,61000.00,1,"$100,000.00 or 200 transactions",BELOW
+TX,Texas,trailing 12 months,550000.00,2,"$500,000.00",EXCEEDED
+WA,Washington,trailing 12 months,88000.00,1,"$100,000.00",APPROACHING

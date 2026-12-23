@@ -1,0 +1,14 @@
+line,amount
+Accounting profit,96000.00
+Add back depreciation,8400.00
+Add back client entertaining,1850.00
+Add back fines and penalties,200.00
+Less: Annual Investment Allowance,-12000.00
+Less: Main pool writing down allowance (14.00%),-2800.00
+Less: Special rate pool writing down allowance (6.00%),-300.00
+Taxable profit,91350.00
+Lower limit,25000.00
+Upper limit,125000.00
+Tax at 25.00%,22837.50
+Less: marginal relief,-504.75
+Corporation Tax (Main rate 25.00% less marginal relief),22332.75

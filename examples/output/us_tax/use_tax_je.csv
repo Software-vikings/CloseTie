@@ -1,0 +1,5 @@
+je_id,date,account,debit,credit,memo,finding_code,status
+UT-01,2026-07-18,Office Equipment,237.50,,"Use tax on Summit Fixtures, 2026-07-18: TX state rate 6.250%",USE_TAX_ACCRUAL,DRAFT - REQUIRES REVIEWER APPROVAL
+UT-01,2026-07-18,2235 Use Tax Payable,,237.50,"Use tax on Summit Fixtures, 2026-07-18: TX state rate 6.250%",USE_TAX_ACCRUAL,DRAFT - REQUIRES REVIEWER APPROVAL
+UT-02,2026-09-04,Software Subscriptions,120.00,,"Use tax on Ledgerly Cloud, 2026-09-04: TX state rate 6.250%",USE_TAX_ACCRUAL,DRAFT - REQUIRES REVIEWER APPROVAL
+UT-02,2026-09-04,2235 Use Tax Payable,,120.00,"Use tax on Ledgerly Cloud, 2026-09-04: TX state rate 6.250%",USE_TAX_ACCRUAL,DRAFT - REQUIRES REVIEWER APPROVAL

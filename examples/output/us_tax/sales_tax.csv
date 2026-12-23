@@ -1,0 +1,8 @@
+state,customer_type,sales,lines,taxable,taxable_base_pct,state_rate_pct,expected_state_tax,tax_collected,local_rate
+CA,b2b,420000.00,1,Exempt,100,7.250,0.00,0.00,VERIFY_LOCAL_ZIP_RATE
+CO,b2b,45000.00,1,Review,100,2.900,0.00,0.00,VERIFY_LOCAL_ZIP_RATE
+CT,b2b,30000.00,1,Taxable,100,1.000,300.00,300.00,statewide
+IL,b2b,104000.00,1,Review,100,6.250,0.00,0.00,VERIFY_LOCAL_ZIP_RATE
+OH,b2c,61000.00,1,Exempt,100,5.750,0.00,0.00,VERIFY_LOCAL_ZIP_RATE
+TX,b2b,550000.00,2,Taxable,80,6.250,27500.00,24500.00,VERIFY_LOCAL_ZIP_RATE
+WA,b2b,88000.00,1,Taxable,100,6.500,5720.00,5720.00,VERIFY_LOCAL_ZIP_RATE

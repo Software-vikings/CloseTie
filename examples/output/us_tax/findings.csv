@@ -1,0 +1,24 @@
+severity,code,ref,row,message,dollar_impact
+block,NEXUS_EXCEEDED,TX,,"Texas: $550,000.00 in 2 sale(s), trailing 12 months; threshold $500,000.00. The economic nexus threshold is reached: check registration and collection.",550000.00
+block,NEXUS_EXCEEDED,IL,,"Illinois: $104,000.00 in 1 sale(s), trailing 12 months; threshold $100,000.00. The economic nexus threshold is reached: check registration and collection.",104000.00
+block,OASDI_OVER_CAP,Marcus Bell,3,"Marcus Bell: $12,462.00 Social Security withheld; the 2026 maximum is $11,439.00 (wage base $184,500.00).",1023.00
+warn,NEXUS_APPROACHING_80PCT,CA,,"California: $420,000.00 in 1 sale(s), trailing 12 months; threshold $500,000.00. At least 80% of the threshold.",420000.00
+warn,UPCOMING_2027_SAAS_TAX,CA,,"California: SB 122 taxes SaaS & prewritten software starting 2027-01-01. SaaS sales in the last 12 months: $420,000.00.",420000.00
+warn,SAAS_TAXABILITY_REVIEW,IL,,"Illinois: whether these SaaS sales are taxable depends on the customer type or the city (rule EXEMPT_STATE_LOCAL_VARIES). $104,000.00 to check.",104000.00
+warn,NEXUS_APPROACHING_80PCT,WA,,"Washington: $88,000.00 in 1 sale(s), trailing 12 months; threshold $100,000.00. At least 80% of the threshold.",88000.00
+warn,SAAS_TAXABILITY_REVIEW,CO,,"Colorado: whether these SaaS sales are taxable depends on the customer type or the city (rule EXEMPT_STATE_LOCAL_VARIES). $45,000.00 to check.",45000.00
+warn,UPCOMING_2027_SAAS_TAX,CO,,"Colorado: H.B. 26-1223: statewide tax on software, including SaaS, from 2027-01-01. Exempt: individually negotiated or custom-made software, and access granted in full before 2027 (renewals and monthly charges from 2027 are taxed). Home-rule cities: VERIFY_LOCAL_ZIP_RATE. SaaS sales in the last 12 months: $45,000.00.",45000.00
+warn,1099_MISC_REVIEW,Maple Street Properties,8,"Maple Street Properties: rent of $24,000.00 is reported on Form 1099-MISC, not 1099-NEC.",24000.00
+warn,CAPEX_REVIEW,Northline Tech,7,"Computer Equipment $4,800.00 (Northline Tech) is at or above the $2,500.00 de minimis safe harbor: capitalize it, then consider Section 179 (limit $2,560,000.00) or 100% bonus depreciation.",4800.00
+warn,SALES_TAX_UNDER_COLLECTED,TX,,"Texas: $550,000.00 of taxable SaaS sales (b2b) carries $27,500.00 state tax; $24,500.00 was collected.",3000.00
+warn,1099_NEC_REQUIRED,Harbor Legal Law PC,4,"Harbor Legal Law PC: $2,600.00 paid by check or bank transfer in 2026, at or above $2,000.00. Collect a Form W-9 and prepare Form 1099-NEC.",2600.00
+warn,1099_NEC_REQUIRED,Dana Whitfield Design,2,"Dana Whitfield Design: $2,300.00 paid by check or bank transfer in 2026, at or above $2,000.00. Collect a Form W-9 and prepare Form 1099-NEC.",2300.00
+warn,1099_REVIEW,R. Osei Photography,7,"R. Osei Photography: paid $2,300.00 by check or bank transfer, but the entity type is missing or unclear. Get a Form W-9.",2300.00
+warn,M1_REVIEW,Various,3,"Meals & Entertainment $1,200.00 (Various): Mixes meals (50%) and entertainment (0%): split the account.",1200.00
+warn,M1_NON_DEDUCTIBLE,City Arena,4,Entertainment $640.00 (City Arena): Client entertainment is not deductible.,640.00
+warn,M1_NON_DEDUCTIBLE,City of Austin,5,Fines and Penalties $275.00 (City of Austin): Government fines and penalties is not deductible.,275.00
+warn,USE_TAX_ACCRUAL,Summit Fixtures,2,"$3,800.00 bought from Summit Fixtures with no sales tax: accrue $237.50 to 2235 Use Tax Payable. Local use tax may also apply: VERIFY_LOCAL_ZIP_RATE.",237.50
+warn,USE_TAX_ACCRUAL,Ledgerly Cloud,3,"$2,400.00 bought from Ledgerly Cloud with no sales tax: accrue $120.00 to 2235 Use Tax Payable. Local use tax may also apply: VERIFY_LOCAL_ZIP_RATE.",120.00
+warn,MILEAGE_OVER_RATE,Marcus Bell,3,Marcus Bell: 140 miles on 2026-06-22 paid at $0.760; the rate then was $0.725. $4.90 is taxable pay.,4.90
+info,VERIFY_LOCAL_ZIP_RATE,TX,,Texas has local sales tax on top of the 6.250% state rate: look up each ship-to ZIP.,0.00
+info,VERIFY_LOCAL_ZIP_RATE,WA,,Washington has local sales tax on top of the 6.500% state rate: look up each ship-to ZIP.,0.00

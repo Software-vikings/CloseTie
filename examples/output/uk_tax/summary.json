@@ -1,0 +1,78 @@
+{
+  "as_of": "2026-11-30",
+  "company": "Northstar UK Ltd",
+  "corporation_tax": "22332.75",
+  "counts": {
+    "block": 9,
+    "by_code": {
+      "BENEFICIAL_LOAN_BIK": 1,
+      "BLOCKED_INPUT_VAT": 1,
+      "CIS_DEDUCTION_MISMATCH": 1,
+      "CIS_DOMESTIC_REVERSE_CHARGE_ERROR": 1,
+      "EXEMPT_IPT_NOT_VAT": 1,
+      "MILEAGE_OVER_AMAP": 1,
+      "MISSING_REVERSE_CHARGE_VAT": 1,
+      "MTD_ITSA_REQUIRED": 1,
+      "NLW_UNDERPAID": 1,
+      "PAYE_MISMATCH": 1,
+      "S455_CHARGE": 1,
+      "S455_EARLIER_PERIOD": 1,
+      "SCOTTISH_TAX_CODE": 1,
+      "SSP_UNDERPAID": 1,
+      "STAFF_EVENT_OVER_150": 1,
+      "TRIVIAL_BENEFIT_OVER_LIMIT": 1,
+      "ZERO_RATED_VAT_ERROR": 1
+    },
+    "info": 0,
+    "warn": 8
+  },
+  "inputs": [
+    {
+      "file": "uk_company.csv",
+      "rows": 8,
+      "sha256": "d545a211ae041e08"
+    },
+    {
+      "file": "uk_sales.csv",
+      "rows": 7,
+      "sha256": "c0c484399a1ac7a1"
+    },
+    {
+      "file": "uk_purchases.csv",
+      "rows": 7,
+      "sha256": "8a7d692a0a0611d8"
+    },
+    {
+      "file": "uk_ct.csv",
+      "rows": 7,
+      "sha256": "71411ad5844a2844"
+    },
+    {
+      "file": "uk_dla.csv",
+      "rows": 3,
+      "sha256": "c6f06befa16f2215"
+    },
+    {
+      "file": "uk_staff.csv",
+      "rows": 4,
+      "sha256": "eca0b080a09d162c"
+    },
+    {
+      "file": "uk_payroll.csv",
+      "rows": 3,
+      "sha256": "73bdbaa8d07e8ad5"
+    },
+    {
+      "file": "uk_mtd.csv",
+      "rows": 2,
+      "sha256": "340bf4cb306b753b"
+    }
+  ],
+  "net_vat": "8354.00",
+  "run_at_utc": "2026-12-23T00:34:34Z",
+  "s455_tax": "4230.00",
+  "taxable_profit": "91350.00",
+  "total_dollar_exposure": "66016.39",
+  "vat_registered": true,
+  "vat_scheme": "Standard accounting"
+}

@@ -1,0 +1,2688 @@
+[
+  {
+    "event_id": "EVT_001",
+    "domain": "Revenue & AR",
+    "title": "Issue Customer Invoice (Credit Sale - Services)",
+    "trigger_keywords": [
+      "invoice",
+      "billing",
+      "credit sale",
+      "consulting fee",
+      "net 30"
+    ],
+    "bank_feed_action": "NONE_YET (Create Invoice first; later MATCH bank deposit to Payment)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1100",
+        "account": "Accounts Receivable (A/R)",
+        "amount": "Invoice Total (incl. tax)"
+      },
+      {
+        "side": "Cr",
+        "code": "4000",
+        "account": "Service / Consulting Revenue",
+        "amount": "Subtotal"
+      },
+      {
+        "side": "Cr",
+        "code": "2230",
+        "account": "Sales Tax / Output GST Payable",
+        "amount": "Tax (if applicable)"
+      }
+    ],
+    "field_guide": {
+      "date": "Service delivery or invoice issue date (drives revenue recognition period)",
+      "from_to": "Customer legal name (mandatory for AR sub-ledger)",
+      "ref_check_no": "Sequential unique Invoice Number (e.g., INV-2026-0104)",
+      "description_memo": "Service period + deliverable (e.g., 'Monthly Accounting Advisory - Nov 2026')",
+      "category": "Product/Service item mapped to 4000 Service Revenue"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "+ New > Invoice > select Customer, Terms, Invoice Date, Product/Service item > Save & Send."
+      ],
+      "xero": [
+        "Business > Invoices > New Invoice > Contact, Issue Date, Due Date, Item/Account 200, Tax Rate > Approve."
+      ],
+      "netsuite": [
+        "Transactions > Sales > Create Invoices > Customer, Date, Item, Department/Class > Save."
+      ],
+      "tally": [
+        "Vouchers > F8 (Sales) > Party A/c Name (Sundry Debtor), Sales Ledger, Output GST (if applicable) > Accept."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Increases Revenue (+)",
+      "bs": "Increases AR (+), Sales Tax Payable (+)",
+      "cf": "No cash impact yet (AR increase reduces operating cash until collected)",
+      "subledger": "Adds open invoice to AR Aging"
+    },
+    "common_mistakes": [
+      "Never recognize revenue via direct JE to AR without Customer Name \u2014 it breaks AR Aging tie-out."
+    ]
+  },
+  {
+    "event_id": "EVT_002",
+    "domain": "Revenue & AR",
+    "title": "Receive Customer Payment via Undeposited Funds + Batch Bank Deposit",
+    "trigger_keywords": [
+      "receive payment",
+      "customer check",
+      "batch deposit",
+      "undeposited funds",
+      "lump sum deposit"
+    ],
+    "bank_feed_action": "MATCH (Match lump-sum bank feed deposit to Bank Deposit record)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1050",
+        "account": "Undeposited Funds",
+        "amount": "Step 1: Individual customer payment(s)"
+      },
+      {
+        "side": "Cr",
+        "code": "1100",
+        "account": "Accounts Receivable (A/R)",
+        "amount": "Step 1: Applied invoice(s)"
+      },
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Step 2: Combined bank deposit total"
+      },
+      {
+        "side": "Cr",
+        "code": "1050",
+        "account": "Undeposited Funds",
+        "amount": "Step 2: Clears Undeposited Funds to 0.00"
+      }
+    ],
+    "field_guide": {
+      "date": "Step 1: Date payment received; Step 2: Actual bank deposit date",
+      "from_to": "Customer name on Receive Payment; 'Multiple Customers' on batch deposit",
+      "ref_check_no": "Customer's Check # or ACH trace #",
+      "description_memo": "Invoice numbers settled (e.g., 'Payment for INV-101, INV-102')",
+      "category": "Deposit To = Undeposited Funds -> then Bank Deposit to Checking"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. + New > Receive Payment > select Customer, check Invoice(s), Deposit To = Undeposited Funds > Save.",
+        "2. + New > Bank Deposit > select Checking, tick all payments in that physical/ACH batch > Save.",
+        "3. Bank Feeds > click MATCH against the single lump-sum bank line."
+      ],
+      "xero": [
+        "Reconcile Bank Feed > Find & Match > select multiple open invoices summing to the exact deposit (or use Batch Deposits)."
+      ],
+      "netsuite": [
+        "1. Transactions > Customers > Accept Customer Payments (Undeposited Funds).",
+        "2. Transactions > Bank > Make Deposits > group payments > match bank feed."
+      ],
+      "tally": [
+        "Vouchers > F6 (Receipt) > Credit Customer (Against Ref: Invoice #), Debit Bank A/c with Instrument/Cheque No."
+      ]
+    },
+    "statement_impact": {
+      "pl": "None (revenue was booked on invoice)",
+      "bs": "Cash (+), AR (-), Undeposited Funds nets to 0.00",
+      "cf": "Operating Cash Inflow (+)",
+      "subledger": "Closes open invoice(s) in AR Aging"
+    },
+    "common_mistakes": [
+      "Never click 'Categorize to Income' on a bank deposit when an invoice exists \u2014 that double-counts revenue and leaves AR open forever.",
+      "If multiple invoice subsets equal the deposit (e.g. $14,000), always check the physical deposit slip before matching."
+    ]
+  },
+  {
+    "event_id": "EVT_003",
+    "domain": "Revenue & AR",
+    "title": "Bounced Customer Check (NSF / Returned Item + Bank Fee)",
+    "trigger_keywords": [
+      "nsf",
+      "bounced check",
+      "returned check",
+      "insufficient funds",
+      "return item fee",
+      "dishonored cheque"
+    ],
+    "bank_feed_action": "CATEGORIZE outflow to AR (with Customer Name) + CATEGORIZE fee to Bank Charges + UNLINK original payment",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1100",
+        "account": "Accounts Receivable (A/R)",
+        "amount": "Bounced check face amount"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Bounced check face amount"
+      },
+      {
+        "side": "Dr",
+        "code": "6200",
+        "account": "Bank Charges & Wire Fees",
+        "amount": "NSF Bank Fee (e.g., $25-$35)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "NSF Bank Fee"
+      }
+    ],
+    "field_guide": {
+      "date": "Bank return date shown on bank statement",
+      "from_to": "EXACT Customer Name on the NSF outflow; Bank Name on the fee line",
+      "ref_check_no": "Original Check # + '-NSF' (e.g., 'CHK-4412-NSF')",
+      "description_memo": "NSF Returned Check #4412 from [Customer] - Reopening INV-XXXX",
+      "category": "Accounts Receivable (A/R) for face amount; Bank Charges for NSF fee"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Record Expense from Checking: Payee = Customer, Category = Accounts Receivable, Amount = bounced check face value.",
+        "2. Record separate Expense from Checking: Payee = Bank, Category = Bank Charges, Amount = NSF fee.",
+        "3. Open Customer > open original Payment > UNCHECK the Invoice and CHECK the new NSF Expense > Save (this reopens the invoice as Unpaid!).",
+        "4. Optional: Issue new invoice/line item to re-bill the NSF fee to the customer."
+      ],
+      "xero": [
+        "Open the Paid Invoice > Remove & Redo the payment (reopens invoice) OR create Spend Money to AR/Suspense and reconcile with bank return; record Spend Money for Bank Fee."
+      ],
+      "netsuite": [
+        "Unapply Customer Payment from Invoice (or issue Debit Memo/Journal linked to Customer) + record Bank Charge Check/Journal."
+      ],
+      "tally": [
+        "F5 (Payment) or F7 (Journal): Debit Sundry Debtor (Against/New Ref), Credit Bank A/c for cheque dishonor; separate Payment for Bank Charges."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Bank Charges Expense (+); Revenue unchanged",
+      "bs": "Cash (-), AR (+) restored",
+      "cf": "Operating Cash Outflow (-)",
+      "subledger": "Reopens customer's unpaid invoice in AR Aging"
+    },
+    "common_mistakes": [
+      "NEVER code a bounced customer check to an expense account \u2014 your AR will wrongly show Paid and you will forget to collect the money."
+    ]
+  },
+  {
+    "event_id": "EVT_004",
+    "domain": "Revenue & AR",
+    "title": "Customer Retainer / Unearned Revenue Deposit & Monthly Recognition",
+    "trigger_keywords": [
+      "retainer",
+      "customer deposit",
+      "unearned revenue",
+      "deferred revenue",
+      "annual prepay",
+      "advance payment"
+    ],
+    "bank_feed_action": "CATEGORIZE deposit to Deferred Revenue (Liability), NOT Income",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Upfront cash received (Day 1)"
+      },
+      {
+        "side": "Cr",
+        "code": "2300",
+        "account": "Deferred Revenue (Customer Deposits)",
+        "amount": "Upfront cash received (Day 1)"
+      },
+      {
+        "side": "Dr",
+        "code": "2300",
+        "account": "Deferred Revenue (Customer Deposits)",
+        "amount": "Monthly earned portion (Month-End JE)"
+      },
+      {
+        "side": "Cr",
+        "code": "4020",
+        "account": "Subscription / SaaS Revenue",
+        "amount": "Monthly earned portion (Month-End JE)"
+      }
+    ],
+    "field_guide": {
+      "date": "Day 1: Cash receipt date; Recognition: Last day of each service month",
+      "from_to": "Customer name (track customer-level deferred revenue roll-forward schedule)",
+      "ref_check_no": "Contract/Retainer ID (e.g., 'RET-2026-01')",
+      "description_memo": "Monthly revenue recognition (Month X of 12) per Contract #...",
+      "category": "2300 Deferred Revenue (Current Liability) -> 4020 Revenue"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Create Product/Service item 'Customer Retainer' mapped to 2300 Deferred Revenue.",
+        "2. Record Sales Receipt/Deposit using that item.",
+        "3. Each month-end: post recurring Journal Entry Dr Deferred Revenue / Cr Revenue (maintain tie-out schedule)."
+      ],
+      "xero": [
+        "Code upfront receipt to 810 Unearned Revenue; post monthly repeating Manual Journal Dr 810 / Cr 200."
+      ],
+      "netsuite": [
+        "Use Revenue Recognition Schedule / Advance Billing or Monthly JE Dr 2300 / Cr 4020."
+      ],
+      "tally": [
+        "F6 (Receipt) Cr Advance from Customers (Current Liabilities); monthly F7 (Journal) Dr Advance from Customers / Cr Sales."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Zero Day 1; Revenue increases smoothly each month earned",
+      "bs": "Day 1 Cash (+), Liability (+); Monthly Liability (-), Equity (+)",
+      "cf": "Operating Cash Inflow Day 1",
+      "subledger": "Track in Deferred Revenue Roll-Forward Schedule"
+    },
+    "common_mistakes": [
+      "Never dump a 12-month annual customer prepay straight into Month 1 Revenue under accrual accounting (ASC 606 / IFRS 15)."
+    ]
+  },
+  {
+    "event_id": "EVT_005",
+    "domain": "Revenue & AR",
+    "title": "Stripe / PayPal Gross Sales, Processing Fees, Refunds, Reserves & Bank Payout (3-Way Clearing)",
+    "trigger_keywords": [
+      "stripe",
+      "paypal",
+      "square",
+      "shopify payments",
+      "payout",
+      "merchant fee",
+      "chargeback",
+      "rolling reserve"
+    ],
+    "bank_feed_action": "TRANSFER / MATCH net payout from Processor Clearing to Checking",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1060",
+        "account": "Payment Processor Clearing",
+        "amount": "Gross Customer Sales"
+      },
+      {
+        "side": "Cr",
+        "code": "4020",
+        "account": "Subscription / SaaS Revenue",
+        "amount": "Gross Customer Sales"
+      },
+      {
+        "side": "Dr",
+        "code": "5030",
+        "account": "Merchant Processing Fees",
+        "amount": "Processor Fees"
+      },
+      {
+        "side": "Dr",
+        "code": "4110",
+        "account": "Sales Returns & Refunds",
+        "amount": "Customer Refunds"
+      },
+      {
+        "side": "Dr",
+        "code": "6230",
+        "account": "Chargebacks & Payment Disputes",
+        "amount": "Disputed Amount + Fee"
+      },
+      {
+        "side": "Cr",
+        "code": "1060",
+        "account": "Payment Processor Clearing",
+        "amount": "Fees + Refunds + Disputes"
+      },
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Net Bank Payout (or Cr Checking if negative clawback)"
+      },
+      {
+        "side": "Cr",
+        "code": "1060",
+        "account": "Payment Processor Clearing",
+        "amount": "Net Bank Payout"
+      }
+    ],
+    "field_guide": {
+      "date": "Sales/Fees on transaction date; Payout transfer on bank settlement date",
+      "from_to": "Processor name ('Stripe' / 'PayPal') + Payout ID",
+      "ref_check_no": "Exact Processor Payout ID (e.g., 'po_1Qx89A...')",
+      "description_memo": "Stripe Payout po_1Qx89A: Gross $X less Fees $Y less Refunds $Z = Net $N",
+      "category": "1060 Clearing Account (must reconcile to pending in-transit payouts + reserves)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Record Gross Sales & Fees/Refunds into 1060 Stripe Clearing (via daily summary JE or connector).",
+        "2. In Bank Feeds, record the Stripe bank deposit as a TRANSFER from 1060 Stripe Clearing to Checking (include Payout ID in memo)."
+      ],
+      "xero": [
+        "Use Stripe bank/clearing account; reconcile bank deposit as Transfer from Stripe Clearing; post monthly fee/refund summary."
+      ],
+      "netsuite": [
+        "Book daily/payout settlement JE through 1060 Merchant Clearing; match bank deposit to clearing credit."
+      ],
+      "tally": [
+        "F8 (Sales) to Stripe Clearing; F7 (Journal) for Stripe Fees/Refunds; F4 (Contra) from Stripe Clearing to Bank A/c."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Gross Revenue (+), Processing Fees (+), Refunds (-)",
+      "bs": "Cash (+), Clearing ends at exact in-transit payouts + held reserve",
+      "cf": "Operating Cash Inflow (Net)",
+      "subledger": "3-way tie: Processor Report = Bank Deposit = Clearing GL"
+    },
+    "common_mistakes": [
+      "NEVER book the net Stripe deposit directly to Revenue \u2014 it understates both Gross Revenue and Processing Fees and hides refunds/chargebacks."
+    ]
+  },
+  {
+    "event_id": "EVT_006",
+    "domain": "Revenue & AR",
+    "title": "Bad Debt Write-Off (Allowance Method - Uncollectible Invoice)",
+    "trigger_keywords": [
+      "bad debt",
+      "uncollectible",
+      "write off invoice",
+      "doubtful account"
+    ],
+    "bank_feed_action": "NON-CASH (Credit Memo / JE)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6220",
+        "account": "Bad Debt Expense",
+        "amount": "Periodic Allowance Estimate (Step 1)"
+      },
+      {
+        "side": "Cr",
+        "code": "1110",
+        "account": "Allowance for Doubtful Accounts",
+        "amount": "Periodic Allowance Estimate (Step 1)"
+      },
+      {
+        "side": "Dr",
+        "code": "1110",
+        "account": "Allowance for Doubtful Accounts",
+        "amount": "Specific Confirmed Write-Off (Step 2)"
+      },
+      {
+        "side": "Cr",
+        "code": "1100",
+        "account": "Accounts Receivable (A/R)",
+        "amount": "Specific Confirmed Write-Off (Step 2)"
+      }
+    ],
+    "field_guide": {
+      "date": "Date management approves write-off (requires partner/controller sign-off)",
+      "from_to": "Exact Customer Name",
+      "ref_check_no": "Credit Memo # referencing original Invoice #",
+      "description_memo": "Write-off uncollectible INV-XXXX per Controller approval dated YYYY-MM-DD",
+      "category": "Credit Memo mapped to 1110 Allowance (or 6220 Bad Debt if direct write-off)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Create Product/Service 'Bad Debt Write-Off' mapped to 1110 Allowance (or 6220 Bad Debt).",
+        "2. + New > Credit Memo for Customer > Apply Credit Memo to the unpaid Invoice via Receive Payment ($0 net)."
+      ],
+      "xero": [
+        "Open Invoice > Invoice Options > Add Credit Note coded to 402 Bad Debts / 615 Allowance > Approve."
+      ],
+      "netsuite": [
+        "Create Credit Memo for Customer using Bad Debt item and apply directly to open Invoice."
+      ],
+      "tally": [
+        "F7 (Journal) or Credit Note: Dr Bad Debts / Provision for Doubtful Debts, Cr Sundry Debtor (Against Ref: Invoice #)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Bad Debt Expense booked when estimating allowance (Step 1)",
+      "bs": "AR (-) and Allowance (-) equally on write-off",
+      "cf": "Non-cash adjustment",
+      "subledger": "Removes uncollectible invoice from AR Aging"
+    },
+    "common_mistakes": [
+      "Always use a Credit Memo applied to the invoice instead of deleting the original invoice (deleting destroys audit history and prior-period revenue)."
+    ]
+  },
+  {
+    "event_id": "EVT_007",
+    "domain": "Expenses & AP",
+    "title": "Enter Vendor Bill (Accrual Purchase on Credit)",
+    "trigger_keywords": [
+      "vendor bill",
+      "supplier invoice",
+      "ap bill",
+      "net 30 bill",
+      "accounts payable"
+    ],
+    "bank_feed_action": "NONE_YET (Enter Bill on invoice date; later MATCH bank outflow to Bill Payment)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6170",
+        "account": "Appropriate Expense / COGS / Asset Account",
+        "amount": "Net Bill Subtotal"
+      },
+      {
+        "side": "Dr",
+        "code": "1360",
+        "account": "Input GST / VAT Receivable (if applicable)",
+        "amount": "Recoverable Tax"
+      },
+      {
+        "side": "Cr",
+        "code": "2000",
+        "account": "Accounts Payable (A/P)",
+        "amount": "Total Payable"
+      }
+    ],
+    "field_guide": {
+      "date": "Vendor's Bill Date (drives expense recognition period, NOT payment date)",
+      "from_to": "Exact Vendor Legal Name (mandatory for AP sub-ledger & 1099 tracking)",
+      "ref_check_no": "EXACT Vendor Invoice/Bill Number (prevents duplicate bills!)",
+      "description_memo": "Service period + description (e.g., 'Legal review - MSA contract - Nov 2026')",
+      "category": "Natural expense/asset category matching Chart of Accounts"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "+ New > Bill > select Vendor, Bill Date, Due Date, Bill No., Category/Line Items, attach PDF > Save."
+      ],
+      "xero": [
+        "Business > Bills to pay > New Bill > From, Date, Due Date, Reference, Account Code, Tax Rate, attach PDF > Approve."
+      ],
+      "netsuite": [
+        "Transactions > Payables > Enter Bills > Vendor, Ref No., Date, Expense/Item lines, Department > Save."
+      ],
+      "tally": [
+        "Vouchers > F9 (Purchase) > Supplier Invoice No. & Date, Party A/c Name (Sundry Creditor), Expense/Purchase Ledger, Input GST > Accept."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Expense (+) in bill period",
+      "bs": "Accounts Payable (+)",
+      "cf": "No cash impact until paid",
+      "subledger": "Adds unpaid bill to AP Aging"
+    },
+    "common_mistakes": [
+      "NEVER enter the same bill twice \u2014 always enter the exact Vendor Invoice # in Bill No. so duplicate detection catches repeats.",
+      "Never pay a bill by clicking 'Categorize to Expense' in bank feeds \u2014 that leaves the AP bill unpaid and doubles your expenses."
+    ]
+  },
+  {
+    "event_id": "EVT_008",
+    "domain": "Expenses & AP",
+    "title": "Pay Vendor by Check (Manual Check or Bill Payment Check)",
+    "trigger_keywords": [
+      "check",
+      "cheque",
+      "write check",
+      "bill payment check",
+      "check number"
+    ],
+    "bank_feed_action": "MATCH (Match cleared bank feed check to recorded Check / Bill Payment by Check # & Amount)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "2000",
+        "account": "Accounts Payable (or Expense if no prior bill)",
+        "amount": "Check Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Check Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "Actual date written on the physical check (NOT the later date it clears the bank!)",
+      "from_to": "Pay-to-the-order-of Vendor Name (look at check image on bank statement if missing in bank feed)",
+      "ref_check_no": "Exact 4-digit Check Number (e.g., '1052')",
+      "description_memo": "Exact memo written on bottom-left of check + Invoice #s paid",
+      "category": "AP (if paying an entered Bill) or direct Expense/Fixed Asset (if no bill existed)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "If Bill exists: + New > Pay Bills > select Checking, Check Date, Starting Check # > Save. If no Bill: + New > Check > fill Payee, Check Date, Check #, Category > Save. Later MATCH in Bank Feeds."
+      ],
+      "xero": [
+        "If Bill exists: Open Bill > Make a Payment (Date = check date, Reference = Check #). If no Bill: Spend Money with Cheque No."
+      ],
+      "netsuite": [
+        "Transactions > Payables > Pay Single Vendor (or Write Checks) > enter Check #, Date, apply Bill(s)."
+      ],
+      "tally": [
+        "Vouchers > F5 (Payment) > Dr Vendor (Against Ref: Bill #) or Expense, Cr Bank A/c > enter Cheque No. & Cheque Date in Bank Allocations."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Expense (+) only if no prior bill existed",
+      "bs": "Cash (-), AP (-) if paying a bill",
+      "cf": "Operating Cash Outflow (-)",
+      "subledger": "Closes AP bill; shows as Outstanding Check until cleared in Bank Rec"
+    },
+    "common_mistakes": [
+      "If a check was written Dec 30 and clears Jan 6, record the check date as Dec 30 (cutoff accuracy!) \u2014 do NOT accept it on Jan 6 without checking the check image."
+    ]
+  },
+  {
+    "event_id": "EVT_009",
+    "domain": "Expenses & AP",
+    "title": "Duplicate Vendor Bill Found (How to Reverse Properly)",
+    "trigger_keywords": [
+      "duplicate bill",
+      "double billed",
+      "duplicate ap",
+      "void bill"
+    ],
+    "bank_feed_action": "VOID the duplicate bill in AP module (do NOT post direct JE to AP)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "2000",
+        "account": "Accounts Payable (A/P)",
+        "amount": "Duplicate Bill Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "6100",
+        "account": "Original Expense Account",
+        "amount": "Duplicate Bill Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "Same period as duplicate (or current open period via Vendor Credit if prior period is locked)",
+      "from_to": "Exact Vendor Name",
+      "ref_check_no": "Original Duplicate Bill #",
+      "description_memo": "Void duplicate of BILL-XXXX (verified against vendor statement)",
+      "category": "Same expense line as original bill"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "If period is OPEN: Open duplicate Bill > More > Void (keeps audit log & AP sub-ledger tied). If period is LOCKED: create Vendor Credit dated in open period and apply to duplicate Bill."
+      ],
+      "xero": [
+        "If open: Open Bill > Bill Options > Void. If locked: Add Credit Note dated in open period and allocate to duplicate bill."
+      ],
+      "netsuite": [
+        "Void Vendor Bill (if open) or enter Vendor Credit referencing duplicate bill and apply."
+      ],
+      "tally": [
+        "Cancel voucher (Alt+X) if open period, or pass Debit Note (Alt+F5) against Supplier if period locked."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Expense (-)",
+      "bs": "AP (-)",
+      "cf": "Non-cash correction",
+      "subledger": "Removes duplicate from AP Aging while preserving tie-out"
+    },
+    "common_mistakes": [
+      "Never post a direct Journal Entry to Accounts Payable to fix a duplicate bill \u2014 it breaks the AP Aging-to-GL tie-out."
+    ]
+  },
+  {
+    "event_id": "EVT_010",
+    "domain": "Expenses & AP",
+    "title": "Prepaid Expense & Monthly Amortization (Annual Insurance / Annual Software)",
+    "trigger_keywords": [
+      "prepaid",
+      "annual insurance",
+      "annual subscription",
+      "12 month",
+      "amortization",
+      "prepayment"
+    ],
+    "bank_feed_action": "CATEGORIZE / ENTER BILL to 1300/1310/1320 Prepaid Asset (NOT Expense), then amortize monthly",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1310",
+        "account": "Prepaid Insurance (or 1320 Prepaid Software)",
+        "amount": "Full Annual Premium (Day 1)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking / AP / Credit Card",
+        "amount": "Full Annual Premium (Day 1)"
+      },
+      {
+        "side": "Dr",
+        "code": "6160",
+        "account": "Business Insurance (or 6100 Software)",
+        "amount": "1/12 Monthly Expense (Month-End JE)"
+      },
+      {
+        "side": "Cr",
+        "code": "1310",
+        "account": "Prepaid Insurance",
+        "amount": "1/12 Monthly Expense (Month-End JE)"
+      }
+    ],
+    "field_guide": {
+      "date": "Day 1: Invoice/Payment Date; Amortization: Last day of each coverage month",
+      "from_to": "Insurance carrier or SaaS vendor",
+      "ref_check_no": "Policy # or Annual Invoice #",
+      "description_memo": "Prepaid amortization Month X of 12 (Coverage: Jan 2026 - Dec 2026)",
+      "category": "1310/1320 Prepaid Asset -> Monthly JE to 6160/6100 Expense"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Enter Bill/Expense to 1310 Prepaid Insurance.",
+        "2. Set up Recurring Journal Entry (monthly for 12 occurrences): Dr 6160 Insurance / Cr 1310 Prepaid Insurance.",
+        "3. Tie 1310 ending balance to Prepaid Roll-Forward Schedule at month-end."
+      ],
+      "xero": [
+        "Code Bill to 620 Prepayments; create Repeating Manual Journal for 12 months Dr 433 Insurance / Cr 620 Prepayments."
+      ],
+      "netsuite": [
+        "Attach Amortization Schedule directly on Vendor Bill line (NetSuite auto-generates monthly JEs)."
+      ],
+      "tally": [
+        "F9/F5 Dr Prepaid Expenses (Current Assets); monthly F7 (Journal) Dr Insurance Expense / Cr Prepaid Expenses."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Smooths expense evenly across 12 months",
+      "bs": "Asset (+) Day 1, decreases 1/12 each month",
+      "cf": "Full Operating Cash Outflow Day 1",
+      "subledger": "Track in Prepaid Amortization Schedule"
+    },
+    "common_mistakes": [
+      "Expensing a $12,000 annual policy all in January destroys MoM P&L comparability and triggers huge flux flags."
+    ]
+  },
+  {
+    "event_id": "EVT_011",
+    "domain": "Expenses & AP",
+    "title": "Month-End Expense Accrual (Unbilled Services Received) + Auto-Reversal",
+    "trigger_keywords": [
+      "accrual",
+      "accrued expense",
+      "unbilled",
+      "missed accrual",
+      "reversing entry",
+      "month end accrual"
+    ],
+    "bank_feed_action": "NON-CASH Month-End Journal Entry (Auto-Reverse on Day 1 of Next Month)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6170",
+        "account": "Appropriate Expense Account (e.g., Legal / Utilities)",
+        "amount": "Estimated unbilled cost (Month-End)"
+      },
+      {
+        "side": "Cr",
+        "code": "2200",
+        "account": "Accrued Expenses",
+        "amount": "Estimated unbilled cost (Month-End)"
+      },
+      {
+        "side": "Dr",
+        "code": "2200",
+        "account": "Accrued Expenses",
+        "amount": "Auto-Reversal (Day 1 Next Month)"
+      },
+      {
+        "side": "Cr",
+        "code": "6170",
+        "account": "Appropriate Expense Account",
+        "amount": "Auto-Reversal (Day 1 Next Month)"
+      }
+    ],
+    "field_guide": {
+      "date": "Accrual: Last day of current month; Reversal: 1st day of next month",
+      "from_to": "Vendor Name on accrual memo/line for traceability",
+      "ref_check_no": "ACCR-YYYY-MM-01",
+      "description_memo": "Accrue Nov 2026 unbilled [Vendor] services per engagement/estimate; reverses Dec 1",
+      "category": "Expense vs. 2200 Accrued Expenses"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "+ New > Journal Entry on Nov 30 (Dr Expense / Cr Accrued Expenses). Then click 'Reverse' (creates exact mirror JE dated Dec 1)."
+      ],
+      "xero": [
+        "Accounting > Manual Journals > New Journal dated Nov 30 > fill 'Auto Reversing Date' = Dec 1 > Post."
+      ],
+      "netsuite": [
+        "Transactions > Financial > Make Journal Entries > enter Date Nov 30 and Reversal Date Dec 1 > Save."
+      ],
+      "tally": [
+        "F7 (Journal) on Nov 30 Dr Expense / Cr Provisions (Accrued Expenses); pass mirror F7 Journal on Dec 1."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Books expense in the period incurred; next month actual bill nets against reversal cleanly",
+      "bs": "Current Liability (+) at month-end, clears Day 1",
+      "cf": "No cash impact",
+      "subledger": "Tie 2200 to Accrued Expense Schedule"
+    },
+    "common_mistakes": [
+      "Never forget the Day 1 reversal \u2014 otherwise when the actual bill arrives next month, the expense gets double-counted."
+    ]
+  },
+  {
+    "event_id": "EVT_012",
+    "domain": "Credit Cards & Banking",
+    "title": "Credit Card Payment from Business Checking Account",
+    "trigger_keywords": [
+      "amex",
+      "american express",
+      "chase card",
+      "capital one",
+      "credit card payment",
+      "card autopay",
+      "citi card"
+    ],
+    "bank_feed_action": "TRANSFER (Checking -> Credit Card Liability) \u2014 NEVER Categorize to Expense!",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "2100",
+        "account": "Credit Card Payable (Specific Card e.g., AMEX 1005)",
+        "amount": "Payment Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Payment Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "Payment transfer date on Checking statement",
+      "from_to": "Card Issuer Name (optional on transfer; match specific card account last 4-5 digits!)",
+      "ref_check_no": "ACH Confirmation #",
+      "description_memo": "Monthly payment to AMEX Platinum (...1005) from Chase Checking (...1234)",
+      "category": "Balance Sheet Transfer to 2100 Credit Card Payable"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Bank Feeds (Checking) > Record as Credit Card Payment (or Transfer) > select specific Credit Card account. Then in the Credit Card bank feed, click MATCH on the incoming credit!"
+      ],
+      "xero": [
+        "Reconcile Checking > Transfer tab > select Corporate Credit Card account. Then match the opposite side in the Credit Card feed."
+      ],
+      "netsuite": [
+        "Transactions > Bank > Transfer Funds (From Checking To Credit Card Payable)."
+      ],
+      "tally": [
+        "Vouchers > F4 (Contra) or F5 (Payment): Dr Corporate Credit Card Ledger (Current Liability), Cr Bank A/c."
+      ]
+    },
+    "statement_impact": {
+      "pl": "ZERO P&L impact (expenses were already booked when individual card charges occurred!)",
+      "bs": "Cash (-), Credit Card Liability (-)",
+      "cf": "Operating Cash Outflow (reduces CC payable)",
+      "subledger": "Must match on BOTH Checking and Credit Card feeds"
+    },
+    "common_mistakes": [
+      "Hector Garcia's #1 AI blunder: QBO AI frequently suggests booking AMEX payments to 'Advertising & Marketing' or 'General Expense' \u2014 that double-counts every dollar spent on the card."
+    ]
+  },
+  {
+    "event_id": "EVT_013",
+    "domain": "Credit Cards & Banking",
+    "title": "Credit Card Purchase (Individual Statement Charge) & Sign Polarity Check",
+    "trigger_keywords": [
+      "credit card charge",
+      "card purchase",
+      "credit card csv",
+      "sign inversion"
+    ],
+    "bank_feed_action": "CATEGORIZE to natural Expense / Asset account (verify charges increase Liability!)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6100",
+        "account": "Natural Expense / Asset Account (e.g., Software, Travel)",
+        "amount": "Charge Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "2100",
+        "account": "Credit Card Payable (Specific Card)",
+        "amount": "Charge Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "Transaction date on card statement",
+      "from_to": "Actual Merchant Vendor Name (NOT 'AMEX' or 'Chase'!)",
+      "ref_check_no": "Card last 4 digits / Receipt #",
+      "description_memo": "Purpose of purchase + raw merchant text preserved",
+      "category": "Natural expense account (never lump into 'Credit Card Expense')"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Connect Credit Card bank feed (or upload CSV \u2014 verify charges show under Spent, payments under Received; reverse signs if inverted) > assign Merchant & Category > Post."
+      ],
+      "xero": [
+        "Import Credit Card CSV (purchases negative, payments positive) > create Spend Money with Merchant & Account Code."
+      ],
+      "netsuite": [
+        "Transactions > Bank > Use Credit Card > select Card Account, Vendor, Expense lines."
+      ],
+      "tally": [
+        "F7 (Journal) or F9 (Purchase) Dr Expense Ledger, Cr Corporate Credit Card Ledger (with Vendor in Narration)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Expense (+)",
+      "bs": "Credit Card Liability (+)",
+      "cf": "Operating (increases CC payable; cash moves when card is paid)",
+      "subledger": "Reconcile Credit Card register monthly to PDF statement ending balance"
+    },
+    "common_mistakes": [
+      "Check CSV polarity before importing credit card files \u2014 many banks export charges as positive numbers, flipping every expense into a refund!"
+    ]
+  },
+  {
+    "event_id": "EVT_014",
+    "domain": "Credit Cards & Banking",
+    "title": "Credit Card Cashback / Statement Rewards Credit",
+    "trigger_keywords": [
+      "cashback",
+      "cash back",
+      "rewards credit",
+      "statement credit",
+      "amex reward"
+    ],
+    "bank_feed_action": "CATEGORIZE credit on Credit Card feed to Other Income (or offset Expense)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "2100",
+        "account": "Credit Card Payable",
+        "amount": "Reward Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "7010",
+        "account": "Credit Card Cashback & Rewards (Other Income)",
+        "amount": "Reward Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "Statement credit date",
+      "from_to": "Card Issuer (e.g., 'American Express')",
+      "ref_check_no": "Statement Date",
+      "description_memo": "Credit card cashback statement credit redeemed",
+      "category": "7010 Other Income - Cashback & Rewards (Note: for US tax, often non-taxable purchase price reduction; confirm with CPA)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Credit Card Feed > Categorize incoming credit to 7010 Other Income (or Credit Card Credit)."
+      ],
+      "xero": [
+        "Credit Card Feed > Receive Money coded to 260 Other Revenue."
+      ],
+      "netsuite": [
+        "Transactions > Bank > Credit Card Refund / Credit coded to 7010 Other Income."
+      ],
+      "tally": [
+        "F7 (Journal) Dr Corporate Credit Card, Cr Indirect Incomes (Cashback Rewards)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Other Income (+)",
+      "bs": "Credit Card Liability (-)",
+      "cf": "Operating",
+      "subledger": "Reduces card balance on reconciliation"
+    },
+    "common_mistakes": [
+      "Do not code cashback credits to Operating Sales Revenue \u2014 keep them in Other Income so Gross/Operating margins stay clean."
+    ]
+  },
+  {
+    "event_id": "EVT_015",
+    "domain": "Credit Cards & Banking",
+    "title": "Petty Cash Funding, Cash Receipts, Cash Spend & Return to Bank",
+    "trigger_keywords": [
+      "petty cash",
+      "cash expense",
+      "cash receipt",
+      "cash box",
+      "cash deposit"
+    ],
+    "bank_feed_action": "TRANSFER when moving cash between Checking and Petty Cash; Manual Register entry for cash spend",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1020",
+        "account": "Petty Cash",
+        "amount": "Cash Withdrawn / Funded"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Cash Withdrawn / Funded"
+      },
+      {
+        "side": "Dr",
+        "code": "6140",
+        "account": "Office Supplies / Meals (per receipt)",
+        "amount": "Receipt Total"
+      },
+      {
+        "side": "Cr",
+        "code": "1020",
+        "account": "Petty Cash",
+        "amount": "Receipt Total"
+      }
+    ],
+    "field_guide": {
+      "date": "Exact receipt date or bank withdrawal/deposit date",
+      "from_to": "Merchant on physical receipt (e.g., 'Staples', 'Chipotle')",
+      "ref_check_no": "Receipt # / Voucher #",
+      "description_memo": "Item purchased + business purpose (e.g., 'Printer ink - attach receipt PDF')",
+      "category": "Natural expense account; Petty Cash register must never go negative"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Transfer from Checking to 1020 Petty Cash when withdrawing cash.",
+        "2. + New > Expense (Payment Account = Petty Cash) or enter directly in Petty Cash Register, attaching receipt image.",
+        "3. When returning cash to bank: Transfer Petty Cash -> Checking and MATCH bank deposit."
+      ],
+      "xero": [
+        "Set up Petty Cash as Bank Account; record Transfers and Spend Money transactions with receipt attachments."
+      ],
+      "netsuite": [
+        "Transfer Funds to Petty Cash account; enter Checks/Expenses paid from Petty Cash."
+      ],
+      "tally": [
+        "F4 (Contra) Bank to Cash; F5 (Payment) from Cash-in-Hand for each receipt; F4 (Contra) Cash to Bank on deposit."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Expense (+) when receipt is recorded",
+      "bs": "Petty Cash (+) on funding, (-) on spend",
+      "cf": "Cash-to-cash transfer is neutral; spend is Operating Cash Outflow",
+      "subledger": "Physical cash box count must equal 1020 Petty Cash GL balance"
+    },
+    "common_mistakes": [
+      "Never let Petty Cash go negative \u2014 if it is negative, the owner paid out-of-pocket (record Owner Contribution or Employee Reimbursement instead)."
+    ]
+  },
+  {
+    "event_id": "EVT_016",
+    "domain": "Payroll & HR",
+    "title": "Third-Party Payroll Run (ADP / Gusto / Paychex / Rippling \u2014 Gross-to-Net Split)",
+    "trigger_keywords": [
+      "adp",
+      "gusto",
+      "paychex",
+      "rippling",
+      "payroll",
+      "salaries",
+      "wages",
+      "payroll tax",
+      "fica"
+    ],
+    "bank_feed_action": "SPLIT via Payroll Summary JE -> MATCH net bank withdrawals to Payroll Clearing",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6000",
+        "account": "Salaries & Wages",
+        "amount": "Gross Employee Wages"
+      },
+      {
+        "side": "Dr",
+        "code": "6010",
+        "account": "Employer Payroll Taxes (FICA/FUTA/SUTA)",
+        "amount": "Employer Tax Share"
+      },
+      {
+        "side": "Dr",
+        "code": "6020",
+        "account": "Employee Benefits (Employer Share)",
+        "amount": "Employer Benefit Cost"
+      },
+      {
+        "side": "Cr",
+        "code": "2220",
+        "account": "Payroll Taxes & Withholdings Payable",
+        "amount": "Employee + Employer Taxes & Deductions"
+      },
+      {
+        "side": "Cr",
+        "code": "2350",
+        "account": "Payroll Clearing (or 1000 Checking)",
+        "amount": "Net Direct Deposit to Employees"
+      }
+    ],
+    "field_guide": {
+      "date": "Pay Date (check date on payroll register)",
+      "from_to": "Payroll Processor (e.g., 'ADP Payroll', 'Gusto')",
+      "ref_check_no": "Payroll Run ID / Pay Period (e.g., 'PR-2026-11-15')",
+      "description_memo": "Bi-weekly Payroll Run 11/01-11/15/2026 (Gross $X, ER Tax $Y, Net $Z)",
+      "category": "NEVER dump net bank debit straight into Wages \u2014 split Gross, ER Tax, Liabilities, and separate Processor Fees (6030)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Post Payroll Summary JE from ADP/Gusto PDF report hitting 6000, 6010, 6020, 2220, and 2350 Payroll Clearing.",
+        "2. In Bank Feeds, code the Net Wages debit to 2350 Payroll Clearing (clears to 0.00), Tax debit to 2220 Payroll Tax Payable (clears to 0.00), and ADP fee invoice to 6030 Payroll Processing Fees."
+      ],
+      "xero": [
+        "Import/post Payroll Summary Manual Journal through 803 Payroll Clearing & 825 Tax Payable; reconcile bank lines to those clearing/liability accounts."
+      ],
+      "netsuite": [
+        "Import Payroll JE by Department/Class through 2350 Payroll Clearing; match bank debits."
+      ],
+      "tally": [
+        "F7 (Journal) for Salary & Employer PF/ESI/TDS accrual; F5 (Payment) against Salary Payable and Statutory Dues."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Shows true Gross Wages + Employer Payroll Taxes + Benefits (not understated net cash!)",
+      "bs": "Payroll Clearing & Tax Payable clear to 0.00 once debited",
+      "cf": "Operating Cash Outflow",
+      "subledger": "Gross wages must tie to quarterly Form 941 / W-3"
+    },
+    "common_mistakes": [
+      "Booking the net ADP bank withdrawal straight to Salaries & Wages understates Payroll Expense and breaks Form 941 / W-2 reconciliation."
+    ]
+  },
+  {
+    "event_id": "EVT_017",
+    "domain": "Payroll & HR",
+    "title": "Independent Contractor Payment (1099-NEC / TDS Tracking)",
+    "trigger_keywords": [
+      "contractor",
+      "freelancer",
+      "1099",
+      "consultant",
+      "upwork",
+      "zelle contractor"
+    ],
+    "bank_feed_action": "CATEGORIZE / PAY BILL with MANDATORY Vendor Name & W-9/1099 Flag",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "5010",
+        "account": "Direct Subcontractors (COGS) or 6170 Professional Fees",
+        "amount": "Contractor Fee"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account (or 2000 AP)",
+        "amount": "Contractor Fee"
+      }
+    ],
+    "field_guide": {
+      "date": "Bill date (accrual) or payment date",
+      "from_to": "MANDATORY: Exact Legal Name / LLC Name of Contractor (never leave blank!)",
+      "ref_check_no": "Contractor Invoice # / Zelle or ACH Trace #",
+      "description_memo": "Consulting deliverables + period (verify W-9 on file before paying!)",
+      "category": "5010 Direct Subcontractors (if tied to client delivery) or 6170 Professional Fees"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Vendors > Add Vendor > check 'Track payments for 1099' + store W-9 (note: credit card/PayPal payments are reported on 1099-K by processor, not 1099-NEC).",
+        "2. Enter Bill or Expense with Vendor Name populated."
+      ],
+      "xero": [
+        "Add Contact in 1099 group; enter Bill / Spend Money with exact Contact Name."
+      ],
+      "netsuite": [
+        "Vendor record > Financial tab > check 1099 Eligible > enter Vendor Bill."
+      ],
+      "tally": [
+        "Create Sundry Creditor with PAN & TDS applicability (Sec 194J/194C); record F9/F7 with TDS deduction & F5 Payment."
+      ]
+    },
+    "statement_impact": {
+      "pl": "COGS or Operating Expense (+)",
+      "bs": "Cash (-) or AP (+)",
+      "cf": "Operating Cash Outflow",
+      "subledger": "Populates year-end 1099-NEC / Form 26Q report"
+    },
+    "common_mistakes": [
+      "Leaving Payee blank on Zelle/ACH contractor payments breaks 1099 compliance and risks IRS penalties."
+    ]
+  },
+  {
+    "event_id": "EVT_018",
+    "domain": "Fixed Assets",
+    "title": "Fixed Asset Purchase (Equipment / Laptop / Vehicle Above Capitalization Threshold)",
+    "trigger_keywords": [
+      "fixed asset",
+      "laptop",
+      "macbook",
+      "server",
+      "machinery",
+      "equipment purchase",
+      "vehicle",
+      "capitalization",
+      "property purchase"
+    ],
+    "bank_feed_action": "CATEGORIZE / ENTER BILL to 1500-1530 Fixed Asset (NOT Office Supplies!) if >= Capitalization Policy (e.g., $2,500)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1500",
+        "account": "Computer & Office Equipment (Fixed Asset)",
+        "amount": "Purchase Price + Freight + Install"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking / AP / Credit Card / Loan",
+        "amount": "Total Acquisition Cost"
+      }
+    ],
+    "field_guide": {
+      "date": "Placed-in-service / acquisition date",
+      "from_to": "Vendor (e.g., 'Apple Store', 'Dell', 'Title Company')",
+      "ref_check_no": "Invoice # / Serial # / Closing Statement #",
+      "description_memo": "Capitalized Asset: [Model/Serial #] \u2014 Useful life X yrs, Straight-Line",
+      "category": "1500-1530 Fixed Asset (if < $2,500 US de minimis safe harbor, expense to 6140 Office Supplies/Equipment)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Enter Bill/Expense to 1500 Fixed Asset > attach invoice PDF > add asset row to Fixed Asset Roll-Forward / Depreciation Schedule."
+      ],
+      "xero": [
+        "Code Bill to 720 Computer Equipment (FIXED) > Xero Fixed Assets automatically creates Draft Asset > Register with depreciation rate."
+      ],
+      "netsuite": [
+        "Enter Vendor Bill to Fixed Asset account > Fixed Assets Management > Proposal > Generate Asset."
+      ],
+      "tally": [
+        "F9 (Purchase) / F7 (Journal) Dr Fixed Assets Ledger (with asset details), Cr Bank/Vendor."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Zero immediate expense (expensed gradually via Depreciation)",
+      "bs": "Fixed Assets (+), Cash/Liability (+/-)",
+      "cf": "Investing Cash Outflow (CapEx)",
+      "subledger": "Must tie to Fixed Asset Register"
+    },
+    "common_mistakes": [
+      "Expensing a $15,000 server or $50,000 property closing cost to 'Supplies' distorts EBITDA and violates GAAP/tax capitalization rules."
+    ]
+  },
+  {
+    "event_id": "EVT_019",
+    "domain": "Fixed Assets",
+    "title": "Monthly Depreciation Entry (Straight-Line)",
+    "trigger_keywords": [
+      "depreciation",
+      "accumulated depreciation",
+      "monthly depreciation",
+      "fixed asset schedule"
+    ],
+    "bank_feed_action": "NON-CASH Month-End Journal Entry",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6210",
+        "account": "Depreciation Expense",
+        "amount": "(Cost - Salvage Value) / Useful Life Months"
+      },
+      {
+        "side": "Cr",
+        "code": "1590",
+        "account": "Accumulated Depreciation (Contra-Asset)",
+        "amount": "Monthly Depreciation"
+      }
+    ],
+    "field_guide": {
+      "date": "Last day of the month",
+      "from_to": "None (Internal schedule entry)",
+      "ref_check_no": "DEP-YYYY-MM",
+      "description_memo": "Monthly straight-line depreciation per Fixed Asset Register (Nov 2026)",
+      "category": "6210 Depreciation Expense vs. 1590 Accumulated Depreciation"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "+ New > Journal Entry (or Recurring JE) on month-end tying exactly to Fixed Asset Roll-Forward Schedule."
+      ],
+      "xero": [
+        "Accounting > Fixed Assets > Run Depreciation through period end."
+      ],
+      "netsuite": [
+        "Fixed Assets > Transactions > Asset Depreciation > Run monthly."
+      ],
+      "tally": [
+        "F7 (Journal) Dr Depreciation Expense (Indirect Expense), Cr Accumulated Depreciation / Fixed Asset Ledger."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Depreciation Expense (+), Net Income (-)",
+      "bs": "Net Fixed Assets (-) via Contra-Asset",
+      "cf": "Non-cash add-back in Operating Cash Flow",
+      "subledger": "Accumulated Depreciation must tie to Fixed Asset Schedule"
+    },
+    "common_mistakes": [
+      "Never credit the Fixed Asset cost account directly \u2014 always credit 1590 Accumulated Depreciation so original historical cost remains visible."
+    ]
+  },
+  {
+    "event_id": "EVT_020",
+    "domain": "Fixed Assets",
+    "title": "Sale or Disposal of Fixed Asset (With Gain or Loss)",
+    "trigger_keywords": [
+      "asset sale",
+      "asset disposal",
+      "sold equipment",
+      "sold vehicle",
+      "scrap asset"
+    ],
+    "bank_feed_action": "MANUAL JOURNAL ENTRY + MATCH Cash Proceeds",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Cash Proceeds Received"
+      },
+      {
+        "side": "Dr",
+        "code": "1590",
+        "account": "Accumulated Depreciation",
+        "amount": "Total Accum. Dep. on sold asset"
+      },
+      {
+        "side": "Dr",
+        "code": "7130",
+        "account": "Loss on Disposal of Fixed Asset (if Proceeds < NBV)",
+        "amount": "Loss (plug to balance)"
+      },
+      {
+        "side": "Cr",
+        "code": "1500",
+        "account": "Fixed Asset Cost Account",
+        "amount": "Original Historical Cost"
+      },
+      {
+        "side": "Cr",
+        "code": "7130",
+        "account": "Gain on Disposal of Fixed Asset (if Proceeds > NBV)",
+        "amount": "Gain (plug to balance)"
+      }
+    ],
+    "field_guide": {
+      "date": "Date of sale/disposal",
+      "from_to": "Buyer name",
+      "ref_check_no": "Bill of Sale # / DISP-YYYY-MM",
+      "description_memo": "Disposal of [Asset ID]: Cost $X, Accum Dep $Y, NBV $Z, Proceeds $P",
+      "category": "Remove Cost + Remove Accum Dep + Record Cash + Recognize Gain/(Loss)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Post disposal Journal Entry removing original Cost & Accum Dep and recognizing Gain/Loss; match bank deposit to cash line."
+      ],
+      "xero": [
+        "Accounting > Fixed Assets > select Asset > Dispose > enter Sale Date & Proceeds (Xero auto-generates the full JE)."
+      ],
+      "netsuite": [
+        "Fixed Assets > Transactions > Asset Disposal."
+      ],
+      "tally": [
+        "F7 (Journal) / F6 (Receipt): Debit Bank & Accum Dep, Credit Fixed Asset Cost, difference to Profit/Loss on Sale of Assets."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Other Income/Expense: Gain or Loss on Disposal",
+      "bs": "Removes Asset Cost & Accum Dep; Cash (+)",
+      "cf": "Investing Cash Inflow (Proceeds); remove Gain/Loss from Operating",
+      "subledger": "Mark Disposed on Fixed Asset Register"
+    },
+    "common_mistakes": [
+      "Never book the entire sale proceeds of an old laptop or truck to Sales Revenue \u2014 you must remove the asset's cost and accumulated depreciation."
+    ]
+  },
+  {
+    "event_id": "EVT_021",
+    "domain": "Loans & Financing",
+    "title": "Business Loan Proceeds Received & Monthly Principal/Interest Split",
+    "trigger_keywords": [
+      "loan payment",
+      "sba loan",
+      "term loan",
+      "loan proceeds",
+      "interest payment",
+      "amortization",
+      "emi"
+    ],
+    "bank_feed_action": "SPLIT monthly payment between 2500 Loan Principal (BS) and 7100 Interest Expense (P&L)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Loan Principal Received (Day 1)"
+      },
+      {
+        "side": "Cr",
+        "code": "2500",
+        "account": "Notes Payable / Long-Term Loan",
+        "amount": "Loan Principal Received (Day 1)"
+      },
+      {
+        "side": "Dr",
+        "code": "2500",
+        "account": "Notes Payable / Long-Term Loan",
+        "amount": "Principal Portion (Monthly Payment)"
+      },
+      {
+        "side": "Dr",
+        "code": "7100",
+        "account": "Interest Expense",
+        "amount": "Interest Portion (Monthly Payment)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Total Monthly Payment"
+      }
+    ],
+    "field_guide": {
+      "date": "Exact bank debit date",
+      "from_to": "Lender Name (e.g., 'Chase Business Lending', 'SBA')",
+      "ref_check_no": "Loan Account # / Statement Date",
+      "description_memo": "Loan #XXXX Payment #N: Principal $P + Interest $I per lender statement",
+      "category": "SPLIT: Principal -> 2500 Loan Liability; Interest -> 7100 Interest Expense"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Bank Feed > click Split > Line 1: 2500 Notes Payable (Principal); Line 2: 7100 Interest Expense (Interest). Reconcile 2500 ending balance to lender statement!"
+      ],
+      "xero": [
+        "Reconcile Bank > Add Details > Line 1: 900 Loan (Principal); Line 2: 437 Interest Paid."
+      ],
+      "netsuite": [
+        "Write Check / Journal Entry splitting 2500 Long-Term Debt and 7100 Interest Expense."
+      ],
+      "tally": [
+        "F5 (Payment) Dr Loan Account (Principal) + Dr Interest Expense (Indirect Expense), Cr Bank A/c."
+      ]
+    },
+    "statement_impact": {
+      "pl": "ONLY Interest hits P&L (Principal is NEVER an expense!)",
+      "bs": "Cash (-), Loan Liability (-) by Principal",
+      "cf": "Principal = Financing Outflow; Interest = Operating Outflow (US GAAP)",
+      "subledger": "Tie 2500 ending balance to monthly Lender Loan Statement"
+    },
+    "common_mistakes": [
+      "Booking the entire monthly loan payment to Expense overstates expenses and leaves the Loan Liability artificially stuck at the original balance."
+    ]
+  },
+  {
+    "event_id": "EVT_022",
+    "domain": "Equity",
+    "title": "Owner Capital Contribution vs. Owner Draw / Distribution",
+    "trigger_keywords": [
+      "owner contribution",
+      "owner draw",
+      "shareholder distribution",
+      "personal funds",
+      "capital injection",
+      "dividend"
+    ],
+    "bank_feed_action": "CATEGORIZE strictly to Equity (3010 Contributions or 3020 Draws) \u2014 NEVER P&L!",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Owner Cash Put In"
+      },
+      {
+        "side": "Cr",
+        "code": "3010",
+        "account": "Owner's Contributions",
+        "amount": "Owner Cash Put In"
+      },
+      {
+        "side": "Dr",
+        "code": "3020",
+        "account": "Owner's Draws / Distributions",
+        "amount": "Owner Cash Taken Out"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Owner Cash Taken Out"
+      }
+    ],
+    "field_guide": {
+      "date": "Bank deposit or withdrawal date",
+      "from_to": "Owner / Shareholder Name",
+      "ref_check_no": "Transfer / Check #",
+      "description_memo": "Owner capital injection / Owner distribution (non-payroll)",
+      "category": "3010 Owner's Contributions (inflow) or 3020 Owner's Draws/Distributions (outflow)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Bank Feed > Categorize inflow to 3010 Owner's Contributions (Equity) or outflow to 3020 Owner's Draws (Equity)."
+      ],
+      "xero": [
+        "Reconcile > Create > Account 975 Owner Funds Introduced or 980 Owner Drawings."
+      ],
+      "netsuite": [
+        "Record Deposit / Check coded to Equity (3010 APIC or 3020 Distributions)."
+      ],
+      "tally": [
+        "F6 (Receipt) Cr Capital Account; F5 (Payment) Dr Drawings (under Capital Account)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "ZERO P&L impact (owner transfers are never income or deductible business expenses)",
+      "bs": "Cash (+/-), Equity (+/-)",
+      "cf": "Financing Cash Flow",
+      "subledger": "Track per partner/shareholder for K-1 / Cap Table"
+    },
+    "common_mistakes": [
+      "Never code owner deposits to Revenue (creates fake taxable income) or owner personal withdrawals to Wages/Expenses (S-Corp reasonable salary must go through Payroll, not Draws)."
+    ]
+  },
+  {
+    "event_id": "EVT_023",
+    "domain": "Tax & Compliance",
+    "title": "Sales Tax / GST / VAT Collected & Remitted to Government",
+    "trigger_keywords": [
+      "sales tax",
+      "gst",
+      "vat",
+      "cgst",
+      "sgst",
+      "igst",
+      "tax remittance",
+      "avalara",
+      "cdtfa",
+      "hmrc"
+    ],
+    "bank_feed_action": "CATEGORIZE tax remittance to 2230 Tax Payable Liability (NOT Tax Expense!)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1100",
+        "account": "Accounts Receivable / Cash",
+        "amount": "Gross Invoice (Sale + Tax)"
+      },
+      {
+        "side": "Cr",
+        "code": "4000",
+        "account": "Revenue",
+        "amount": "Net Sale"
+      },
+      {
+        "side": "Cr",
+        "code": "2230",
+        "account": "Sales Tax / Output GST Payable",
+        "amount": "Tax Collected"
+      },
+      {
+        "side": "Dr",
+        "code": "2230",
+        "account": "Sales Tax / Output GST Payable",
+        "amount": "Tax Remitted (less Input ITC)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Net Tax Paid to Authority"
+      }
+    ],
+    "field_guide": {
+      "date": "Filing/payment settlement date",
+      "from_to": "Tax Authority (e.g., 'Florida Dept of Revenue', 'GST Portal', 'HMRC')",
+      "ref_check_no": "Filing Confirmation / Challan #",
+      "description_memo": "Sales Tax / GST Remittance for Period [Month/Quarter]",
+      "category": "2230 Sales Tax / GST Payable Liability (clearing liability to zero)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Use Taxes > Sales Tax > Record Payment (do NOT enter as a plain P&L Expense!) then MATCH bank debit."
+      ],
+      "xero": [
+        "Run GST/VAT Return > record payment coded to 820 Sales Tax / GST Control account."
+      ],
+      "netsuite": [
+        "Transactions > Management > Pay Sales Tax (or Tax Liability Payment)."
+      ],
+      "tally": [
+        "F7 (Journal) to set off Input GST against Output GST; F5 (Payment) Dr Electronic Cash Ledger / Output GST, Cr Bank."
+      ]
+    },
+    "statement_impact": {
+      "pl": "ZERO P&L impact (you are only a collection agent for the government)",
+      "bs": "Liability (+) on sale, (-) on remittance",
+      "cf": "Operating Cash Flow",
+      "subledger": "Tie 2230 ending balance to open tax return period"
+    },
+    "common_mistakes": [
+      "Never expense Sales Tax or GST payments to 'Taxes & Licenses' on the P&L \u2014 that leaves Sales Tax Payable ballooning on the Balance Sheet forever."
+    ]
+  },
+  {
+    "event_id": "EVT_024",
+    "domain": "Inventory & COGS",
+    "title": "Inventory Purchase & Cost of Goods Sold (COGS) Recognition",
+    "trigger_keywords": [
+      "inventory",
+      "stock purchase",
+      "merchandise",
+      "cogs",
+      "cost of goods sold",
+      "shrinkage"
+    ],
+    "bank_feed_action": "Enter Bill to 1200 Inventory Asset -> move to 5000 COGS only when sold",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1200",
+        "account": "Inventory Asset",
+        "amount": "Landed Inventory Cost (Purchase)"
+      },
+      {
+        "side": "Cr",
+        "code": "2000",
+        "account": "Accounts Payable / Checking",
+        "amount": "Landed Inventory Cost (Purchase)"
+      },
+      {
+        "side": "Dr",
+        "code": "5000",
+        "account": "Cost of Goods Sold",
+        "amount": "Cost of Units Sold (Sale / Month-End Count)"
+      },
+      {
+        "side": "Cr",
+        "code": "1200",
+        "account": "Inventory Asset",
+        "amount": "Cost of Units Sold"
+      }
+    ],
+    "field_guide": {
+      "date": "Purchase: receipt of goods (FOB terms); COGS: date of customer sale or month-end inventory count",
+      "from_to": "Supplier Name",
+      "ref_check_no": "PO # / Supplier Invoice #",
+      "description_memo": "Inventory SKU purchase / Monthly COGS adjustment (Beg Inv + Purchases - End Inv)",
+      "category": "1200 Inventory Asset -> 5000 COGS"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Use Item Details (Inventory Item) on Vendor Bill & Customer Invoice (QBO auto-books COGS via FIFO), OR for periodic method: book purchases to 1200 and post monthly COGS JE."
+      ],
+      "xero": [
+        "Use Tracked Inventory items on Bills & Invoices, or monthly Manual Journal Dr 310 COGS / Cr 630 Inventory."
+      ],
+      "netsuite": [
+        "PO -> Item Receipt -> Vendor Bill (Dr 1200); Sales Order -> Item Fulfillment (Dr 5000 / Cr 1200)."
+      ],
+      "tally": [
+        "F9 (Purchase) with Stock Items; F8 (Sales) with Stock Items; verify Closing Stock valuation in Balance Sheet."
+      ]
+    },
+    "statement_impact": {
+      "pl": "COGS hits P&L ONLY when items are sold (matching principle)",
+      "bs": "Inventory Asset (+) on buy, (-) on sale",
+      "cf": "Operating Cash Outflow on purchase",
+      "subledger": "Tie 1200 to Inventory Valuation Summary"
+    },
+    "common_mistakes": [
+      "Do not dump bulk inventory purchases straight into COGS in the month bought if units remain unsold at month-end."
+    ]
+  },
+  {
+    "event_id": "EVT_025",
+    "domain": "Multi-Currency & FX",
+    "title": "Foreign Currency Invoice Settlement (Realized FX Gain / Loss) & Month-End Revaluation",
+    "trigger_keywords": [
+      "foreign currency",
+      "fx",
+      "exchange rate",
+      "wire transfer",
+      "usd to inr",
+      "eur",
+      "gbp",
+      "currency gain",
+      "revaluation"
+    ],
+    "bank_feed_action": "MATCH foreign settlement -> system/JE captures Realized FX difference to 7110",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account (Home Currency Received)",
+        "amount": "Foreign Amt x Settlement Spot Rate"
+      },
+      {
+        "side": "Dr",
+        "code": "7110",
+        "account": "Realized FX Loss (if Rate dropped)",
+        "amount": "FX Loss (if any)"
+      },
+      {
+        "side": "Cr",
+        "code": "1100",
+        "account": "Accounts Receivable (at Original Invoice Rate)",
+        "amount": "Foreign Amt x Invoice Date Rate"
+      },
+      {
+        "side": "Cr",
+        "code": "7110",
+        "account": "Realized FX Gain (if Rate rose)",
+        "amount": "FX Gain (if any)"
+      }
+    ],
+    "field_guide": {
+      "date": "Settlement date for Realized FX; Month-end closing date for Unrealized Revaluation (reverses Day 1)",
+      "from_to": "Foreign Customer / Vendor",
+      "ref_check_no": "Wire / SWIFT / Wise Reference #",
+      "description_memo": "FX Settlement on INV-XXXX: USD 10,000 booked @ 84.00, settled @ 84.60 -> Realized FX Gain 6,000",
+      "category": "7110 Realized FX Gain/(Loss); 7120 Unrealized FX Gain/(Loss) at month-end"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Enable Multicurrency > enter Invoice in foreign currency > Receive Payment at actual bank spot rate (QBO auto-posts Exchange Gain or Loss). Run Home Currency Adjustment at month-end."
+      ],
+      "xero": [
+        "Enable Multicurrency > reconcile foreign payment at exact bank rate (Xero auto-posts 498 Realised Currency Gains)."
+      ],
+      "netsuite": [
+        "Multicurrency auto-posts Realized FX on payment; run Month-End Currency Revaluation for open AR/AP/Bank."
+      ],
+      "tally": [
+        "Enable Multi-Currency > enter foreign voucher with rate > pass F7 Journal to adjust Forex Gain/Loss from Unadjusted Forex Gain/Loss."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Other Income/Expense: Realized or Unrealized FX Gain/(Loss)",
+      "bs": "Clears AR/AP at historical rate; Bank reflects exact home cash",
+      "cf": "Realized = Operating; Unrealized = Non-cash adjustment",
+      "subledger": "Document exact exchange rate source (RBI / Fed / ECB / Bank wire advice)"
+    },
+    "common_mistakes": [
+      "Never leave an FX rounding difference hanging open in Accounts Receivable \u2014 clear the invoice in full and book the exact rate difference to FX Gain/Loss."
+    ]
+  },
+  {
+    "event_id": "EVT_026",
+    "domain": "Multi-Entity",
+    "title": "Intercompany Transfer / Recharge & Consolidation Elimination",
+    "trigger_keywords": [
+      "intercompany",
+      "due to",
+      "due from",
+      "affiliate",
+      "parent subsidiary",
+      "recharge",
+      "consolidation elimination"
+    ],
+    "bank_feed_action": "Record mirror Due-To / Due-From entries in BOTH entities -> Eliminate on Consolidation only",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1450",
+        "account": "Entity A: Intercompany Receivable (Due From B)",
+        "amount": "Shared Cost / Transfer"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Entity A: Cash (or Expense Recovery)",
+        "amount": "Shared Cost / Transfer"
+      },
+      {
+        "side": "Dr",
+        "code": "6100",
+        "account": "Entity B: Expense (or Cash)",
+        "amount": "Shared Cost / Transfer"
+      },
+      {
+        "side": "Cr",
+        "code": "2450",
+        "account": "Entity B: Intercompany Payable (Due To A)",
+        "amount": "Shared Cost / Transfer"
+      },
+      {
+        "side": "Dr",
+        "code": "2450",
+        "account": "Consolidation Only: Intercompany Payable",
+        "amount": "Elimination Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "1450",
+        "account": "Consolidation Only: Intercompany Receivable",
+        "amount": "Elimination Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "SAME posting date in both Entity A and Entity B (prevents timing mismatches!)",
+      "from_to": "Exact Affiliate Entity Name",
+      "ref_check_no": "IC-YYYY-MM-01 (identical reference in both books)",
+      "description_memo": "Intercompany recharge [Entity A -> Entity B] for Nov 2026 shared software",
+      "category": "1450 Due From / 2450 Due To (must always sum to 0.00 across the group)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Record in Entity A QBO file and mirror in Entity B QBO file; post Elimination JE ONLY in your consolidation binder (CloseTie), never inside QBO!"
+      ],
+      "xero": [
+        "Record mirror Due From / Due To in each Xero org; eliminate in consolidation workpaper."
+      ],
+      "netsuite": [
+        "Use Advanced Intercompany Journal Entry (4+ lines) with Eliminate=Yes accounts; run Month-End Intercompany Elimination."
+      ],
+      "tally": [
+        "Record mirror entries in each company's Tally data; eliminate in Group Consolidation sheet."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Eliminates internal intercompany revenue/expense on consolidated P&L",
+      "bs": "Due From + Due To eliminate cleanly to 0.00 on Consolidated BS",
+      "cf": "Zero consolidated cash impact",
+      "subledger": "Tie IC Matrix monthly before closing"
+    },
+    "common_mistakes": [
+      "NEVER post a consolidation elimination entry inside an individual subsidiary's standalone books \u2014 and never plug an IC mismatch; find which entity missed its side."
+    ]
+  },
+  {
+    "event_id": "EVT_027",
+    "domain": "Month-End & Close",
+    "title": "Opening Balance Equity (OBE) Cleanup After System Migration",
+    "trigger_keywords": [
+      "opening balance equity",
+      "obe",
+      "migration balance",
+      "historical adjustment",
+      "conversion balance"
+    ],
+    "bank_feed_action": "NON-CASH Partner-Approved Reclass JE -> OBE must equal 0.00",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "3900",
+        "account": "Opening Balance Equity",
+        "amount": "OBE Credit Balance (or Cr if Debit)"
+      },
+      {
+        "side": "Cr",
+        "code": "3100",
+        "account": "Retained Earnings (or 3000 Common Stock per prior tax return)",
+        "amount": "OBE Balance"
+      }
+    ],
+    "field_guide": {
+      "date": "Conversion/cutover date (requires Partner/CPA sign-off against prior-year tax return / closing BS)",
+      "from_to": "None",
+      "ref_check_no": "AJE-OBE-01",
+      "description_memo": "Reclass verified migration Opening Balance Equity to Retained Earnings per prior closing BS \u2014 Partner Approved",
+      "category": "3900 Opening Balance Equity -> 3100 Retained Earnings"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Verify every opening bank/AR/AP/loan balance matches prior closing BS first! Then post Partner-approved JE clearing 3900 OBE to 3100 Retained Earnings."
+      ],
+      "xero": [
+        "Settings > Conversion Balances > verify Debits == Credits so 999 Historical Adjustment equals 0.00."
+      ],
+      "netsuite": [
+        "Verify opening TB upload balances to 0.00; reclass any residual to 3100 Retained Earnings."
+      ],
+      "tally": [
+        "Verify 'Diff. in Opening Balances' on Balance Sheet is 0.00 before closing."
+      ]
+    },
+    "statement_impact": {
+      "pl": "None",
+      "bs": "Reclassifies Equity from temporary OBE account to Retained Earnings",
+      "cf": "None",
+      "subledger": "Attach prior-year Balance Sheet / Tax Return Schedule L as proof"
+    },
+    "common_mistakes": [
+      "Never clear OBE blindly without first checking why it exists \u2014 QBO automatically dumps amounts into OBE whenever a user enters a bank opening balance or creates an inventory item with initial quantity."
+    ]
+  },
+  {
+    "event_id": "EVT_028",
+    "domain": "Month-End & Close",
+    "title": "Bank Reconciliation & Stale Uncleared Items (>30\u201390 Days)",
+    "trigger_keywords": [
+      "bank rec",
+      "bank reconciliation",
+      "uncleared check",
+      "stale check",
+      "outstanding deposit",
+      "reconcile"
+    ],
+    "bank_feed_action": "VERIFY every uncleared item > 30 days against bank statement before locking month",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account (if voiding stale/duplicate check)",
+        "amount": "Stale Check Amount"
+      },
+      {
+        "side": "Cr",
+        "code": "6140",
+        "account": "Original Expense / AP (or Unclaimed Property Liability)",
+        "amount": "Stale Check Amount"
+      }
+    ],
+    "field_guide": {
+      "date": "Statement Ending Date (reconcile 1 month at a time in chronological order)",
+      "from_to": "Payee of uncleared item",
+      "ref_check_no": "Check # / Deposit Ref",
+      "description_memo": "Void duplicate/stale check #XXXX (older than 90 days; confirmed uncashed)",
+      "category": "Cash vs. Original Expense / AP / Unclaimed Property Liability (follow escheatment laws for real uncashed checks)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Gear > Reconcile > enter Statement Ending Balance & Date > tick cleared items to Difference = 0.00 > investigate every unticked item > 30 days > Print Reconciliation PDF."
+      ],
+      "xero": [
+        "Accounting > Bank Accounts > Reconciliation Report > inspect Statement Balance vs. Xero Balance and clear Unreconciled Items."
+      ],
+      "netsuite": [
+        "Transactions > Bank > Reconcile Bank Statement > clear items to 0.00 difference."
+      ],
+      "tally": [
+        "Banking > Bank Reconciliation > enter Bank Date for cleared entries > review 'Amounts not reflected in bank'."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Only affected if reversing a duplicate/voided expense",
+      "bs": "Ensures Cash per Books = Bank Statement + Deposits in Transit - Outstanding Checks",
+      "cf": "Verifies true ending cash",
+      "subledger": "Staple/attach Reconciliation Report PDF to Bank Statement PDF"
+    },
+    "common_mistakes": [
+      "Reaching 'Difference = 0.00' does NOT prove books are clean if garbage duplicate payments or fake manual deposits are sitting unchecked in the uncleared list!"
+    ]
+  },
+  {
+    "event_id": "EVT_029",
+    "domain": "Expenses & AP",
+    "title": "Employee Expense Reimbursement (Out-of-Pocket / Corporate Policy)",
+    "trigger_keywords": [
+      "reimbursement",
+      "employee expense",
+      "out of pocket",
+      "expensify",
+      "ramp",
+      "mileage"
+    ],
+    "bank_feed_action": "Enter Bill / Expense Report to Employee -> MATCH reimbursement payout",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6180",
+        "account": "Travel / Meals / Supplies (per itemized receipts)",
+        "amount": "Approved Expense Total"
+      },
+      {
+        "side": "Cr",
+        "code": "2000",
+        "account": "Accounts Payable (or 2210 Payroll Clearing if reimbursed via payroll)",
+        "amount": "Approved Expense Total"
+      }
+    ],
+    "field_guide": {
+      "date": "Expense report / receipt date",
+      "from_to": "Employee Name (note: accountable-plan reimbursements are NOT taxable wages and NOT 1099-NEC!)",
+      "ref_check_no": "Expense Report # (e.g., 'EXP-2026-11-JS')",
+      "description_memo": "Employee reimbursement [Name] - Client travel & meals (receipts attached)",
+      "category": "Split into actual underlying P&L categories (Travel, Meals 50%, Supplies) \u2014 never lump into 'Employee Reimbursements'"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Enter Bill to Employee-as-Vendor (1099 unchecked!) split by real expense lines with receipts attached > Pay Bill via ACH."
+      ],
+      "xero": [
+        "Xero Expenses > Approve Expense Claim > Pay to employee bank account."
+      ],
+      "netsuite": [
+        "Transactions > Employees > Enter Expense Reports > Approve > Pay."
+      ],
+      "tally": [
+        "F7 (Journal) Dr Travel/Meals/Supplies, Cr Employee Reimbursement Payable; F5 (Payment) to Employee."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Books true underlying Travel/Meals/Supplies expenses",
+      "bs": "Cash (-) or Payable (+)",
+      "cf": "Operating Cash Outflow",
+      "subledger": "Attach itemized receipts (> $75 IRS rule; best practice all receipts)"
+    },
+    "common_mistakes": [
+      "Never dump employee reimbursements into a generic 'Reimbursements' account \u2014 tax preparers need 50% Meals separated from 100% Travel and Office Supplies."
+    ]
+  },
+  {
+    "event_id": "EVT_030",
+    "domain": "Expenses & AP",
+    "title": "Software Subscription vs. Website Hosting vs. Advertising (Classification Rules)",
+    "trigger_keywords": [
+      "squarespace",
+      "webflow",
+      "google ads",
+      "meta ads",
+      "linkedin ads",
+      "aws",
+      "cloudflare",
+      "slack",
+      "adobe",
+      "figma",
+      "chatgpt",
+      "claude"
+    ],
+    "bank_feed_action": "CATEGORIZE by functional purpose (COGS vs. G&A Software vs. Marketing)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6100",
+        "account": "Software & Subscriptions (G&A tools: Slack, Adobe, M365, Zoom)",
+        "amount": "Internal SaaS"
+      },
+      {
+        "side": "Dr",
+        "code": "5020",
+        "account": "Cloud Hosting COGS (Production AWS/Vercel/Cloudflare serving customers)",
+        "amount": "Production Infra"
+      },
+      {
+        "side": "Dr",
+        "code": "6110",
+        "account": "Advertising & Marketing (Google Ads, Meta Ads, LinkedIn Ads, Squarespace promo)",
+        "amount": "Ad Spend"
+      },
+      {
+        "side": "Cr",
+        "code": "2100",
+        "account": "Credit Card Payable or 1000 Checking",
+        "amount": "Total Charge"
+      }
+    ],
+    "field_guide": {
+      "date": "Charge / invoice date",
+      "from_to": "Exact SaaS / Ad Platform Name (e.g., 'Google Ads', 'Slack Technologies', 'AWS')",
+      "ref_check_no": "Invoice # / Receipt #",
+      "description_memo": "Monthly subscription / Ad campaign spend - [Month YYYY] (strip unique transaction IDs when creating rules!)",
+      "category": "5020 Production Hosting | 6100 Internal SaaS | 6110 Paid Ads"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Create explicit Bank Rule matching merchant keyword (delete transaction-specific memo before saving rule! Keep Auto-Add OFF initially until verified)."
+      ],
+      "xero": [
+        "Create Bank Rule on Payee/Description matching canonical merchant -> assign Account Code & Tax Rate."
+      ],
+      "netsuite": [
+        "Map via Credit Card Charge / Vendor Bill with Department (Engineering vs. Marketing vs. G&A)."
+      ],
+      "tally": [
+        "Record under appropriate Indirect/Direct Expense ledger (check Reverse Charge GST / TDS on foreign SaaS in India if applicable)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Keeps Gross Margin (COGS) and Customer Acquisition Cost (Marketing) accurate for management",
+      "bs": "Cash / Credit Card (-/+)",
+      "cf": "Operating Cash Outflow",
+      "subledger": "Consistent vendor-to-account mapping prevents category drift"
+    },
+    "common_mistakes": [
+      "Never leave the memo field pre-filled when creating a QuickBooks Bank Rule \u2014 it will copy January's invoice number onto every future month."
+    ]
+  },
+  {
+    "event_id": "EVT_031",
+    "domain": "Revenue & AR",
+    "title": "Early Payment Discount Taken by Customer (2/10, Net 30)",
+    "trigger_keywords": [
+      "early payment discount",
+      "2/10 net 30",
+      "short pay",
+      "cash discount"
+    ],
+    "bank_feed_action": "MATCH partial deposit to Invoice + book exact discount to 4100 Sales Discounts",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "98% Cash Received"
+      },
+      {
+        "side": "Dr",
+        "code": "4100",
+        "account": "Sales Discounts & Allowances (Contra-Revenue)",
+        "amount": "2% Discount Taken"
+      },
+      {
+        "side": "Cr",
+        "code": "1100",
+        "account": "Accounts Receivable (A/R)",
+        "amount": "100% Original Invoice"
+      }
+    ],
+    "field_guide": {
+      "date": "Payment receipt date",
+      "from_to": "Customer Name",
+      "ref_check_no": "Invoice # + Payment Ref",
+      "description_memo": "2% early payment discount (2/10 Net 30) on INV-XXXX",
+      "category": "4100 Sales Discounts (Contra-Revenue) \u2014 reduces Net Revenue"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Issue Credit Memo for 2% coded to 4100 Sales Discounts and apply alongside the 98% Receive Payment so Invoice closes cleanly."
+      ],
+      "xero": [
+        "Reconcile > Find & Match > select Invoice > click 'Adjustments > Minor Adjustment' or issue Credit Note to 210 Sales Discounts."
+      ],
+      "netsuite": [
+        "Accept Customer Payment > NetSuite auto-calculates Term Discount to Sales Discounts account."
+      ],
+      "tally": [
+        "F6 (Receipt) Cr Customer 100%, Dr Bank 98%, Dr Discount Allowed 2%."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Reduces Net Revenue via Contra-Revenue",
+      "bs": "Cash (+98%), AR (-100%)",
+      "cf": "Operating Cash Inflow (+98%)",
+      "subledger": "Closes invoice in full so no fake 2% balance ages forever"
+    },
+    "common_mistakes": [
+      "Never leave a valid 2% discount hanging open on AR Aging \u2014 close it properly via Credit Memo/Discount."
+    ]
+  },
+  {
+    "event_id": "EVT_032",
+    "domain": "Month-End & Close",
+    "title": "Year-End Closing Entry & Period Lock Governance",
+    "trigger_keywords": [
+      "year end close",
+      "closing entry",
+      "close the books",
+      "lock date",
+      "retained earnings"
+    ],
+    "bank_feed_action": "SYSTEM AUTOMATIC (QBO/Xero/NetSuite) or Manual Closing JE (Tally/Custom) + SET LOCK DATE",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "4000",
+        "account": "All Revenue / Income Accounts",
+        "amount": "Full-Year Credit Balances"
+      },
+      {
+        "side": "Cr",
+        "code": "5000-8000",
+        "account": "All COGS & Expense Accounts",
+        "amount": "Full-Year Debit Balances"
+      },
+      {
+        "side": "Cr",
+        "code": "3100",
+        "account": "Retained Earnings (Net Income; Dr if Net Loss)",
+        "amount": "Net Income for Fiscal Year"
+      },
+      {
+        "side": "Dr",
+        "code": "3100",
+        "account": "Retained Earnings",
+        "amount": "Full-Year Owner Draws / Dividends"
+      },
+      {
+        "side": "Cr",
+        "code": "3020",
+        "account": "Owner's Draws / Distributions",
+        "amount": "Full-Year Owner Draws / Dividends"
+      }
+    ],
+    "field_guide": {
+      "date": "Fiscal Year End Date (e.g., Dec 31 or Mar 31)",
+      "from_to": "None",
+      "ref_check_no": "CLOSE-FY2026",
+      "description_memo": "Fiscal year-end close to Retained Earnings; books locked with closing password",
+      "category": "Closes temporary P&L accounts + Draws into 3100 Retained Earnings"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "1. Verify P&L Net Income == BS Net Income, all banks/cards/AR/AP/loans tied, OBE = 0.00.",
+        "2. Gear > Account & Settings > Advanced > Accounting > Close the books > set Closing Date + Password."
+      ],
+      "xero": [
+        "Accounting > Advanced > Financial Settings > Lock Dates > lock both 'All users' and 'Except Advisers'."
+      ],
+      "netsuite": [
+        "Setup > Accounting > Manage Accounting Periods > execute Period Close Checklist and Close Period."
+      ],
+      "tally": [
+        "Verify Audit & Compliance > split company or lock Security Control backdated voucher limit after finalizing BS/P&L."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Resets all P&L accounts to 0.00 for new fiscal year",
+      "bs": "Transfers Net Income permanently into 3100 Retained Earnings",
+      "cf": "None",
+      "subledger": "Prevents silent backdated edits to filed tax years"
+    },
+    "common_mistakes": [
+      "Never leave prior fiscal years unlocked \u2014 one accidental backdated bill changes prior-year Retained Earnings and breaks next year's tax return roll-forward."
+    ]
+  },
+  {
+    "event_id": "EVT_033",
+    "domain": "US State Taxes",
+    "title": "Self-Assessed Use Tax on Out-of-State Purchase (No Sales Tax Charged by Vendor)",
+    "trigger_keywords": [
+      "use tax",
+      "consumer use tax",
+      "out of state purchase",
+      "untaxed equipment"
+    ],
+    "bank_feed_action": "ENTER BILL for goods + post Use Tax Accrual JE (Dr Expense/Asset / Cr 2235 Use Tax Payable)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6140",
+        "account": "Expense or Fixed Asset Account (tax increases cost basis!)",
+        "amount": "Purchase Price x State+Local Use Tax Rate"
+      },
+      {
+        "side": "Cr",
+        "code": "2235",
+        "account": "Use Tax Payable",
+        "amount": "Purchase Price x State+Local Use Tax Rate"
+      }
+    ],
+    "field_guide": {
+      "date": "Invoice / receipt date",
+      "from_to": "State Dept of Revenue (for remittance)",
+      "ref_check_no": "UTAX-YYYY-MM",
+      "description_memo": "Self-assessed Use Tax on untaxed out-of-state purchase from [Vendor]",
+      "category": "Capitalize into Asset cost if Fixed Asset; Expense if Supplies"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Post JE Dr Expense/Asset / Cr 2235 Use Tax Payable; remit on monthly/quarterly Sales & Use Tax return."
+      ],
+      "xero": [
+        "Manual Journal Dr Expense/Asset / Cr 821 Use Tax Payable."
+      ],
+      "netsuite": [
+        "Enable Use Tax accrual on Vendor Bill or post Use Tax JE."
+      ],
+      "tally": [
+        "N/A (India equivalent is RCM GST Reverse Charge)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Expense (+) or Depreciation over asset life",
+      "bs": "Current Liability (2235 Use Tax Payable) (+)",
+      "cf": "Cash outflow on state filing date",
+      "subledger": "Report on Sales & Use Tax Return"
+    },
+    "common_mistakes": [
+      "Ignoring use tax on untaxed out-of-state laptops/furniture/SaaS \u2014 it is the #1 audit assessment in state sales tax audits."
+    ]
+  },
+  {
+    "event_id": "EVT_034",
+    "domain": "US State Taxes",
+    "title": "Multi-State Economic Nexus & SaaS Sales Tax Check (2026 Rules)",
+    "trigger_keywords": [
+      "economic nexus",
+      "wayfair",
+      "saas sales tax",
+      "state sales tax",
+      "texas 80%",
+      "california sb 122"
+    ],
+    "bank_feed_action": "REVIEW monthly ship-to/bill-to revenue by state against 2026 thresholds before invoicing",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1100",
+        "account": "Accounts Receivable / Cash",
+        "amount": "Subtotal + Calculated State & Local Tax"
+      },
+      {
+        "side": "Cr",
+        "code": "4020",
+        "account": "Subscription / SaaS Revenue",
+        "amount": "Subtotal"
+      },
+      {
+        "side": "Cr",
+        "code": "2230",
+        "account": "Sales Tax Payable (by State Sub-Account)",
+        "amount": "State + Verified Local Tax"
+      }
+    ],
+    "field_guide": {
+      "date": "Invoice date",
+      "from_to": "Customer (capture full ship-to / user street address + ZIP!)",
+      "ref_check_no": "Invoice #",
+      "description_memo": "Verify state SaaS rule (e.g., TX 80% taxable; OH B2B only; IA B2C only; CA exempt in 2026 -> taxable Jan 1 2027; CO taxable Jan 1 2027 under H.B. 26-1223 except negotiated or custom contracts and access granted before 2027; home-rule cities: VERIFY_LOCAL_ZIP_RATE)",
+      "category": "2230 Sales Tax Payable (separate sub-account per registered state)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Enable Automated Sales Tax > add nexus states > assign exact SaaS/Product tax category on each item."
+      ],
+      "xero": [
+        "Configure Tax Rates per registered state or connect Avalara/TaxJar/Stripe Tax."
+      ],
+      "netsuite": [
+        "Configure SuiteTax / Nexus records per state with item tax schedules."
+      ],
+      "tally": [
+        "N/A for US Sales Tax."
+      ]
+    },
+    "statement_impact": {
+      "pl": "None on collected tax (unless seller failed to collect and must accrue out-of-pocket exposure!)",
+      "bs": "2230 Sales Tax Payable (+)",
+      "cf": "Operating",
+      "subledger": "Track rolling 12-month sales & transaction count per state"
+    },
+    "common_mistakes": [
+      "Never collect sales tax in a state before registering for a sales tax permit there!",
+      "Never bundle exempt consulting services with taxable SaaS on a single line item \u2014 states will tax the entire bundled invoice."
+    ]
+  },
+  {
+    "event_id": "EVT_035",
+    "domain": "US Federal & State Tax",
+    "title": "Quarterly Corporate Estimated Tax Payment (Federal 21% + State CIT)",
+    "trigger_keywords": [
+      "estimated tax",
+      "1120",
+      "corporate tax",
+      "eftps",
+      "franchise tax",
+      "state income tax"
+    ],
+    "bank_feed_action": "CATEGORIZE to 2240 Income Tax Payable (or 1340 Prepaid Income Tax) \u2014 tie to Tax Provision JE",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "8000",
+        "account": "Corporate Income Tax Expense (Quarterly Provision JE)",
+        "amount": "Estimated Quarterly Tax Provision"
+      },
+      {
+        "side": "Cr",
+        "code": "2240",
+        "account": "Income Tax Payable",
+        "amount": "Estimated Quarterly Tax Provision"
+      },
+      {
+        "side": "Dr",
+        "code": "2240",
+        "account": "Income Tax Payable",
+        "amount": "Quarterly Cash Remittance (EFTPS / State Portal)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Quarterly Cash Remittance"
+      }
+    ],
+    "field_guide": {
+      "date": "Quarter end for Provision; actual settlement date for EFTPS/State payment",
+      "from_to": "IRS (EFTPS) or State Dept of Revenue / Franchise Tax Board",
+      "ref_check_no": "EFTPS Confirmation #",
+      "description_memo": "Q[1-4] 2026 Estimated Corporate Income Tax (Federal 21% / State X%)",
+      "category": "8000 Income Tax Expense (below Operating Income) vs 2240 Income Tax Payable"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Post quarterly tax provision JE (Dr 8000 / Cr 2240); code EFTPS & State estimated payments to 2240."
+      ],
+      "xero": [
+        "Manual Journal Dr 505 Income Tax Expense / Cr 830 Income Tax Payable; reconcile EFTPS payment to 830."
+      ],
+      "netsuite": [
+        "Post Tax Provision JE to 8000/2240; record tax remittance to 2240."
+      ],
+      "tally": [
+        "F7 Journal Dr Provision for Income Tax; F5 Payment against Advance Tax / Tax Payable."
+      ]
+    },
+    "statement_impact": {
+      "pl": "8000 Income Tax Expense reduces Net Income (kept below EBIT/EBITDA)",
+      "bs": "Cash (-), Tax Payable (-) / Prepaid Tax (+)",
+      "cf": "Operating Cash Outflow (separately disclosed)",
+      "subledger": "Tie to CPA tax provision workpaper & Form 1120"
+    },
+    "common_mistakes": [
+      "Never mix Federal/State Corporate Income Tax into Operating Expenses ('Taxes & Licenses') \u2014 it distorts EBITDA and Operating Margin."
+    ]
+  },
+  {
+    "event_id": "EVT_036",
+    "domain": "US Tax Compliance",
+    "title": "2026 Meals (50%) vs. Company Social Event (100%) vs. Entertainment (0% Non-Deductible)",
+    "trigger_keywords": [
+      "meals",
+      "entertainment",
+      "holiday party",
+      "golf",
+      "sporting event",
+      "client dinner",
+      "50 percent"
+    ],
+    "bank_feed_action": "CATEGORIZE strictly into separate GL accounts (6190 50% Meals vs 6192 100% Staff Event vs 6195 0% Entertainment)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6190",
+        "account": "Business Meals (50% Deductible US)",
+        "amount": "Client / Travel Meal"
+      },
+      {
+        "side": "Dr",
+        "code": "6195",
+        "account": "Entertainment - Non-Deductible (0% US Tax)",
+        "amount": "Tickets / Sporting Event / Country Club"
+      },
+      {
+        "side": "Cr",
+        "code": "2100",
+        "account": "Credit Card Payable / Checking",
+        "amount": "Total Receipt"
+      }
+    ],
+    "field_guide": {
+      "date": "Receipt date",
+      "from_to": "Restaurant or Venue Name",
+      "ref_check_no": "Receipt #",
+      "description_memo": "Attendees: [Names/Company] | Business Purpose: [Topic] (Mandatory IRS Substantiation!)",
+      "category": "Separate 6190 (50%) from 6195 (0%) \u2014 NEVER merge Meals & Entertainment in one account"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Maintain separate accounts 'Meals - 50% Deductible' and 'Entertainment - Non-Deductible'; split single venue invoices if food is separately stated."
+      ],
+      "xero": [
+        "Separate Account Codes for 50% Deductible Meals and 0% Non-Deductible Entertainment."
+      ],
+      "netsuite": [
+        "Code lines separately to 6190 and 6195 for clean Schedule M-1 book-to-tax export."
+      ],
+      "tally": [
+        "Separate Indirect Expense ledgers for Tax Audit disallowances."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Both reduce GAAP Net Income; separated cleanly for Tax Return Schedule M-1",
+      "bs": "Cash / CC (-/+)",
+      "cf": "Operating Cash Outflow",
+      "subledger": "Attach itemized receipt + attendee note"
+    },
+    "common_mistakes": [
+      "Dumping client golf outings and client dinners into one combined 'Meals & Entertainment' account forces your tax CPA to manually re-audit every single receipt at year-end."
+    ]
+  },
+  {
+    "event_id": "EVT_037",
+    "domain": "US Payroll & Tax",
+    "title": "2026 Employer Payroll Tax Caps (FICA $184,500 Cap & FUTA $7,000 Cap)",
+    "trigger_keywords": [
+      "fica",
+      "oasdi",
+      "futa",
+      "suta",
+      "social security cap",
+      "184500",
+      "form 941",
+      "form 940"
+    ],
+    "bank_feed_action": "VERIFY payroll register tax math against 2026 statutory caps before posting JE",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6010",
+        "account": "Employer Payroll Taxes",
+        "amount": "ER OASDI (6.2% <=$184.5k) + ER Medicare (1.45%) + FUTA (0.6% <=$7k) + SUTA"
+      },
+      {
+        "side": "Cr",
+        "code": "2220",
+        "account": "Payroll Taxes & Withholdings Payable",
+        "amount": "Total Employer Tax Liability"
+      }
+    ],
+    "field_guide": {
+      "date": "Pay date",
+      "from_to": "Payroll Processor / IRS EFTPS / State Workforce Agency",
+      "ref_check_no": "Form 941 / 940 Quarter",
+      "description_memo": "2026 Employer Payroll Tax Accrual (OASDI cap $184,500; FUTA cap $7,000)",
+      "category": "6010 Employer Payroll Taxes vs 2220 Payroll Taxes Payable"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Tie quarterly 6000/6010 totals against Form 941 Line 2 & Line 5c/5d before closing quarter."
+      ],
+      "xero": [
+        "Reconcile 478 Employer Payroll Taxes & 825 Tax Payable against quarterly Form 941."
+      ],
+      "netsuite": [
+        "Reconcile quarterly payroll liability roll-forward to 941/940 filings."
+      ],
+      "tally": [
+        "N/A (India uses PF/ESI/PT statutory reconciliation)."
+      ]
+    },
+    "statement_impact": {
+      "pl": "6010 Employer Payroll Taxes (+)",
+      "bs": "2220 Liability (+) until EFTPS/state deposit clears it to 0.00",
+      "cf": "Operating",
+      "subledger": "Must tie to Form 941 & annual Form W-3"
+    },
+    "common_mistakes": [
+      "Employee withholdings (Federal Income Tax, Employee FICA) are NOT an Employer Expense \u2014 they are liabilities deducted from Gross Wages."
+    ]
+  },
+  {
+    "event_id": "EVT_038",
+    "domain": "Leases (ASC 842)",
+    "title": "Office Lease Right-of-Use (ROU) Asset, Lease Liability & Security Deposit",
+    "trigger_keywords": [
+      "asc 842",
+      "ifrs 16",
+      "rou asset",
+      "lease liability",
+      "security deposit",
+      "office lease"
+    ],
+    "bank_feed_action": "Code refundable Security Deposit to 1400 Asset (NOT Rent!); tie monthly lease payments to amortization schedule",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "1400",
+        "account": "Security Deposits (Other Asset)",
+        "amount": "Refundable Lease Deposit"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account",
+        "amount": "Refundable Lease Deposit"
+      },
+      {
+        "side": "Dr",
+        "code": "1600",
+        "account": "ROU Lease Asset (Initial PV of Lease Payments)",
+        "amount": "Lease Present Value"
+      },
+      {
+        "side": "Cr",
+        "code": "2600",
+        "account": "Lease Liability (Initial PV)",
+        "amount": "Lease Present Value"
+      }
+    ],
+    "field_guide": {
+      "date": "Lease commencement date",
+      "from_to": "Landlord Legal Name",
+      "ref_check_no": "LEASE-XXXX",
+      "description_memo": "Refundable security deposit / ASC 842 initial recognition per lease schedule",
+      "category": "1400 Security Deposit (Asset); 1600/2600 for >12 month GAAP leases; 6120 Rent for short-term <=12 mo"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Book deposit to 1400; for multi-year GAAP financial statements maintain ASC 842 schedule and post monthly lease expense & ROU/Liability adjustment JE."
+      ],
+      "xero": [
+        "Code deposit to 640 Security Deposits; post monthly lease schedule Manual Journal."
+      ],
+      "netsuite": [
+        "Use NetSuite Lease Accounting or monthly ASC 842 JE."
+      ],
+      "tally": [
+        "Book deposit under Deposits (Asset); follow Ind AS 116 if applicable."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Security deposit = 0 P&L impact; Lease = straight-line monthly Rent Expense",
+      "bs": "1400 Deposit Asset (+); 1600 ROU Asset & 2600 Lease Liability (+/-)",
+      "cf": "Deposit = Investing/Operating; Lease payment = Operating",
+      "subledger": "Tie to Lease Amortization Schedule"
+    },
+    "common_mistakes": [
+      "Expensing a $10,000 refundable office security deposit straight to Rent Expense hides an asset you are owed back at move-out."
+    ]
+  },
+  {
+    "event_id": "EVT_039",
+    "domain": "Revenue & AR",
+    "title": "Customer Refund / Credit Memo (Return or Service Adjustment)",
+    "trigger_keywords": [
+      "customer refund",
+      "credit memo",
+      "credit note",
+      "sales return",
+      "refund receipt"
+    ],
+    "bank_feed_action": "MATCH cash refund outflow to Refund Receipt / Credit Memo Refund (do NOT code to Expense!)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "4110",
+        "account": "Sales Returns & Refunds (Contra-Revenue)",
+        "amount": "Refund Subtotal"
+      },
+      {
+        "side": "Dr",
+        "code": "2230",
+        "account": "Sales Tax / GST Payable (reverse tax refunded)",
+        "amount": "Refunded Tax (if any)"
+      },
+      {
+        "side": "Cr",
+        "code": "1000",
+        "account": "Checking Account (or 1100 AR if credit stays on account)",
+        "amount": "Total Refund"
+      }
+    ],
+    "field_guide": {
+      "date": "Refund / Credit Memo date",
+      "from_to": "Exact Customer Name",
+      "ref_check_no": "CM-XXXX referencing original Invoice #",
+      "description_memo": "Refund for INV-XXXX (reason documented)",
+      "category": "4110 Sales Returns & Refunds (Contra-Revenue), NEVER Operating Expense"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "If paying money back: + New > Refund Receipt (or Credit Memo + Expense linked to AR) > MATCH bank outflow."
+      ],
+      "xero": [
+        "Issue Credit Note > record Cash Refund on Credit Note > match in Bank Feed."
+      ],
+      "netsuite": [
+        "Create Credit Memo -> Customer Refund."
+      ],
+      "tally": [
+        "Credit Note (Alt+F6) against Customer + F5 Payment if refunded in cash."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Reduces Net Revenue via Contra-Revenue",
+      "bs": "Cash (-) or AR (-); Sales Tax Payable (-)",
+      "cf": "Operating Cash Outflow",
+      "subledger": "Updates Customer statement & AR Aging"
+    },
+    "common_mistakes": [
+      "Never code a customer refund to an Expense account \u2014 it artificially inflates Gross Revenue and fails to reverse Sales Tax Payable."
+    ]
+  },
+  {
+    "event_id": "EVT_040",
+    "domain": "Payroll & HR",
+    "title": "Sales Commission Accrual & Payout Validation (Tiered Plans)",
+    "trigger_keywords": [
+      "commission",
+      "sales commission",
+      "quota",
+      "commission accrual",
+      "commission clawback"
+    ],
+    "bank_feed_action": "ACCRUE earned commissions at month-end -> clear through Payroll (W-2) or AP (1099)",
+    "journal_entry": [
+      {
+        "side": "Dr",
+        "code": "6000",
+        "account": "Sales Commissions Expense (or 6005)",
+        "amount": "Earned Tiered Commission"
+      },
+      {
+        "side": "Cr",
+        "code": "2210",
+        "account": "Accrued Payroll & Commissions Payable",
+        "amount": "Earned Tiered Commission"
+      }
+    ],
+    "field_guide": {
+      "date": "Period earned (month-end accrual); paid in next payroll run",
+      "from_to": "Sales Rep Name",
+      "ref_check_no": "COMM-YYYY-MM",
+      "description_memo": "Nov 2026 earned sales commissions per validated tiered commission schedule",
+      "category": "W-2 employees MUST be paid commissions through Payroll (tax withholding required); independent reps via AP (1099-NEC)"
+    },
+    "multi_screen_steps": {
+      "qbo": [
+        "Run closetie commissions validation -> post month-end accrual JE Dr Commission Expense / Cr 2210 -> reverse when paid in payroll."
+      ],
+      "xero": [
+        "Post Manual Journal for month-end accrual -> clear against Payroll journal."
+      ],
+      "netsuite": [
+        "Post Commission Accrual JE by Sales Department -> clear on payroll run."
+      ],
+      "tally": [
+        "F7 Journal Dr Sales Commission / Cr Commission Payable -> clear on Salary/Payment voucher."
+      ]
+    },
+    "statement_impact": {
+      "pl": "Matches commission cost to the period revenue was earned",
+      "bs": "2210 Accrued Liability (+)",
+      "cf": "Cash outflow on payroll settlement date",
+      "subledger": "Tie to `commission_check.csv`"
+    },
+    "common_mistakes": [
+      "Never pay a W-2 employee's sales commission via Accounts Payable / Check outside payroll \u2014 IRS treats employee commissions as supplemental W-2 wages subject to payroll tax withholding."
+    ]
+  }
+]

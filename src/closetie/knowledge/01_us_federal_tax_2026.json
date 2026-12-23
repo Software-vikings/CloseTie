@@ -1,0 +1,71 @@
+{
+  "tax_year": 2026,
+  "verified_as_of": "2026-12-23",
+  "jurisdiction": "United States - Federal",
+  "sources": [
+    "IRS Publication 1099 (2026)",
+    "IRS Publication 334 (2026 Draft, Nov 2026)",
+    "SSA Contribution and Benefit Base (2026/2027)",
+    "IRS Rev. Proc. 2025-32 & P.L. 119-21 (OBBBA)"
+  ],
+  "corporate_income_tax": {
+    "c_corp_flat_rate_pct": "21.00",
+    "estimated_tax_due_dates_calendar_year": [
+      "2026-04-15",
+      "2026-06-15",
+      "2026-09-15",
+      "2026-12-15"
+    ],
+    "s_corp_partnership_due_date": "2027-03-15",
+    "c_corp_return_due_date": "2027-04-15"
+  },
+  "payroll_taxes": {
+    "oasdi_social_security_employee_pct": "6.20",
+    "oasdi_social_security_employer_pct": "6.20",
+    "oasdi_wage_base_2026_usd": "184500.00",
+    "oasdi_max_tax_each_2026_usd": "11439.00",
+    "oasdi_wage_base_2027_usd": "192300.00",
+    "medicare_employee_pct": "1.45",
+    "medicare_employer_pct": "1.45",
+    "medicare_wage_cap": null,
+    "additional_medicare_employee_pct": "0.90",
+    "additional_medicare_withholding_threshold_usd": "200000.00",
+    "futa_gross_rate_pct": "6.00",
+    "futa_credit_max_pct": "5.40",
+    "futa_effective_rate_pct": "0.60",
+    "futa_wage_base_usd": "7000.00",
+    "futa_max_effective_per_employee_usd": "42.00"
+  },
+  "information_returns_2026": {
+    "form_1099_nec_threshold_usd": "2000.00",
+    "form_1099_misc_threshold_usd": "2000.00",
+    "threshold_note": "Increased from $600 to $2,000 for reportable payments made after 2025 (P.L. 119-21 / IRS 2026 Pub 1099); indexed for inflation starting 2027.",
+    "form_1099_k_amount_threshold_usd": "20000.00",
+    "form_1099_k_txn_threshold": 200,
+    "form_1099_k_operator": "AND",
+    "mandatory_efile_return_count": 10,
+    "exclude_credit_card_and_tpsos_from_1099_nec": true,
+    "c_corp_s_corp_exempt_from_1099_nec_except_attorneys_medical": true
+  },
+  "deductibility_and_capitalization_2026": {
+    "business_mileage_rate_h1_2026_usd": "0.725",
+    "business_mileage_rate_h1_period": "2026-01-01 to 2026-06-30",
+    "business_mileage_rate_h2_2026_usd": "0.760",
+    "business_mileage_rate_h2_period": "2026-07-01 to 2026-12-31",
+    "de_minimis_safe_harbor_no_afs_usd": "2500.00",
+    "de_minimis_safe_harbor_with_afs_usd": "5000.00",
+    "section_179_max_deduction_2026_usd": "2560000.00",
+    "section_179_phaseout_start_2026_usd": "4090000.00",
+    "section_179_suv_cap_2026_usd": "32000.00",
+    "bonus_depreciation_2026_pct": "100.00",
+    "bonus_depreciation_note": "100% permanent bonus depreciation restored under OBBBA (P.L. 119-21) for qualified property placed in service after Jan 19, 2025; check state decoupling.",
+    "qbi_section_199a_pct": "20.00",
+    "business_meals_standard_deductible_pct": "50.00",
+    "company_wide_social_events_deductible_pct": "100.00",
+    "client_entertainment_deductible_pct": "0.00",
+    "business_gifts_cap_per_recipient_usd": "25.00",
+    "government_fines_penalties_deductible_pct": "0.00",
+    "political_lobbying_deductible_pct": "0.00",
+    "life_insurance_key_person_officer_deductible_pct": "0.00"
+  }
+}
